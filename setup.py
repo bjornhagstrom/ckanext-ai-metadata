@@ -19,9 +19,9 @@ def long_description():
 
 setup(
     name="ckanext-ai-metadata",
-    version="0.3.0",
+    version="0.3.1",
     description=(
-        "Metadata review in the CKAN dataset form: a rule check, and AI suggestions that an editor approves"
+        "AI suggestions for better dataset metadata in the CKAN dataset form, approved by an editor, with a rule check"
     ),
     long_description=long_description(),
     long_description_content_type="text/markdown",
@@ -39,10 +39,10 @@ setup(
     # pkg_resources.declare_namespace (setuptools before 81) does not see the package unless another extension declares it.
     namespace_packages=["ckanext"],
     include_package_data=True,
-    # The AI connection (model, key, the call itself) is ckanext-ai-connector's, shared with other extensions. Its API may
-    # still change in 0.x, so the pin names the minor versions tested (0.2 and 0.3) until it is frozen at 1.0; ai.MIN_API says
-    # which API version this needs.
-    install_requires=["pydantic>=2,<3", "ckanext-ai-connector>=0.2,<0.4"],
+    # The AI connection (service, model, key, the call itself) is ckanext-ai-connector's, shared with other extensions. Its
+    # API may still change in 0.x, so the pin names the minor version tested (0.3, as ckanext-ai-translation) until it is
+    # frozen at 1.0. pydantic checks the AI's answer.
+    install_requires=["ckanext-ai-connector>=0.3,<0.4", "pydantic>=2,<3"],
     license="MIT",
     python_requires=">=3.10",
     classifiers=[

@@ -69,7 +69,7 @@ def test_the_ai_settings_page_names_the_assistant_and_an_older_connector_still_t
 
     from ckanext.ai_metadata import ai
 
-    if ai.api.API_VERSION >= 3:   # the assistant also runs with connector 0.2 (API 2), which has no names
+    if ai.api.API_VERSION >= 3:   # connector 0.2 (API 2) has no names; setup.py asks for 0.3, but ai.py still handles API 2
         ai.declare_purposes()
         assert purposes.consumer_name("ai_metadata") == "Metadata assistant"
 

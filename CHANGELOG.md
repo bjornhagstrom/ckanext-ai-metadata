@@ -3,7 +3,17 @@
 All notable changes to this project will be documented in this file. The format
 is based on Keep a Changelog, and the project follows Semantic Versioning.
 
-## [Unreleased]
+## [0.3.1] - 2026-11-29
+
+### Changed
+
+- The README and the package description put the AI suggestions first, ask early for a landing page (what the AI has
+  most to go on), and say that ckanext-ai-connector is a separate extension with its own plugin, installed with this
+  one or kept if already installed, in the same words as ckanext-ai-translation's README.
+- Known limitations asks for reports from AI services other than Gemini and Claude.
+- *More fields* in the README starts with why: the portal's own fields, from its schema, ckanext-dcat or another
+  extension, can get AI suggestions too; the links to it are named as the section.
+- Requires ckanext-ai-connector 0.3 (`>=0.3,<0.4`, was `>=0.2,<0.4`), as ckanext-ai-translation does.
 
 ## [0.3.0] - 2026-11-29
 

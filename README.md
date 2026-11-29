@@ -1,16 +1,26 @@
 # ckanext-ai-metadata
 
-A CKAN extension that helps editors write better, more understandable dataset metadata, in the portal's metadata
-language. It checks a dataset against a set of rules and, if you connect an AI service, suggests better titles,
-descriptions, keywords and themes. It never saves or publishes anything by itself. Translating metadata into the portal's
-other languages is a separate extension, [ckanext-ai-translation](https://github.com/bjornhagstrom/ckanext-ai-translation),
-which works with this one or on its own.
+AI suggestions for better dataset metadata, in CKAN's dataset form. A language model reads the dataset and, if it has
+one, its landing page, and suggests a clearer title, description, keywords and themes in the portal's metadata
+language. An editor reads every suggestion, changes it if needed and applies it: nothing is saved or published by
+itself. A rule check without AI runs alongside the suggestions, and works on its own while no AI service is connected.
+
+**Give the AI a landing page.** A dataset's landing page (the `url` field) is what the AI has most to go on. With it,
+the suggestions can say what the data contains, what it covers and how often it is updated; without it, the AI has
+only the texts in the form and mostly asks the editor questions. Make the field recommended in your schema (see
+[Landing pages](#landing-pages-1)).
+
+The AI connection (service, model, key) is a separate extension,
+[ckanext-ai-connector](https://github.com/bjornhagstrom/ckanext-ai-connector), installed with this one (see
+[Installation](#installation)). Translating metadata into the portal's other languages is another,
+[ckanext-ai-translation](https://github.com/bjornhagstrom/ckanext-ai-translation), which works with this one or on its
+own.
 
 Until 0.3.0 the extension was called ckanext-metadata-assistant. Nothing is carried over from it: see
 [Upgrading from ckanext-metadata-assistant](#upgrading-from-ckanext-metadata-assistant) and the
 [changelog](CHANGELOG.md) for the names that changed.
 
-> **Status: alpha (`0.3.0`).** It is developed against CKAN 2.12, and its test suite runs on
+> **Status: alpha (`0.3.1`).** It is developed against CKAN 2.12, and its test suite runs on
 > CKAN 2.11.1, the newest 2.11 and 2.12. It has not had a formal security audit, and the database schema may still change
 > between 0.x releases. The AI connection has been run against Gemini and Claude models; other services reached
 > through LiteLLM, and an AI server of your own, have not been tested against real services (see
@@ -22,15 +32,17 @@ The extension adds a panel to CKAN's dataset edit form and a few administration 
 
 ![The review panel in a dataset's edit form: the landing page has been read, the AI's suggestions are ready, and the first, a clearer title, waits for the editor](docs/images/review-panel.jpg)
 
+- **AI suggestions.** A language model reads the title, description, keywords, theme and the landing page, and
+  suggests better versions, each next to the text it would replace (see [AI suggestions](#ai-suggestions)). The
+  landing page gives the AI the facts the form lacks; without one, the suggestions rest on the form's texts alone.
 - **Rule check, no AI.** Deterministic checks of the dataset: missing required or recommended fields, a theme that is
-  not in the vocabulary, a very short description, duplicate keywords, a missing licence, address slips, and more (see [The rule check](#the-rule-check-1)). It runs in the browser form by
-  itself, costs nothing and needs no configuration.
+  not in the vocabulary, a very short description, duplicate keywords, a missing licence, address slips, and more (see
+  [The rule check](#the-rule-check-1)). It runs in the browser form by itself, costs nothing and needs no
+  configuration, so the panel is useful before an AI service is connected.
 - **Multilingual schemas.** A schema with ckanext-fluent fields (`title_translated` and so on) is reviewed in the
   metadata language. Translating is [ckanext-ai-translation](https://github.com/bjornhagstrom/ckanext-ai-translation)'s
   (since 0.3.0); with its plugin on, the catalogue overview also counts its findings about missing and outdated
   translations (see [Multilingual schemas](#multilingual-schemas)).
-- **AI suggestions, optional.** A language model reads the title, description, keywords, theme and, if the dataset has
-  one, the landing page, and suggests better versions. Without an AI model configured, only the rule check works.
 - **Administration.** For sysadmins: the AI connection and keys, the instructions given to the AI, a catalogue-wide
   overview of what the rules find, and a worker setup for many editors at once.
 
@@ -56,9 +68,9 @@ Every text the AI suggests must be read and applied by a person. This is how the
 - **Redis**, which CKAN already requires: used for the background job queue, the limits across workers and the
   landing page cache. Without a reachable Redis the extension still works, runs AI requests inside the web request,
   and applies no limits.
-- Installed with the extension: `pydantic>=2,<3` and [ckanext-ai-connector](https://github.com/bjornhagstrom/ckanext-ai-connector) (`>=0.2,<0.4` while
-  its API may still change), which holds the AI connection (model, key, time limits, the call itself) that extensions
-  share, and brings LiteLLM and `cryptography`. CKAN itself provides the other libraries the code imports (Flask, Click,
+- Installed with the extension: [ckanext-ai-connector](https://github.com/bjornhagstrom/ckanext-ai-connector) 0.3
+  (`>=0.3,<0.4` while its API may still change; see [Installation](#installation)), which brings LiteLLM and
+  `cryptography`, and `pydantic>=2,<3`. CKAN itself provides the other libraries the code imports (Flask, Click,
   Babel, PyYAML, requests, Redis and RQ). LiteLLM brings many dependencies of its own, so install into a test
   environment first and run `pip check`.
 - **The `ai_connector` plugin** must be in `ckan.plugins` for the AI features (the rule check works without it, and the
@@ -78,11 +90,16 @@ Every text the AI suggests must be read and applied by a person. This is how the
 
 ## Installation
 
-Install it into the same Python environment as CKAN. It brings ckanext-ai-connector and its libraries:
+Install it into the same Python environment as CKAN:
 
 ```console
 pip install ckanext-ai-metadata
 ```
+
+This also installs [ckanext-ai-connector](https://github.com/bjornhagstrom/ckanext-ai-connector) 0.3, a separate
+extension with its own plugin (`ai_connector`), settings page (`/ckan-admin/ai`) and README. It holds the AI
+connection (service, model, key, time limits, the call itself) that the AI extensions share, so the model and key
+are set once for all of them. If 0.3 is already installed, for example with ckanext-ai-translation, pip keeps it.
 
 or from a checkout of the source:
 
@@ -96,13 +113,14 @@ CodeMirror), the compiled Swedish catalogues and the database migrations. Nothin
 
 Then:
 
-1. Add the plugin to `ckan.plugins` in your CKAN configuration file:
+1. Add both plugins to `ckan.plugins` in your CKAN configuration file (the rule check works without `ai_connector`,
+   the AI suggestions do not):
 
    ```ini
-   ckan.plugins = ... ai_metadata
+   ckan.plugins = ... ai_connector ai_metadata
    ```
 
-   The extension needs no particular position in the list.
+   Neither needs a particular position in the list. With ckanext-ai-translation, `ai_connector` is listed once.
 
 2. Create the extension's tables:
 
@@ -113,7 +131,7 @@ Then:
    The plugin keeps working if the tables are missing (the AI request and the cache check answer instead of failing),
    but prepared reviews need them, and the setup check reports the missing tables.
 
-3. Add `ai_connector` (from ckanext-ai-connector) to `ckan.plugins` too, and restart CKAN. Editors now see the review panel
+3. Restart CKAN. Editors now see the review panel
    on the dataset form, and sysadmins find **AI settings** (ckanext-ai-connector) and **Metadata assistant** in the
    administration area (`/ckan-admin`).
 
@@ -126,7 +144,8 @@ Then:
    The same list is at the top of the *Settings* page (`/ckan-admin/ai-metadata/check`) and is returned by
    the action `ai_metadata_status`. `doctor` exits with status 1 if any check is an error.
 
-5. To use the AI part, set a model and an API key (see [AI suggestions](#ai-suggestions)). Something not working?
+5. Set a model and an API key on ckanext-ai-connector's page `/ckan-admin/ai` (see [AI suggestions](#ai-suggestions)),
+   and make the landing page a recommended field (see [Landing pages](#landing-pages-1)). Something not working?
    See [TROUBLESHOOTING.md](TROUBLESHOOTING.md): every message, its cause and what to do.
 
 Without an AI model configured, the panel's rule check works, and the AI step reports that the model is missing from
@@ -179,8 +198,8 @@ them. Options not marked **UI** are read from the server's configuration only.
 | `schema_file` | none | Path to a ckanext-scheming schema YAML file. The file is read once per process: restart CKAN after changing it. |
 | `markdown` (UI) | `auto` | `auto`, `on` or `off`. Whether descriptions are Markdown. `auto` follows the schema (a Markdown form snippet on the description field). Off tells the AI to write plain text and turns any Markdown that comes back into plain text. |
 | `check_addresses` (UI) | `off` | `on` lets the panel ask ckanext-link-check about an address the editor has just typed or changed. Needs the `link_check` plugin; has no effect without it. See [Checking the addresses](#checking-the-addresses). |
-| `suggest_fields` (UI) | none | Further fields the AI suggests values for, by name (`frequency provenance`), or `none`. When not set, the fields marked `ai_suggest` in the schema. See [More fields](#more-fields). |
-| `blocked_fields` | none | [Further fields](#more-fields) never sent to the AI, by name or pattern (`*personal* access_rights`), whatever is turned on. Nothing is blocked by default. The built-in fields (title, description, keywords, theme) are always sent. |
+| `suggest_fields` (UI) | none | Other fields the AI suggests values for, by name (`frequency provenance`), or `none`. When not set, the fields marked `ai_suggest` in the schema. See [More fields](#more-fields). |
+| `blocked_fields` | none | Fields never sent to the AI (see [More fields](#more-fields)), by name or pattern (`*personal* access_rights`), whatever is turned on. Nothing is blocked by default. The built-in fields (title, description, keywords, theme) are always sent. |
 
 ### The AI connection
 
@@ -303,8 +322,8 @@ languages to translate into, and whether a translation is missing or out of date
 
 ## AI suggestions
 
-The AI part reviews title, description, keywords and theme, and the [further fields](#more-fields) the portal turns
-on. A suggestion's `field` is the schema's name of the field: for the four built-in ones the fields that play those
+The AI part reviews title, description, keywords and theme, and the other fields the portal turns on (see
+[More fields](#more-fields)). A suggestion's `field` is the schema's name of the field: for the four built-in ones the fields that play those
 roles (`title_field`, `description_field`, `keywords_field`, `theme_field`; by default `title`, `notes`, `tag_string`,
 `theme`). Themes, and the values of any list, are only chosen from the schema's choices. The AI never decides about
 confidentiality, personal data, classification, legal basis, licence or whether something may be published: its
@@ -312,8 +331,13 @@ instruction says so, and a review adds nothing about the licence.
 
 ### More fields
 
-A portal can let the AI suggest values for further fields of its schema, one field at a time. Nothing is on until the
-portal turns it on, in one of three ways (the first that says something applies):
+Most portals have fields beyond CKAN's title, description, keywords and theme: from their own schema
+(ckanext-scheming), from ckanext-dcat (such as `frequency`, `provenance`, `temporal_coverage` and `hvd_category`) or
+from another extension that adds fields to the form. The AI can suggest values for these too, from the dataset's texts and
+its landing page, so the editor gets help also with the fields that are easy to leave empty.
+
+Nothing is on until the portal turns it on, one field at a time, in one of three ways (the first that says something
+applies):
 
 1. **The *Settings* page of the Metadata assistant** (*AI suggestions for more fields*): a list of the schema's fields with a box to tick.
 2. **The server's configuration:** `ckanext.ai_metadata.suggest_fields = frequency provenance` (or `none`), for a
@@ -495,7 +519,7 @@ Only the following is sent to the AI service, and only when an AI model is confi
   the language; the help text of the fields the AI suggests for; the name of the dataset's owner organisation and the
   catalogue's name (`ckan.site_title`); whether Markdown is allowed; the codes (not texts) of rule findings the AI may
   take care of; the instruction; and the landing page: the *address* if the service fetches the page itself, otherwise
-  the reading of the page. For every [further field](#more-fields) the portal has turned on: its name, label, help text,
+  the reading of the page. For every other field the portal has turned on (see [More fields](#more-fields)): its name, label, help text,
   current value and, for a list, all its choices (value and label). The setup check lists those fields.
 - **A landing page reading:** with the portal's own fetch, up to 12 000 characters of the page's text; with the
   service's fetch, the address.
@@ -511,7 +535,7 @@ When it happens:
 
 - **When an editor asks:** pressing the AI button or *Get new suggestions*.
 - **Automatically in the edit form:** when the editor leaves a field the AI looks at (title, description, keywords,
-  theme, and the further fields turned on) and its text has changed since the last review, the panel starts a review by itself, after a short delay.
+  theme, and the other fields turned on) and its text has changed since the last review, the panel starts a review by itself, after a short delay.
   Nothing is changed in the form by this; the suggestions appear in the panel.
 - **When the form opens**, if `read_page_on_open` is on: the landing page is read.
 - **Without an editor present:** `review-all` sends the datasets' texts to the AI for every dataset it processes and
@@ -704,9 +728,11 @@ What does **not** work today, on purpose or not yet, so that nobody has to find 
   only against a simulated server (see above).
 - **Models for a key you add yourself** have to be typed in the model box; they are not offered in the list.
 - **Only Gemini and Claude models have been tested.** Many other services are reachable through LiteLLM (in
-  ckanext-ai-connector); none of them has been tested against the real service.
-- **The AI suggests for title, description, keywords, theme and the [further fields](#more-fields) the portal turns
-  on**, of the kinds listed there. Single dates, addresses, other repeating fields, lists in several languages and
+  ckanext-ai-connector); none of them has been tested against the real service. Reports are welcome: open an
+  [issue](https://github.com/bjornhagstrom/ckanext-ai-connector/issues) with the service, the model and what worked or
+  did not.
+- **The AI suggests for title, description, keywords, theme and the other fields the portal turns
+  on** (see [More fields](#more-fields)), of the kinds listed there. Single dates, addresses, other repeating fields, lists in several languages and
   lists read from the database get rules, not suggestions. Only the first period of a time period field is
   suggested. Resource fields get none.
 - **Individual rules cannot be switched off**, and the keyword limit (15) is fixed.
