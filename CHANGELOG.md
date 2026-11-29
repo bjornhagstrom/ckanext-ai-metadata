@@ -5,6 +5,114 @@ is based on Keep a Changelog, and the project follows Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-29
+
+### Changed (breaking)
+
+- **Renamed from ckanext-metadata-assistant to ckanext-ai-metadata**, next to ckanext-ai-connector and
+  ckanext-ai-translation. Nothing is carried over from the old name, and the names below up to 0.2.1 are the old ones.
+  The interface still calls it "Metadata assistant". New names: the package `ckanext-ai-metadata`, the module
+  `ckanext.ai_metadata`, the plugin `ai_metadata`, the options `ckanext.ai_metadata.*`, the actions and auth functions
+  `ai_metadata_*`, the pages `/ai-metadata/…` and `/ckan-admin/ai-metadata/…`, the commands `ckan ai-metadata …`, the
+  consumer `ai_metadata` in ckanext-ai-connector (purposes `review` and `landing_page`), the schema block `ai_metadata:`,
+  the queues `ai_metadata` and `ai_metadata_bulk`, the Redis keys `ai_metadata:…` and the translation domain
+  `ckanext-ai-metadata`.
+- **A new migration history.** `ckan db upgrade -p ai_metadata` creates the table `ai_metadata_review_cache` (migration
+  `ai_metadata_001`). The old tables (`metadata_assistant_review_cache`, `metadata_assistant_translation_proposal`,
+  `metadata_assistant_alembic_version`; open translation proposals do not carry over) and the old `system_info` rows (`ckanext.metadata_assistant.*`, `ckanext.ai_connector.purpose.metadata_assistant.*`) are not
+  read; an installation that ran 0.2 can drop them.
+- **The AI needs a signed-in user.** The AI review and the landing page read (the actions and the jobs) refuse an
+  anonymous caller even where `ckan.auth.anon_create_dataset` lets anyone create a dataset: an AI request is a paid call
+  counted per user. Commands run as the site user. The rule check is unchanged.
+- With ckanext-ai-translation's plugin on (its API 1), the catalogue overview also counts its findings about missing and
+  outdated translations, and the review uses its source language; without it, the metadata language is
+  `ckan.locale_default`. The assistant does not need it.
+
+### Removed (breaking)
+
+- **Translation moved to [ckanext-ai-translation](https://github.com/bjornhagstrom/ckanext-ai-translation).** The
+  assistant is metadata review only. Gone: the panel's translate button and its suggestions, the translate action and the
+  job kind `translate`, the translations page and its admin tab, the translation half of the instructions page and its
+  option, the purpose `translate`, the rule about missing or outdated translations and the `languages` setup check, the
+  validators for translation state and ckanext-fluent, the stand-in helper `scheming_missing_required_fields`, the
+  commands `propose-translations` and `migrate-multilingual`, the schema block keys `translation_source` and
+  `translation_level`, and the example schema `examples/multilingual_migration_schema.yaml`. ckanext-ai-translation has
+  all of it under its own names (`ai_translation_*`, schema block `ai_translation`), with its own settings, model, queue,
+  limits and proposals table. A schema that names the old validators stops CKAN from starting: install
+  ckanext-ai-translation and rename them as the README's "Upgrading from ckanext-metadata-assistant" says.
+- **The command `migrate-ai-settings`** and the setup check "AI settings from before": they moved settings kept under
+  the old name, which this version does not read.
+- The `[ai]` extra, which added nothing since 0.1.0.
+
+### Added
+
+- **AI suggestions for more fields.** Besides title, description, keywords and theme, the AI can suggest values for
+  further fields of the schema that the portal turns on, one at a time: on the *Settings* page (*AI suggestions
+  for more fields*, a box per field), with `ckanext.ai_metadata.suggest_fields`, or with `ai_suggest` on the field in
+  the schema, in that order. Short and long texts and lists of choices written in the schema are supported; the kind
+  is read from the schema. The AI gets each field's label, help text, current value and choices; a suggestion outside
+  the choices, of the wrong shape, too long or unchanged is dropped on the server. At most 8 fields, 60 choices per
+  field and 150 in all. Without further fields the request, the prompt and the cache are as before, except for a
+  schema that gives a role to a field of its own (`description_field: abstract` …): its guidance and rule findings now
+  go to the AI under the model's names (`notes`), so its prepared reviews are asked for once more.
+- **Sensitive fields are pointed out, not blocked:** a field whose name suggests personal data, confidentiality, rights,
+  a licence or the law can be turned on, and the page and the setup check say so. `ckanext.ai_metadata.blocked_fields`
+  (names or patterns) keeps fields from the AI whatever is turned on.
+- **`ckanext.ai_metadata.api` (version 1)** for other extensions: `describe_fields` says how the AI should treat a field
+  an extension owns (`kind`, `guidance`, `max_length`, or `never`); it never turns a field on.
+- Further fields of three more kinds: fields in several languages (ckanext-fluent; the AI writes the metadata
+  language's box), lists of texts (`multiple_text`, at most 20 items) and a time period (a repeating field with `start`
+  and `end`, such as ckanext-dcat's `temporal_coverage`; full dates only, never guessed).
+- The setup check lists the further fields sent to the AI service, those turned on but left out and why, and those with
+  a sensitive name.
+
+### Changed
+
+- **The completeness check names missing and out-of-date translations** when ckanext-ai-translation's plugin is on,
+  with that extension's own check (`ai_translation_check`), so both say the same; before, it said "nothing to remark
+  on" above a list of missing translations. Only for someone who may edit the dataset;
+  without the extension nothing changes.
+- The text while a request waits for the AI says so ("Waiting for its turn with the AI…"), not "Waiting for a free place…",
+  which editors did not understand.
+- The help page says an AI review usually takes up to half a minute, not a few seconds (20–30 s with Claude Haiku).
+- The sysadmin pages are called **Metadata assistant** (was *Metadata check*), with the tabs *Catalogue overview*,
+  *Settings* (was *Check settings*), *Instructions to the AI* and *AI settings (shared)*. The panel names the further
+  fields it may send; the question about unused suggestions lists them; "Use the server defaults" asks first and says
+  that it resets the whole page; CKAN's licence box is explained as the editor's choice.
+- A suggestion's `field` may be any field the request names (`FieldSuggestion.field` is a string; the answer's schema
+  sent to the model lists the request's fields). The panel's note for a list says "The value is chosen in the list in the
+  form" instead of naming themes.
+
+### Fixed
+
+- The review action answers a `dataset` that is not an object (a JSON text, a list) with a validation error, not a
+  server error.
+- **A suggestion used no longer starts a new review** when the editor leaves a field, which replaced the suggestions
+  not used yet ("the panel changes by itself"). A theme suggestion is one theme for a plain select (two set it to the
+  last one) and is left out when the theme is chosen already; a keyword holds only what CKAN saves in a tag. The AI is
+  asked to leave out a suggestion that changes nothing. The status line names a field as the form does.
+- **Language codes follow one rule** (`language_codes.py`, the same as ckanext-ai-translation's): `pt-BR` is `pt_BR`;
+  `sv_SE` finds `sv`, and `sv` its one regional variant; `pt_PT` and `pt_BR` stay two languages. Labels, the fluent
+  form draft (`title_translated-pt-BR`, as ckanext-fluent writes it) and the panel follow it.
+- **A field of the schema's own for a role** (`description_field`, `keywords_field`, `title_field`, `theme_field`) gets
+  the AI's suggestions. The model answers with the contract's names (`notes`, `tag_string`…), and the suggestions now
+  come back under the schema's names, checked as for CKAN's own fields (an unchanged text and keywords the dataset has
+  are dropped, Markdown follows the setting); before, the panel found no field for them. The guidance and the rule
+  findings the AI gets name the field as the model knows it. The panel is given the fields as a list (name, kind:
+  `data-fields`) and writes a suggestion by the field's kind, under its own translated name for the field. Nothing
+  changes for a schema that keeps CKAN's names: the same request, prompt and cache. The API's `field` is the schema's
+  name, and a suggestion for a role the schema has no field for is dropped.
+- The AI's summary, reasons and questions are in the language of the page the editor reads them on, when that is not
+  the metadata language; the suggested values stay in the metadata language. A page in the metadata language gets the
+  same request, and the same cached reviews, as before. A review kept for one page language is not shown on a page in
+  another; `review-all` prepares them in `ckan.locale_default`, so where that is not the metadata language, the
+  prepared reviews are made once more.
+- The rule check no longer reads the name of a standard in *Conforms to* ("EU Air Quality Directive 2008/50/EC") as an
+  address with spaces in it; text with spaces and no `://` is only checked as an address in `url`.
+- The panel counts only the suggestions it shows, and with none says so instead of "AI suggestions are ready". The AI
+  is asked to name fields by their labels, not by technical names. The settings page says what applies without a value
+  set on it.
+
 ## [0.2.1] - 2026-11-21
 
 ### Changed

@@ -1,0 +1,1819 @@
+# Translations template for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-24 13:20+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ckanext/ai_metadata/actions.py:108
+msgid "Invalid page summary."
+msgstr ""
+
+#: ckanext/ai_metadata/actions.py:119
+msgid "Sign in to use the AI."
+msgstr ""
+
+#: ckanext/ai_metadata/actions.py:255 ckanext/ai_metadata/page_fetch.py:94
+msgid "The landing page must be a public https address."
+msgstr ""
+
+#: ckanext/ai_metadata/actions.py:285 ckanext/ai_metadata/actions.py:289
+#: ckanext/ai_metadata/llm/assistant.py:181
+msgid "The chosen AI provider cannot read landing pages."
+msgstr ""
+
+#: ckanext/ai_metadata/admin_settings.py:59
+msgid "Choose auto, on or off."
+msgstr ""
+
+#: ckanext/ai_metadata/admin_settings.py:66
+#: ckanext/ai_metadata/admin_settings.py:90
+msgid "Choose on or off."
+msgstr ""
+
+#: ckanext/ai_metadata/admin_settings.py:76
+msgid "Choose auto, own or provider."
+msgstr ""
+
+#: ckanext/ai_metadata/admin_settings.py:100
+#, python-brace-format
+msgid "Not a field name: {names}"
+msgstr ""
+
+#: ckanext/ai_metadata/admin_settings.py:119
+#, python-brace-format
+msgid "Keep the instructions under {count} characters."
+msgstr ""
+
+#: ckanext/ai_metadata/ai.py:27
+msgid "Metadata review"
+msgstr ""
+
+#: ckanext/ai_metadata/ai.py:27
+msgid "Reading landing pages"
+msgstr ""
+
+#: ckanext/ai_metadata/ai.py:29 ckanext/ai_metadata/templates/admin/base.html:5
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:8
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:20
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:4
+msgid "Metadata assistant"
+msgstr ""
+
+#: ckanext/ai_metadata/ai.py:40
+msgid "The AI features need ckanext-ai-connector, which is not installed."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:30 ckanext/ai_metadata/checks.py:32
+#: ckanext/ai_metadata/checks.py:33
+msgid "Database"
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:32
+msgid "The assistant's tables exist."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:33
+msgid "The assistant's tables are missing or out of date."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:43 ckanext/ai_metadata/checks.py:45
+msgid "AI"
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:43
+msgid "Only the rule-based review works."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:45
+#, python-brace-format
+msgid "The shared AI connection is ready ({model})."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:56 ckanext/ai_metadata/checks.py:58
+#: ckanext/ai_metadata/checks.py:64
+msgid "Metadata schema"
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:60
+#, python-format
+msgid "the schema file %s"
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:61
+msgid "the schema loaded by ckanext-scheming"
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:62
+msgid "CKAN's own fields (no schema)"
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:88
+msgid "Landing page"
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:91
+msgid ""
+"The schema has no landing page field (url), so the AI has only the texts "
+"in the form to go on."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:92
+msgid "Add the field url (dcat:landingPage) to the dataset schema."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:94
+msgid ""
+"Make the landing page recommended: url: recommended in the file named by "
+"ckanext.field_levels.file."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:97
+msgid ""
+"The landing page field is hidden in the form, so editors cannot give the "
+"AI the page to read."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:100
+msgid ""
+"The landing page field is optional, so the form folds it away and editors"
+" may not fill it in. The AI suggestions are much better with the page."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:104
+msgid ""
+"The rule check does not ask for a landing page, though the AI suggestions"
+" are much better with the page."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:106
+msgid "Mark the field url with field_level: recommended in the dataset schema."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:108
+msgid "The form asks for a landing page, which the AI reads for its suggestions."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:116 ckanext/ai_metadata/checks.py:119
+msgid "Guidelines for the AI"
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:117
+msgid "The AI has no guidelines for any field, so it judges by its own taste."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:118
+msgid "Add help texts to the schema's fields."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:120
+#, python-format
+msgid ""
+"%d fields have guidelines (the schema's help texts, else the built-in "
+"baseline)."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:133 ckanext/ai_metadata/checks.py:136
+msgid "More fields for the AI"
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:141
+#, python-format
+msgid ""
+"Also sent to the AI service, with label, help text, current value and "
+"choices: %s."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:145
+#, python-format
+msgid "Turned on but left out: %s."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:147
+msgid ""
+"Untick them on the Settings page of the Metadata assistant, or change "
+"ckanext.ai_metadata.suggest_fields."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:150
+#, python-format
+msgid ""
+"The names of %s suggest personal data, confidentiality, rights, a licence"
+" or the law. The portal decides whether their values may go to the AI "
+"service."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:153
+msgid ""
+"To keep a field from the AI whatever is ticked: "
+"ckanext.ai_metadata.blocked_fields."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:160
+msgid "Background work"
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:166
+msgid "Redis is not reachable, so AI requests run in the page."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:167
+msgid "Check CKAN's Redis settings."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:175
+msgid "Off: AI requests run in the page."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:177
+#, python-format
+msgid "%d worker(s) listening, %d request(s) waiting, %d prepared review(s)."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:180
+msgid "the AI service limited us"
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:180
+msgid "the AI service stopped answering"
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:181
+msgid "requests waited too long for a free place"
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:181
+msgid "a person reached their limit"
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:183
+#, python-format
+msgid "Limits reached today (%s)."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:184
+msgid "If this is common, use a stronger AI model or plan, or raise the limits."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:187
+#, python-format
+msgid "The AI service has failed repeatedly; requests wait %d seconds."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:190
+msgid "Requests are queued but no worker is listening."
+msgstr ""
+
+#: ckanext/ai_metadata/checks.py:192
+msgid ""
+"No worker: AI requests run in the page, which is fine for a few editors. "
+"When several work at once (a training session, a large organisation) a "
+"request holds a web worker for seconds to minutes; start a worker and "
+"requests are queued automatically, with no other change."
+msgstr ""
+
+#: ckanext/ai_metadata/extra_fields.py:90
+msgid "a date: the AI would guess it"
+msgstr ""
+
+#: ckanext/ai_metadata/extra_fields.py:91
+msgid "an address: the AI would guess it"
+msgstr ""
+
+#: ckanext/ai_metadata/extra_fields.py:92
+msgid "a JSON value"
+msgstr ""
+
+#: ckanext/ai_metadata/extra_fields.py:93
+msgid "a list in several languages (not supported yet)"
+msgstr ""
+
+#: ckanext/ai_metadata/extra_fields.py:94
+msgid "a field with parts of its own (not supported yet)"
+msgstr ""
+
+#: ckanext/ai_metadata/extra_fields.py:95
+msgid "a field in several languages of a kind the assistant does not know"
+msgstr ""
+
+#: ckanext/ai_metadata/extra_fields.py:96
+msgid "its choices come from the database and may hold names of people"
+msgstr ""
+
+#: ckanext/ai_metadata/extra_fields.py:97
+msgid "a list with no choices in the schema"
+msgstr ""
+
+#: ckanext/ai_metadata/extra_fields.py:98
+msgid "not in the form"
+msgstr ""
+
+#: ckanext/ai_metadata/extra_fields.py:99
+msgid "a field for keywords"
+msgstr ""
+
+#: ckanext/ai_metadata/extra_fields.py:100
+msgid "has a role of its own"
+msgstr ""
+
+#: ckanext/ai_metadata/extra_fields.py:101
+msgid "a kind of field the assistant does not know"
+msgstr ""
+
+#: ckanext/ai_metadata/extra_fields.py:102
+msgid "the licence list of CKAN: the editor chooses the licence"
+msgstr ""
+
+#: ckanext/ai_metadata/extra_fields.py:103
+msgid "the kind asked for does not fit the field"
+msgstr ""
+
+#: ckanext/ai_metadata/extra_fields.py:104
+msgid "blocked by the portal"
+msgstr ""
+
+#: ckanext/ai_metadata/extra_fields.py:105
+msgid "the extension that owns it says the AI should not suggest values for it"
+msgstr ""
+
+#: ckanext/ai_metadata/extra_fields.py:106
+msgid "not in the schema"
+msgstr ""
+
+#: ckanext/ai_metadata/extra_fields.py:107
+#, python-brace-format
+msgid "more than {count} fields are on"
+msgstr ""
+
+#: ckanext/ai_metadata/extra_fields.py:108
+#, python-brace-format
+msgid "more than {count} choices"
+msgstr ""
+
+#: ckanext/ai_metadata/extra_fields.py:109
+#, python-brace-format
+msgid "more than {count} choices in all"
+msgstr ""
+
+#: ckanext/ai_metadata/jobs.py:118 ckanext/ai_metadata/jobs.py:130
+#: ckanext/ai_metadata/jobs.py:301
+msgid "The AI request failed."
+msgstr ""
+
+#: ckanext/ai_metadata/jobs.py:199
+msgid "Unknown kind of AI request."
+msgstr ""
+
+#: ckanext/ai_metadata/jobs.py:293
+msgid "The AI request is no longer there. Start it again."
+msgstr ""
+
+#: ckanext/ai_metadata/jobs.py:303
+msgid "The AI request did not finish. Try again."
+msgstr ""
+
+#: ckanext/ai_metadata/limits.py:183
+msgid "The daily limit of AI requests is reached. Try again tomorrow."
+msgstr ""
+
+#: ckanext/ai_metadata/limits.py:192
+#, python-format
+msgid ""
+"You already have %d AI requests waiting or running. Wait for one to "
+"finish."
+msgstr ""
+
+#: ckanext/ai_metadata/limits.py:238
+#, python-format
+msgid "The AI service is not answering right now. Try again in %d seconds."
+msgstr ""
+
+#: ckanext/ai_metadata/limits.py:245 ckanext/ai_metadata/limits.py:252
+msgid "The AI service is busy. Try again in a minute."
+msgstr ""
+
+#: ckanext/ai_metadata/link_results.py:38
+#, python-brace-format
+msgid ""
+"The link check found that the address '{address}' forwards to '{final}'. "
+"The EU quality check only counts links that answer directly: use the "
+"address it forwards to."
+msgstr ""
+
+#: ckanext/ai_metadata/link_results.py:44
+#, python-brace-format
+msgid "The link check found that the address '{address}' does not work."
+msgstr ""
+
+#: ckanext/ai_metadata/link_results.py:95
+#, python-brace-format
+msgid ""
+"The address '{address}' forwards to '{final}' (checked just now). The EU "
+"quality check only counts links that answer directly: use the address it "
+"forwards to."
+msgstr ""
+
+#: ckanext/ai_metadata/link_results.py:102
+#, python-brace-format
+msgid ""
+"The address '{address}' also answers over https (checked just now). Use "
+"that address: it is the secure one."
+msgstr ""
+
+#: ckanext/ai_metadata/link_results.py:108
+#, python-brace-format
+msgid ""
+"The address '{address}' forwards to '{final}' (checked just now). Check "
+"that it is the right page before you use it."
+msgstr ""
+
+#: ckanext/ai_metadata/link_results.py:113
+#, python-brace-format
+msgid ""
+"The address '{address}' did not answer just now. Check that it is spelled"
+" right."
+msgstr ""
+
+#: ckanext/ai_metadata/page_fetch.py:96
+msgid ""
+"The landing page is not on a public address (an internal or private "
+"network, or a name that does not exist). Such pages are not read."
+msgstr ""
+
+#: ckanext/ai_metadata/page_fetch.py:100 ckanext/ai_metadata/page_fetch.py:127
+msgid "The landing page took too long to answer."
+msgstr ""
+
+#: ckanext/ai_metadata/page_fetch.py:105 ckanext/ai_metadata/page_fetch.py:110
+#: ckanext/ai_metadata/page_fetch.py:130
+msgid "The landing page could not be reached."
+msgstr ""
+
+#: ckanext/ai_metadata/page_fetch.py:114
+#, python-brace-format
+msgid "The landing page answered with an error ({code})."
+msgstr ""
+
+#: ckanext/ai_metadata/page_fetch.py:118
+msgid "The landing page is not a web page or a text."
+msgstr ""
+
+#: ckanext/ai_metadata/page_fetch.py:133
+msgid "The landing page forwards too many times."
+msgstr ""
+
+#: ckanext/ai_metadata/page_fetch.py:238
+msgid "The landing page has no text to read."
+msgstr ""
+
+#: ckanext/ai_metadata/profiles.py:46
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:12
+msgid "Title"
+msgstr ""
+
+#: ckanext/ai_metadata/profiles.py:47
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:13
+msgid "Description"
+msgstr ""
+
+#: ckanext/ai_metadata/profiles.py:48
+msgid "Tags"
+msgstr ""
+
+#: ckanext/ai_metadata/profiles.py:49
+msgid "License"
+msgstr ""
+
+#: ckanext/ai_metadata/profiles.py:50
+msgid "Source"
+msgstr ""
+
+#: ckanext/ai_metadata/profiles.py:51
+msgid "Maintainer"
+msgstr ""
+
+#: ckanext/ai_metadata/profiles.py:52
+msgid "Maintainer email"
+msgstr ""
+
+#: ckanext/ai_metadata/profiles.py:209
+#, python-format
+msgid "Unknown profile '%s'. Use one of: %s."
+msgstr ""
+
+#: ckanext/ai_metadata/profiles.py:217
+msgid ""
+"Config option not set. Point it at the ckanext-scheming schema YAML file "
+"this portal uses, or leave the profile on 'auto'."
+msgstr ""
+
+#: ckanext/ai_metadata/profiles.py:223
+msgid ""
+"ckanext-scheming has no dataset schema loaded. Use the profile "
+"'ckan_core' or point schema_file at a schema."
+msgstr ""
+
+#: ckanext/ai_metadata/views.py:30 ckanext/ai_metadata/views.py:212
+msgid "Dataset not found."
+msgstr ""
+
+#: ckanext/ai_metadata/views.py:32 ckanext/ai_metadata/views.py:57
+#: ckanext/ai_metadata/views.py:100 ckanext/ai_metadata/views.py:168
+#: ckanext/ai_metadata/views.py:192
+msgid "Not authorized."
+msgstr ""
+
+#: ckanext/ai_metadata/views.py:107
+msgid "The settings from the server's configuration apply again."
+msgstr ""
+
+#: ckanext/ai_metadata/views.py:119
+msgid "The settings are saved and apply now."
+msgstr ""
+
+#: ckanext/ai_metadata/views.py:147
+msgid "Short text"
+msgstr ""
+
+#: ckanext/ai_metadata/views.py:147
+msgid "Long text"
+msgstr ""
+
+#: ckanext/ai_metadata/views.py:147
+msgid "One choice from a list"
+msgstr ""
+
+#: ckanext/ai_metadata/views.py:148
+msgid "Choices from a list"
+msgstr ""
+
+#: ckanext/ai_metadata/views.py:148
+msgid "A list of texts"
+msgstr ""
+
+#: ckanext/ai_metadata/views.py:149
+msgid "A time period"
+msgstr ""
+
+#: ckanext/ai_metadata/views.py:200
+msgid "The default instructions apply again."
+msgstr ""
+
+#: ckanext/ai_metadata/views.py:223
+msgid "The instructions are saved and apply now."
+msgstr ""
+
+#: ckanext/ai_metadata/llm/assistant.py:106
+msgid ""
+"The AI service was busy or unavailable just now; it is not the settings. "
+"Try again in a while."
+msgstr ""
+
+#: ckanext/ai_metadata/llm/assistant.py:109
+msgid ""
+"The AI service did not answer in time. A faster model, or a longer time "
+"limit on the AI settings page, can help."
+msgstr ""
+
+#: ckanext/ai_metadata/llm/assistant.py:112
+msgid ""
+"The AI service refused more calls for now (too many calls, or the "
+"account's quota is used up). Try again later."
+msgstr ""
+
+#: ckanext/ai_metadata/llm/assistant.py:152
+msgid "The AI provider could not complete the review."
+msgstr ""
+
+#: ckanext/ai_metadata/llm/assistant.py:156
+#: ckanext/ai_metadata/llm/assistant.py:159
+msgid "The AI provider returned an invalid review response."
+msgstr ""
+
+#: ckanext/ai_metadata/llm/assistant.py:189
+#: ckanext/ai_metadata/llm/assistant.py:209
+#: ckanext/ai_metadata/llm/assistant.py:226
+msgid "The AI provider returned an invalid page summary."
+msgstr ""
+
+#: ckanext/ai_metadata/llm/assistant.py:193
+msgid ""
+"The AI service could not read the page just now (it may be busy). Try "
+"again in a while."
+msgstr ""
+
+#: ckanext/ai_metadata/llm/assistant.py:195
+#: ckanext/ai_metadata/llm/assistant.py:234
+msgid "The landing page could not be read."
+msgstr ""
+
+#: ckanext/ai_metadata/llm/assistant.py:215
+msgid ""
+"The portal fetched the page, but the AI service could not summarise it "
+"just now (it may be busy). Try again in a while."
+msgstr ""
+
+#: ckanext/ai_metadata/llm/assistant.py:217
+msgid "The portal fetched the page, but the AI service could not summarise it."
+msgstr ""
+
+#: ckanext/ai_metadata/rules/data_services.py:147
+msgid ""
+"The data service has no contact point. A high-value dataset with an API "
+"must have one, so that users of the API know whom to ask. Add a contact "
+"point to the dataset, or an e-mail address to the data service."
+msgstr ""
+
+#: ckanext/ai_metadata/rules/data_services.py:151
+msgid "You can choose a contact point from the actor registry."
+msgstr ""
+
+#: ckanext/ai_metadata/rules/data_services.py:153
+msgid ""
+"The actor registry extension (ckanext-actor-registry, "
+"https://github.com/bjornhagstrom/ckanext-actor-registry) is a good way to"
+" keep contact points in one place."
+msgstr ""
+
+#: ckanext/ai_metadata/rules/data_services.py:175
+#, python-brace-format
+msgid ""
+"A high-value dataset must be published under CC0 or CC BY 4.0. The "
+"licence '{licence}' does not meet the HVD rules."
+msgstr ""
+
+#: ckanext/ai_metadata/rules/data_services.py:193
+#, python-brace-format
+msgid ""
+"The distribution '{name}' looks like an API but is not described as a "
+"data service. Add a data service to the distribution so that it is "
+"described as a data service."
+msgstr ""
+
+#: ckanext/ai_metadata/rules/data_services.py:201
+#, python-brace-format
+msgid ""
+"The distribution '{name}' has a data service, but its address looks like "
+"a file download. A file is not a data service: remove the data service if"
+" that is the case."
+msgstr ""
+
+#: ckanext/ai_metadata/rules/engine.py:104
+#, python-brace-format
+msgid "'{field}' is required but has no value."
+msgstr ""
+
+#: ckanext/ai_metadata/rules/engine.py:124
+#, python-brace-format
+msgid "'{field}' is recommended but has no value."
+msgstr ""
+
+#: ckanext/ai_metadata/rules/engine.py:149
+#, python-brace-format
+msgid ""
+"'{value}' is not a valid value for '{field}'. Choose one of the "
+"predefined themes instead of entering your own value."
+msgstr ""
+
+#: ckanext/ai_metadata/rules/engine.py:187
+#, python-brace-format
+msgid "The same keyword appears more than once: {keywords}."
+msgstr ""
+
+#: ckanext/ai_metadata/rules/engine.py:200
+msgid ""
+"The keyword looks like a whole phrase rather than several separate search"
+" terms. Separate them with commas, e.g. 'population, forecast, district'."
+msgstr ""
+
+#: ckanext/ai_metadata/rules/engine.py:232
+#, python-brace-format
+msgid ""
+"'{description}' only repeats '{title}' word for word. Describe the "
+"contents, purpose, scope and known limitations instead."
+msgstr ""
+
+#: ckanext/ai_metadata/rules/engine.py:248
+#, python-brace-format
+msgid ""
+"'{field}' is very short ({count} word). Describe what the dataset "
+"contains, why it exists and how it can be used."
+msgid_plural ""
+"'{field}' is very short ({count} words). Describe what the dataset "
+"contains, why it exists and how it can be used."
+msgstr[0] ""
+msgstr[1] ""
+
+#: ckanext/ai_metadata/rules/engine.py:264
+#, python-brace-format
+msgid ""
+"'{field}' is short ({count} words). A longer description helps readers "
+"who do not know the data: what it contains, how it was produced, how it "
+"can be used and what to be careful about."
+msgstr ""
+
+#: ckanext/ai_metadata/rules/engine.py:309
+#, python-brace-format
+msgid ""
+"The description seems to contain a licence link, but '{field}' is empty. "
+"Enter the licence in the licence field instead."
+msgstr ""
+
+#: ckanext/ai_metadata/rules/engine.py:328
+#, python-brace-format
+msgid ""
+"'{field}' has no value. Without a licence nobody knows how the data may "
+"be used."
+msgstr ""
+
+#: ckanext/ai_metadata/rules/engine.py:347
+#, python-brace-format
+msgid ""
+"'{field}' has only one keyword. A few more make the dataset easier to "
+"find."
+msgstr ""
+
+#: ckanext/ai_metadata/rules/engine.py:351
+#, python-brace-format
+msgid "'{field}' has {count} keywords. Keep the ones that describe the data best."
+msgstr ""
+
+#: ckanext/ai_metadata/rules/engine.py:370
+#, python-brace-format
+msgid ""
+"'{field}' looks like a file name or is written in capitals. Write a title"
+" a reader would understand."
+msgstr ""
+
+#: ckanext/ai_metadata/rules/engine.py:377
+#, python-brace-format
+msgid ""
+"'{field}' contains HTML tags. They are shown as text; write plain text "
+"instead."
+msgstr ""
+
+#: ckanext/ai_metadata/rules/engine.py:389
+msgid "The dataset has no resources. Add a file or a link to the data."
+msgstr ""
+
+#: ckanext/ai_metadata/rules/links.py:63
+#, python-brace-format
+msgid ""
+"The address '{address}' has a space in it. Addresses cannot contain "
+"spaces: remove it."
+msgstr ""
+
+#: ckanext/ai_metadata/rules/links.py:67
+#, python-brace-format
+msgid ""
+"The address '{address}' does not start with http:// or https://. Without "
+"it the link does not work."
+msgstr ""
+
+#: ckanext/ai_metadata/rules/links.py:70
+#, python-brace-format
+msgid ""
+"The address '{address}' starts with http://. If the site supports https, "
+"use that instead."
+msgstr ""
+
+#: ckanext/ai_metadata/rules/links.py:89
+#, python-brace-format
+msgid "(In the distribution '{name}'.)"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:3
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:4
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:7
+msgid "How the metadata assistant works"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:8
+msgid ""
+"The assistant helps you write better metadata. It suggests; you decide. "
+"Nothing is saved or published automatically."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:10
+msgid "Two kinds of help"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:12
+msgid "The completeness check"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:13
+msgid ""
+"It runs by itself when you open the page and after you have changed a "
+"field, uses no AI and costs nothing. It points out what is missing or "
+"looks wrong: an empty recommended field, a very short description, a "
+"missing licence, a single keyword. \"To fix\" are gaps; \"tips\" are "
+"things that could be better."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:14
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:31
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:88
+msgid "AI suggestions"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:15
+msgid ""
+"You press \"Get AI suggestions\". The AI reads your title, description, "
+"keywords and theme, and the landing page if you have given an address, "
+"and suggests better versions. It asks questions about what it cannot "
+"know. It usually takes up to half a minute."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:18
+msgid "What happens when you ask for AI suggestions"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:20
+msgid ""
+"If the dataset has a landing page address, the page is downloaded first. "
+"The AI uses it as a source of facts for the description. A copy is kept "
+"for some hours so that the page is not fetched again for every "
+"suggestion, and the panel says how old the copy is. If you know that the "
+"page has changed, press \"Download the landing page again\"."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:21
+msgid ""
+"The AI analyses the texts. When many people use the assistant at the same"
+" time, your request may wait in line; the panel shows your place."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:22
+msgid ""
+"The suggestions appear, each next to the current value, with the changes "
+"marked in the text. You can edit a suggestion before you use it."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:23
+msgid ""
+"You press \"Use suggestion\" for the ones you want. They are put into the"
+" form, not saved. Save the dataset as usual."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:26
+msgid "What is sent to the AI service"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:27
+msgid ""
+"Only the title, description, keywords and theme, the further fields the "
+"portal has chosen (with their help texts and choices), the landing page "
+"address and what was read from that page, the name of your organisation "
+"and of the catalogue, the catalogue's guidelines and what the "
+"completeness check found. Never data files, resources or other fields. "
+"The administrator chooses which AI service is used."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:29
+msgid "Prepared suggestions"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:30
+msgid ""
+"An administrator can have suggestions prepared in advance for many "
+"datasets. When you open such a dataset they are shown at once, marked "
+"with the time (\"Suggestions prepared 10:45\"), without any waiting. They"
+" are valid until the texts change. Press \"Get AI suggestions\" for new "
+"ones."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:32
+msgid "Good to know"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:34
+msgid ""
+"The AI can be wrong. Read every suggestion; you are responsible for the "
+"metadata."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:35
+msgid ""
+"It never decides about confidentiality, personal data, licence or whether"
+" data may be published."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:36
+msgid ""
+"It does not remove facts from your description, and a suggestion "
+"identical to your text is not shown."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:37
+msgid "The name of a place the data is about can be a good keyword."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:38
+msgid ""
+"If something fails, the message says what to do. If it does not help, "
+"tell an administrator."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/_nav.html:2
+msgid "Catalogue overview"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/_nav.html:3
+msgid "Settings"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/_nav.html:4
+msgid "Instructions to the AI"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/_nav.html:6
+msgid "The connection to the AI service, shared by every extension that uses AI"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/_nav.html:6
+msgid "AI settings (shared)"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:4
+msgid "Review of title, description, keywords and theme"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:11
+msgid ""
+"The AI is not set up yet, so these instructions are not used. Set it up "
+"under"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:11
+msgid "AI settings"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:14
+msgid ""
+"This is the whole instruction to the AI for a review. The text here is "
+"only our default: change any of it to fit this catalogue. The answer "
+"format is asked for separately in every request, and each request also "
+"carries the material to judge: the dataset, the help text of each field, "
+"the name of the catalogue and its organisation, and whether Markdown may "
+"be used. Mention them here to say how to use them."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:15
+msgid ""
+"The built-in part is in English, which the AI follows best. Your own text"
+" can be in any language. The AI writes its suggestions in the metadata "
+"language, and its reasons and questions in the language of the page."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:23
+msgid ""
+"Sent with every review as well: the help text of each field, from the "
+"form. Edit a help text, and the AI follows the new one."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:25
+msgid "The instruction to the AI"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:26
+msgid "Now:"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:27
+msgid "empty: the AI gets no instruction"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:27
+msgid "changed on this page"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:27
+msgid "the default text is used"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:31
+msgid ""
+"Emptying the field sends the AI no instruction at all. “Use the default "
+"texts” brings our default back."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:33
+msgid "Show the default text"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:38
+msgid "Try on a dataset"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:39
+msgid ""
+"Runs the AI with the texts in the form, without saving them. Nothing in "
+"the dataset changes."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:42
+msgid "Dataset"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:43
+msgid "Type part of a dataset's title or name"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:48
+msgid "Try the review"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:54
+msgid "Trial with the text in the form (nothing is saved)"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:61
+msgid "Questions for the editor"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:68
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:128
+msgid "Save"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:75
+msgid "Use the default texts"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:10
+msgid "set on this page"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:11
+#, python-brace-format
+msgid "Without the setting on this page, the server's setting applies: {value}"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:12
+msgid ""
+"Without the choice on this page, the fields the metadata schema marks "
+"with ai_suggest get suggestions (none, if it marks none)."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:13
+msgid "Without the setting on this page, the built-in default applies."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:22
+msgid ""
+"What the check of a dataset's metadata does. The rule check works without"
+" any AI. Changes apply at once, for the whole portal, without a restart. "
+"Where nothing is saved here, the server default applies."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:27
+msgid "Setup"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:29
+msgid "Something needs to be done before everything works:"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:30
+msgid "Everything needed is in place."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:35
+msgid "OK"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:36
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:100
+msgid "Note"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:37
+msgid "To do"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:40
+msgid "What to do:"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:50
+msgid "Markdown in descriptions"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:52
+msgid "Follow the schema"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:52
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:63
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:86
+msgid "On"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:52
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:63
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:86
+msgid "Off"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:56
+msgid ""
+"On: the AI may write descriptions with Markdown and the suggestions can "
+"be previewed. Off: plain text only. Follow the schema: on when the "
+"description box is a Markdown box. Markdown is shown on the web but "
+"exported as typed, so keep it off if the page and the export must match."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:61
+msgid "Check the addresses while the editor types"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:67
+msgid ""
+"On: when the editor leaves an address field with a new address, the panel"
+" asks the link check whether it answers, and says if it forwards or does "
+"not work. It needs the link check extension. The address is requested "
+"from the server, as in the nightly check."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:68
+msgid "The link check extension is not switched on here, so this has no effect."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:73
+msgid "Reading the landing page"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:75
+msgid "The portal first, then the AI service"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:75
+msgid "The portal only"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:75
+msgid "The AI service only"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:79
+msgid ""
+"How the page behind a dataset's landing page address is fetched for the "
+"review. The AI reads it in every case: it turns the page into a short "
+"summary of what the dataset contains, covers and how it is updated, which"
+" the review then uses. What differs is who fetches the page. The portal "
+"fetches it itself, as an ordinary web browser would: about a second, and "
+"it works with every model, but not for a page that is built in the "
+"browser with JavaScript, for a document such as a PDF file, or for a site"
+" that keeps the portal out. The AI service (Gemini, Claude) fetches it "
+"from its side: slower, up to half a minute when the site does not let it "
+"in, but it can read documents and sometimes a page the portal cannot. "
+"Automatic: the portal first, and the AI service if the portal cannot read"
+" the page, but not for a page that does not exist. The portal only: the "
+"same for every model. The AI service only: nothing else is tried."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:84
+msgid "Read the landing page when the form opens"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:90
+msgid ""
+"On: when an editor opens a dataset that has a landing page address, the "
+"page is read in the background, so that the suggestions come sooner when "
+"the editor asks for them. The reading is one call to the AI for every "
+"page that has not been read in the last hours, also when the editor never"
+" asks for suggestions. Off: the page is read when the editor asks for "
+"suggestions, or changes the address."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:96
+msgid "AI suggestions for more fields"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:97
+#, python-brace-format
+msgid ""
+"Besides title, description, keywords and theme, the AI can suggest values"
+" for the fields ticked here. For each such field the AI service gets its "
+"label, its help text, its current value and, for a list, all the choices."
+" Tick only fields whose values the portal may send to the AI service; a "
+"free text field holds whatever the editors wrote. At most {count} fields."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:100
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:18
+msgid "Field"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:100
+msgid "Kind"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:111
+#, python-brace-format
+msgid "{count} choice"
+msgid_plural "{count} choices"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:113
+msgid "Cannot be used:"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:114
+msgid ""
+"Going by the field's name only: it may be about personal data, "
+"confidentiality, rights, a licence or the law. Make sure that its values "
+"may be sent to the AI service, and remember that the editor, not the AI, "
+"decides such things."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:115
+msgid ""
+"Turned on in the metadata schema (ai_suggest), so ticked unless this page"
+" says otherwise."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:122
+msgid "The schema has no further fields."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:136
+msgid "Reset all the settings on this page to the server's settings?"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:137
+msgid "Use the server defaults"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:138
+msgid "Forgets every setting changed on this page, not only the fields."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:139
+msgid "Nothing is changed on this page: the server's settings apply."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:6
+msgid ""
+"What the rule check finds across all datasets. The rules work without any"
+" AI and change nothing. Click a row to see which datasets it concerns."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:9
+msgid "There are no datasets yet."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:11
+#, python-brace-format
+msgid "The rule check has nothing to say about any of the {count} datasets."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:13
+#, python-brace-format
+msgid "{count} datasets were checked."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:18
+msgid "Finding"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:18
+msgid "Datasets"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:18
+msgid "Share"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:29
+#, python-brace-format
+msgid "Showing {shown} of {all}."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:8
+msgid "Error"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:9
+msgid "Needs review"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:10
+msgid "Information"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:11
+msgid "The rule-based review found no problems."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:14
+msgid "Keywords"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:15
+msgid "Theme"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:16
+msgid ""
+"The landing page could not be read this time, so the review is based only"
+" on what is in the form. Run the review again if you want the page to be "
+"taken into account."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:17
+msgid "Use suggestion"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:18
+msgid "You have AI suggestions that are not used. What should happen to them?"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:19
+msgid "Use them as they are in the panel, and save"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:20
+msgid "Discard the suggestions and save"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:21
+msgid "Back to the form"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:22
+msgid "Current value"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:23
+msgid "(empty)"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:24
+msgid "Suggestion – you can edit it before you use it"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:25
+msgid ""
+"Suggestion, added to the current keywords – you can edit it before you "
+"use it"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:26
+msgid "Suggestion"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:27
+msgid "After you use it, you can change it in the list in the form."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:28
+msgid "After you use it, you can change the dates in the date boxes in the form."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:29
+msgid ""
+"You have edited a suggestion, so the suggestions were not refreshed. Use "
+"it, or run the review again when you are done."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:30
+msgid ""
+"The AI has no suggestions for this dataset this time. Asking again can "
+"give other suggestions."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:32
+msgid "Move to top"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:33
+msgid "Get new suggestions"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:34
+msgid "Edit"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:35
+msgid "Preview"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:36
+#, python-brace-format
+msgid "{added} words added, {removed} removed"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:37
+#, python-brace-format
+msgid "Changes from the current text: {count}"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:38
+msgid "Show removed text"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:39
+msgid "Keep the original"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:40
+msgid "Use the whole suggestion again"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:41
+msgid "No changes from the current text."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:42
+msgid "Preparing the preview…"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:43
+msgid "The preview could not be made."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:44
+#, python-brace-format
+msgid "New suggestions from {time} replaced the ones from {old}."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:45
+msgid "You have edited a suggestion. Replace the suggestions anyway?"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:46
+msgid "Format the text"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:47
+msgid "Bold"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:48
+msgid "Italic"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:49
+msgid "Heading"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:50
+msgid "Bulleted list"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:51
+msgid "Numbered list"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:52
+msgid "Quote"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:53
+msgid "Link"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:54
+msgid "The suggestion is empty. Write a value, or leave the field as it is."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:55
+msgid "Suggestion used"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:56
+msgid "Added to the form, but not saved yet. Save the dataset to keep the change."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:57
+#, python-brace-format
+msgid ""
+"The suggestion for {field} has been added to the form. Check the content "
+"before you save."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:58
+msgid ""
+"The field could not be found in the form. The suggestion has not been "
+"used."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:59
+#, python-brace-format
+msgid "{count} AI suggestions to review"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:60
+msgid "Questions from the AI, for you to consider"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:61
+msgid "Checking completeness…"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:62
+msgid "Completeness: nothing to remark on."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:63
+#, python-brace-format
+msgid "Completeness: {summary}"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:64
+#, python-brace-format
+msgid "{count} to fix or review"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:65
+#, python-brace-format
+msgid "{count} tips"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:66
+msgid "The completeness check could not be run."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:67
+msgid ""
+"The completeness check could not be run. Try again or contact an "
+"administrator."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:68
+#, python-brace-format
+msgid "This address forwards to {address}."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:69
+#, python-brace-format
+msgid "This address also works over https: {address}"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:70
+msgid ""
+"The quality check of the European data portal only counts links that "
+"answer directly, so the address it forwards to is the safer choice."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:71
+msgid ""
+"Plain http is not secure, and the link may stop working when the site "
+"only allows https. https also avoids a forward, which the quality check "
+"of the European data portal does not count."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:72
+msgid "What changes:"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:73
+msgid "http becomes https"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:74
+msgid "a slash is added at the end"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:75
+msgid "the slash at the end is removed"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:76
+msgid "www is added"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:77
+msgid "www is removed"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:78
+msgid "the address leads to another place, so check that it is the right page"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:79
+msgid "Use this address"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:80
+msgid "The address in the form has been changed. Check it before you save."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:81
+msgid "Reading the landing page… the review starts when it is done."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:82
+msgid "AI is reading the landing page…"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:83
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:85
+msgid "AI is reviewing the metadata…"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:84
+msgid "AI is generating suggestions…"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:86
+msgid "The AI review could not be completed."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:87
+#, python-brace-format
+msgid "The AI review could not be completed: {error}"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:89
+msgid ""
+"The AI review is complete. Read and assess the suggestions before you "
+"change anything."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:90
+#, python-brace-format
+msgid "Landing page downloaded {age}."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:91
+msgid "Downloading the landing page…"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:92
+msgid ""
+"The landing page is only read over https, and this address starts with "
+"http://. Change it to the https address to let the AI read the page."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:93
+msgid "Use the https address and read the page"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:94
+msgid ""
+"The landing page could not be downloaded. The AI uses only the texts in "
+"the form."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:95
+#, python-brace-format
+msgid ""
+"The landing page was not used: {reason} The AI uses only the texts in the"
+" form."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:96
+msgid ""
+"The landing page could not be read. The AI uses only the texts in the "
+"form."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:97
+msgid "Try again"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:98
+msgid "No landing page address: the AI uses only the texts in the form."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:99
+msgid "AI is analysing…"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:100
+msgid "The AI has answered."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:101
+msgid "The AI analysis did not succeed."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:102
+msgid ""
+"Read the suggestions and use the ones you want. Nothing is saved until "
+"you save the dataset."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:103
+msgid "No suggestions to use this time."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:104
+msgid "There is no landing page address in the form."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:105
+msgid "Waiting for its turn with the AI…"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:106
+#, python-brace-format
+msgid "Waiting in line: {count} before you…"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:107
+msgid "The AI did not answer in time. Try again."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:108
+msgid "The connection was lost. Try again."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:109
+#, python-brace-format
+msgid "Suggestions prepared {time}. Press the button for new ones."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:114
+msgid "Review metadata"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:117
+#, python-brace-format
+msgid ""
+"Ask the AI for suggestions for the title, description, keywords and "
+"theme, and for: {fields}."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:118
+msgid "Ask the AI for suggestions for the title, description, keywords and theme."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:119
+msgid ""
+"Only these fields are sent to the AI service. No suggestion is saved or "
+"used by itself: you read and approve each one."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:122
+msgid "How it works"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:124
+msgid "The completeness check runs by itself and uses no AI."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:125
+msgid ""
+"AI suggestions: you press the button. If the dataset has a landing page "
+"address, the page is downloaded first and read as a source of facts."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:126
+msgid ""
+"The AI suggests a value for a field only when the texts or the landing "
+"page say something about it. A field with nothing to go on gets no "
+"suggestion."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:127
+msgid ""
+"Each suggestion is shown next to the current value. You edit it, then use"
+" it; it goes into the form and is saved only when you save the dataset."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:129
+msgid "Read more about how the assistant works"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:133
+msgid "Get AI suggestions"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:136
+msgid ""
+"Downloads the landing page anew, for when it has changed, and uses the "
+"new version for new AI suggestions."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:137
+msgid "Download the landing page again"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:150
+msgid "Rule check"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:151
+msgid ""
+"The catalogue's rules, checked without AI against the form as it is now: "
+"what is missing or needs looking at. It updates when you change a field "
+"or use a suggestion."
+msgstr ""
+

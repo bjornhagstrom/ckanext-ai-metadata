@@ -9,10 +9,10 @@ ARG EXTENSION_INSTALL_FLAG="-e"
 
 USER root
 
-COPY . /srv/app/src_extensions/ckanext-metadata-assistant
-WORKDIR /srv/app/src_extensions/ckanext-metadata-assistant
+COPY . /srv/app/src_extensions/ckanext-ai-metadata
+WORKDIR /srv/app/src_extensions/ckanext-ai-metadata
 # COPY keeps the host's file modes; a file that is 0600 on someone's machine would be unreadable to the test user below.
-RUN chmod -R a+rX /srv/app/src_extensions/ckanext-metadata-assistant
+RUN chmod -R a+rX /srv/app/src_extensions/ckanext-ai-metadata
 
 RUN pip install --no-cache-dir ${EXTENSION_INSTALL_FLAG} . && \
     pip install --no-cache-dir -r dev-requirements.txt
@@ -20,4 +20,4 @@ RUN pip install --no-cache-dir ${EXTENSION_INSTALL_FLAG} . && \
 USER ckan
 
 ENTRYPOINT ["python", "-m", "pytest"]
-CMD ["--ckan-ini=test.ini", "-p", "no:cacheprovider", "ckanext/metadata_assistant/tests"]
+CMD ["--ckan-ini=test.ini", "-p", "no:cacheprovider", "ckanext/ai_metadata/tests"]

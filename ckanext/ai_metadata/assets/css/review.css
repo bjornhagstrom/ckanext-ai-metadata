@@ -1,0 +1,194 @@
+.ai-metadata-review { border: 1px solid #d8d8d8; border-radius: 3px; margin: 1.5rem 0; padding: 1rem 1.25rem; }
+.ai-metadata-review h2 { font-size: 1.25rem; margin-top: 0; }
+.ai-metadata-review__actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ai-metadata-review__status, .ai-metadata-review__ai-status { margin-top: .75rem; }
+.ai-metadata-review__list { list-style: none; margin: 1rem 0 0; padding: 0; }
+.ai-metadata-review__finding { border-left: 4px solid #337ab7; margin-bottom: .75rem; padding: .6rem .8rem; }
+.ai-metadata-review__finding--error { border-color: #a94442; }
+.ai-metadata-review__finding--warning { border-color: #8a6d3b; }
+.ai-metadata-review__finding strong, .ai-metadata-review__finding span { display: block; }
+.ai-metadata-review__ai-results { background: #f5f9fc; border: 1px solid #d4e4ef; margin-top: .75rem; padding: 1rem; }
+.ai-metadata-review__ai-results h3 { font-size: 1.1rem; margin: 0 0 .75rem; }
+.ai-metadata-review__suggestion { border-left: 4px solid #337ab7; margin-bottom: .75rem; padding: .6rem .8rem; }
+.ai-metadata-review__suggestion--applied { border-color: #3c763d; background: #eef7ee; }
+/* 2026-09-09: applied suggestions collapse to one line (label + the
+   "suggestion used" button), see review.js#applySuggestion click. */
+.ai-metadata-review__suggestion--applied { display: flex; align-items: center; gap: .5rem; padding: .35rem .8rem; }
+.ai-metadata-review__suggestion--applied .ai-metadata-review__apply { margin-top: 0; }
+.ai-metadata-review__suggestion-value { display: block; margin-top: .35rem; white-space: pre-wrap; }
+.ai-metadata-review__apply { display: block; margin: .75rem 0 0 auto; font-weight: 600; }   /* to the right, like the other buttons of the form */
+.ai-metadata-review__unused { border: 1px solid #ccc; border-radius: 6px; padding: 1.25rem; max-width: 32rem;
+  /* Always in the middle of the window: a theme's own dialog rules must not move it out of view (a browser test 2026-11-23). */
+  position: fixed; inset: 0; margin: auto; height: fit-content; z-index: 2000; }
+.ai-metadata-review__unused ul { margin: 0 0 1rem 1.25rem; }
+.ai-metadata-review__unused::backdrop { background: rgba(0, 0, 0, .4); }
+.ai-metadata-review__unused p { font-size: 1.1rem; margin-bottom: 1rem; }
+.ai-metadata-review__unused-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+.ai-metadata-review__questions { margin-bottom: 0; }
+
+/* 2026-09-09: a short highlight on the field that just had an AI suggestion
+   applied, so one sees which field changed without the page scrolling
+   away from the review panel. */
+.ai-metadata-review__field-flash { animation: ai-metadata-field-flash 1.6s ease-out; border-radius: 3px; }
+@keyframes ai-metadata-field-flash {
+  0% { box-shadow: 0 0 0 3px rgba(60, 118, 61, .55); background-color: #eef7ee; }
+  100% { box-shadow: 0 0 0 3px rgba(60, 118, 61, 0); background-color: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-metadata-review__field-flash { animation: none; box-shadow: 0 0 0 3px rgba(60, 118, 61, .55); }
+}
+
+
+/* 2026-09-23: shown when a landing page was supplied but could not be read.
+   Informational, not an error -- the review is still valid, just narrower. */
+.ai-metadata-review__notice {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid #b8860b;
+  background: rgba(184, 134, 11, 0.08);
+  font-size: 0.9em;
+}
+/* 2026-09-30: a suggestion shows the current text above it. */
+.ai-metadata-review__source { display: block; margin-top: .35rem; padding: .4rem .6rem; background: #f6f6f6; color: #444; white-space: pre-wrap; max-height: 14rem; overflow-y: auto; }
+.ai-metadata-review__source small,
+.ai-metadata-review__suggestion-value small { display: block; font-weight: 600; color: #555; }
+/* 2026-09-30: a small fixed button when new AI suggestions are further down. */
+.ai-metadata-review__new-suggestions { position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 1050; border: 2px solid #fff; border-radius: 999px; padding: .75rem 1.4rem; background: #1f5c99; color: #fff; font-size: 1.05rem; font-weight: 600; box-shadow: 0 4px 14px rgba(0, 0, 0, .3); cursor: pointer; }
+.ai-metadata-review__new-suggestions:hover,
+.ai-metadata-review__new-suggestions:focus { background: #23527c; }
+.ai-metadata-review__new-suggestions[hidden] { display: none; }
+
+/* 2026-10-01: while the AI works, the status line in the panel is as clear
+   as the floating button, which hides when the panel is in view. */
+.ai-metadata-review__ai-status.is-busy,
+.ai-metadata-review__status.is-busy {
+  padding: .6rem .9rem;
+  border-left: 4px solid #1f5c99;
+  border-radius: 4px;
+  background: #e8f1fa;
+  color: #123a63;
+  font-weight: 600;
+}
+.ai-metadata-review__ai-status.is-busy::before,
+.ai-metadata-review__status.is-busy::before {
+  content: "";
+  display: inline-block;
+  width: .9em;
+  height: .9em;
+  margin-right: .5em;
+  vertical-align: -.1em;
+  border: 2px solid #1f5c99;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ai-metadata-spin .8s linear infinite;
+}
+@keyframes ai-metadata-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .ai-metadata-review__ai-status.is-busy::before,
+  .ai-metadata-review__status.is-busy::before { animation: none; }
+}
+
+/* The original and the suggestion side by side; the suggestion can be edited before it is used. */
+.ai-metadata-review__compare { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: .35rem; }
+.ai-metadata-review__compare .ai-metadata-review__source { border-right: 1px solid #d4e4ef; padding-right: .75rem; white-space: pre-wrap; }
+.ai-metadata-review__compare small { display: block; font-weight: 600; color: #555; }
+.ai-metadata-review__edit { width: 100%; margin-top: .25rem; resize: vertical; }
+@media (max-width: 700px) { .ai-metadata-review__compare { grid-template-columns: 1fr; } .ai-metadata-review__compare .ai-metadata-review__source { border-right: 0; padding-right: 0; } }
+
+/* Each run is a box of its own, the newest on top; older ones stay below. */
+.ai-metadata-review__stack { margin-top: .75rem; }
+.ai-metadata-review__set { margin-bottom: .75rem; }
+.ai-metadata-review__set-title { cursor: pointer; padding: .25rem 0; }
+.ai-metadata-review__set-title time { color: #555; margin-left: .25rem; }
+.ai-metadata-review__set-top { margin-left: .5rem; }
+.ai-metadata-review__set-top[hidden] { display: none; }
+.ai-metadata-review__set-new { float: right; }
+.ai-metadata-review__set-new[hidden] { display: none; }
+.ai-metadata-review__set-flash { animation: ai-metadata-set-flash 2s ease-out; border-radius: 3px; }
+@keyframes ai-metadata-set-flash {
+  0% { box-shadow: 0 0 0 5px rgba(51, 122, 183, .75); background-color: #d6e9f8; }
+  60% { box-shadow: 0 0 0 5px rgba(51, 122, 183, .35); background-color: #e8f2fa; }
+  100% { box-shadow: 0 0 0 5px rgba(51, 122, 183, 0); background-color: transparent; }
+}
+@media (prefers-reduced-motion: reduce) { .ai-metadata-review__set-flash { animation: none; background-color: #e8f2fa; } }
+
+/* The changes view: added in green, removed in red and struck through; toggle buttons above the suggestion. */
+.ai-metadata-review__tabs { display: flex; gap: .25rem; margin: .25rem 0; }
+.ai-metadata-review__tab[aria-pressed="true"] { background: #337ab7; border-color: #2e6da4; color: #fff; }
+.ai-metadata-review__diff-pane, .ai-metadata-review__preview { white-space: pre-wrap; margin-top: .25rem; }
+.ai-metadata-review__preview { white-space: normal; background: #fff; border: 1px solid #d4e4ef; padding: .5rem .75rem; }
+.ai-metadata-review__diff ins.ai-metadata-review__add { background: #dff0d8; color: #1f5d1f; text-decoration: none; }
+.ai-metadata-review__diff del.ai-metadata-review__del { background: #f2dede; color: #8c2f2f; }
+.ai-metadata-review__fold { padding: 0 .25rem; font-size: .9em; }
+.ai-metadata-review__diff-summary { display: block; color: #555; font-weight: 600; }
+/* The current text is shown as plain text on the page, in full, not in a box. */
+.ai-metadata-review__compare .ai-metadata-review__source { background: none; max-height: none; overflow: visible; padding: 0 .75rem 0 0; color: inherit; }
+.ai-metadata-review__toolbar { display: flex; flex-wrap: wrap; gap: .25rem; margin: .25rem 0; }
+.ai-metadata-review__changes { margin-top: .5rem; }
+.ai-metadata-review__changes-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; align-items: baseline; }
+.ai-metadata-review__show-removed { font-weight: normal; margin: 0; white-space: nowrap; }
+.ai-metadata-review__change-list { list-style: decimal; margin: .35rem 0 0; padding-left: 1.5rem; }
+.ai-metadata-review__change-list li { margin-bottom: .5rem; }
+.ai-metadata-review__change { white-space: pre-wrap; }
+.ai-metadata-review__context { color: #777; }
+.ai-metadata-review__change ins.ai-metadata-review__add { background: #dff0d8; color: #1f5d1f; text-decoration: none; }
+.ai-metadata-review__change del.ai-metadata-review__del { background: #f2dede; color: #8c2f2f; }
+.ai-metadata-review__keep { margin-top: .15rem; }
+/* CodeMirror (the description suggestion): the editor grows with its text; additions are marked in the text itself. */
+.ai-metadata-review__edit + .CodeMirror, .ai-metadata-review__suggestion-value .CodeMirror {
+  height: auto; font: inherit; line-height: 1.45; border: 1px solid #ccc; border-radius: 3px; background: #fff; color: inherit; }
+.ai-metadata-review__suggestion-value .CodeMirror-scroll { height: auto; overflow-y: hidden !important; min-height: 4rem; }
+.ai-metadata-review__add-mark { background: #dff0d8; color: #1f5d1f; }
+.ai-metadata-review__piece { display: inline-block; vertical-align: baseline; }
+.ai-metadata-review__piece del.ai-metadata-review__del { background: #f2dede; color: #8c2f2f; white-space: normal; }
+.ai-metadata-review__restore { border: 1px solid #bbb; border-radius: 50%; background: #fff; color: #555; width: 1.4em; height: 1.4em; line-height: 1; padding: 0; margin: 0 .15em; font-size: .85em; cursor: pointer; }
+.ai-metadata-review__restore:hover, .ai-metadata-review__restore:focus { background: #337ab7; color: #fff; border-color: #2e6da4; }
+/* Selected text must show over the green of added words: CodeMirror's own selection is drawn behind the text. */
+.ai-metadata-review__suggestion-value .CodeMirror-selectedtext { background: #9ec5fe !important; color: #000 !important; }
+.ai-metadata-review__suggestion-value .CodeMirror-selected, .ai-metadata-review__suggestion-value .CodeMirror-focused .CodeMirror-selected { background: #9ec5fe; }
+.ai-metadata-review__add-mark { background: #e3f3dc; border-bottom: 2px solid #7fc17b; }
+
+/* The flow: landing page, AI analysis, reading the suggestions. */
+.ai-metadata-review__flow { list-style: none; margin: 0.5rem 0; padding: 0; }
+.ai-metadata-review__flow-step { padding: 0.15rem 0 0.15rem 1.4rem; position: relative; }
+.ai-metadata-review__flow-step::before { content: "○"; position: absolute; left: 0; }
+.ai-metadata-review__flow-step--active::before { content: "◔"; }
+.ai-metadata-review__flow-step--done::before { content: "✓"; color: #1a7f37; }
+.ai-metadata-review__flow-step--failed::before { content: "!"; color: #b42318; font-weight: bold; }
+.ai-metadata-review__flow-step--none::before { content: "–"; }
+.ai-metadata-review__how { margin: 0.25rem 0 0.75rem; }
+.ai-metadata-review__how summary { cursor: pointer; }
+.ai-metadata-review__rules summary { cursor: pointer; }
+
+.ai-metadata-address-hint {
+  margin-top: 0.35rem;
+  padding: 0.4rem 0.6rem;
+  border-left: 3px solid #1f6feb;
+  background: #eef4fd;
+  font-size: 0.9rem;
+}
+.ai-metadata-address-hint__why {
+  margin-top: 0.25rem;
+  color: #57606a;
+  font-size: 0.85rem;
+}
+.ai-metadata-address-hint__what {
+  margin-top: 0.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.ai-metadata-address-hint__use {
+  display: block;
+  margin: 0.5rem 0 0.25rem;
+}
+.ai-metadata-review__use-address {
+  display: block;
+  margin-top: 0.4rem;
+}
+
+.ai-metadata-review__toast { position: fixed; top: 1rem; right: 1rem; z-index: 2000; max-width: 22rem; padding: .75rem 1rem; border-radius: 6px; background: #1b3a5c; color: #fff; box-shadow: 0 4px 14px rgba(0, 0, 0, .3); cursor: pointer; animation: ai-metadata-toast-in .2s ease-out; }
+.ai-metadata-review__toast[hidden] { display: none; }
+@keyframes ai-metadata-toast-in { from { opacity: 0; transform: translateY(-.5rem); } to { opacity: 1; transform: none; } }
+
+/* The rule findings while a new check runs (2026-11-23). */
+.ai-metadata-review__checking { opacity: .5; transition: opacity .15s; }

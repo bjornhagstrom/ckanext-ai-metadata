@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping improve ckanext-metadata-assistant. The extension is in development (0.x), so bug reports,
+Thank you for helping improve ckanext-ai-metadata. The extension is in development (0.x), so bug reports,
 compatibility results (CKAN version, dataset schema, AI service and model) and feedback on the rule check and the
 suggestions are especially useful.
 
@@ -22,7 +22,7 @@ Use a private security report instead of a public issue for vulnerabilities; see
 3. Update the README, TROUBLESHOOTING and changelog when user-visible behavior changes.
 4. Internationalize all new user-visible strings: wrap them in `_(...)` with English source text (in JavaScript, through
    the panel's `data-i18n` strings), then add the Swedish `msgstr` to
-   `ckanext/metadata_assistant/i18n/sv/LC_MESSAGES/ckanext-metadata-assistant.po` and `sv_SE`, and compile the `.mo`
+   `ckanext/ai_metadata/i18n/sv/LC_MESSAGES/ckanext-ai-metadata.po` and `sv_SE`, and compile the `.mo`
    files. The tests fail when an extracted string has no translation or a `.mo` does not match its `.po`.
 5. Never let the AI save or publish anything: suggestions are applied by an editor. Never log a key, a prompt or an
    answer from the AI service; log failures by type and status code.
@@ -31,5 +31,5 @@ Use a private security report instead of a public issue for vulnerabilities; see
 ## Translations
 
 A new language is welcome as a pull request: add
-`ckanext/metadata_assistant/i18n/<locale>/LC_MESSAGES/ckanext-metadata-assistant.po` and its compiled `.mo`. No code
+`ckanext/ai_metadata/i18n/<locale>/LC_MESSAGES/ckanext-ai-metadata.po` and its compiled `.mo`. No code
 change is needed; the plugin offers every compiled catalogue.

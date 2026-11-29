@@ -1,0 +1,2079 @@
+# Swedish translations for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-24 13:20+0100\n"
+"PO-Revision-Date: 2026-10-01 14:23+0200\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: sv\n"
+"Language-Team: sv <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ckanext/ai_metadata/actions.py:108
+msgid "Invalid page summary."
+msgstr "Ogiltigt sidreferat."
+
+#: ckanext/ai_metadata/actions.py:119
+msgid "Sign in to use the AI."
+msgstr "Logga in för att använda AI:n."
+
+#: ckanext/ai_metadata/actions.py:255 ckanext/ai_metadata/page_fetch.py:94
+msgid "The landing page must be a public https address."
+msgstr "Landningssidan måste vara en publik https-adress."
+
+#: ckanext/ai_metadata/actions.py:285 ckanext/ai_metadata/actions.py:289
+#: ckanext/ai_metadata/llm/assistant.py:181
+msgid "The chosen AI provider cannot read landing pages."
+msgstr "Den valda AI-providern kan inte läsa landningssidor."
+
+#: ckanext/ai_metadata/admin_settings.py:59
+msgid "Choose auto, on or off."
+msgstr "Välj auto, på eller av."
+
+#: ckanext/ai_metadata/admin_settings.py:66
+#: ckanext/ai_metadata/admin_settings.py:90
+msgid "Choose on or off."
+msgstr "Välj på eller av."
+
+#: ckanext/ai_metadata/admin_settings.py:76
+msgid "Choose auto, own or provider."
+msgstr "Välj automatiskt, portalen eller AI-tjänsten."
+
+#: ckanext/ai_metadata/admin_settings.py:100
+#, python-brace-format
+msgid "Not a field name: {names}"
+msgstr "Inte ett fältnamn: {names}"
+
+#: ckanext/ai_metadata/admin_settings.py:119
+#, python-brace-format
+msgid "Keep the instructions under {count} characters."
+msgstr "Håll instruktionerna under {count} tecken."
+
+#: ckanext/ai_metadata/ai.py:27
+msgid "Metadata review"
+msgstr "Granskning av metadata"
+
+#: ckanext/ai_metadata/ai.py:27
+msgid "Reading landing pages"
+msgstr "Läsning av landningssidor"
+
+#: ckanext/ai_metadata/ai.py:29 ckanext/ai_metadata/templates/admin/base.html:5
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:8
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:20
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:4
+msgid "Metadata assistant"
+msgstr "Metadataassistent"
+
+#: ckanext/ai_metadata/ai.py:40
+msgid "The AI features need ckanext-ai-connector, which is not installed."
+msgstr "AI-funktionerna behöver ckanext-ai-connector, som inte är installerat."
+
+#: ckanext/ai_metadata/checks.py:30 ckanext/ai_metadata/checks.py:32
+#: ckanext/ai_metadata/checks.py:33
+msgid "Database"
+msgstr "Databas"
+
+#: ckanext/ai_metadata/checks.py:32
+msgid "The assistant's tables exist."
+msgstr "Assistentens tabeller finns."
+
+#: ckanext/ai_metadata/checks.py:33
+msgid "The assistant's tables are missing or out of date."
+msgstr "Assistentens tabeller saknas eller är föråldrade."
+
+#: ckanext/ai_metadata/checks.py:43 ckanext/ai_metadata/checks.py:45
+msgid "AI"
+msgstr "AI"
+
+#: ckanext/ai_metadata/checks.py:43
+msgid "Only the rule-based review works."
+msgstr "Bara den regelbaserade granskningen fungerar."
+
+#: ckanext/ai_metadata/checks.py:45
+#, python-brace-format
+msgid "The shared AI connection is ready ({model})."
+msgstr "Den delade AI-anslutningen är klar ({model})."
+
+#: ckanext/ai_metadata/checks.py:56 ckanext/ai_metadata/checks.py:58
+#: ckanext/ai_metadata/checks.py:64
+msgid "Metadata schema"
+msgstr "Metadataschema"
+
+#: ckanext/ai_metadata/checks.py:60
+#, python-format
+msgid "the schema file %s"
+msgstr "schemafilen %s"
+
+#: ckanext/ai_metadata/checks.py:61
+msgid "the schema loaded by ckanext-scheming"
+msgstr "schemat som ckanext-scheming har laddat"
+
+#: ckanext/ai_metadata/checks.py:62
+msgid "CKAN's own fields (no schema)"
+msgstr "CKAN:s egna fält (inget schema)"
+
+#: ckanext/ai_metadata/checks.py:88
+msgid "Landing page"
+msgstr "Landningssida"
+
+#: ckanext/ai_metadata/checks.py:91
+msgid ""
+"The schema has no landing page field (url), so the AI has only the texts "
+"in the form to go on."
+msgstr ""
+"Schemat har inget fält för landningssida (url), så AI:n har bara texterna"
+" i formuläret att gå på."
+
+#: ckanext/ai_metadata/checks.py:92
+msgid "Add the field url (dcat:landingPage) to the dataset schema."
+msgstr "Lägg till fältet url (dcat:landingPage) i datamängdsschemat."
+
+#: ckanext/ai_metadata/checks.py:94
+msgid ""
+"Make the landing page recommended: url: recommended in the file named by "
+"ckanext.field_levels.file."
+msgstr ""
+"Gör landningssidan rekommenderad: url: recommended i filen som "
+"ckanext.field_levels.file pekar på."
+
+#: ckanext/ai_metadata/checks.py:97
+msgid ""
+"The landing page field is hidden in the form, so editors cannot give the "
+"AI the page to read."
+msgstr ""
+"Fältet för landningssida är dolt i formuläret, så redaktörerna kan inte "
+"ge AI:n sidan att läsa."
+
+#: ckanext/ai_metadata/checks.py:100
+msgid ""
+"The landing page field is optional, so the form folds it away and editors"
+" may not fill it in. The AI suggestions are much better with the page."
+msgstr ""
+"Fältet för landningssida är valfritt, så formuläret fäller in det och "
+"redaktörerna fyller kanske inte i det. AI-förslagen blir mycket bättre "
+"med sidan."
+
+#: ckanext/ai_metadata/checks.py:104
+msgid ""
+"The rule check does not ask for a landing page, though the AI suggestions"
+" are much better with the page."
+msgstr ""
+"Regelkontrollen ber inte om någon landningssida, fast AI-förslagen blir "
+"mycket bättre med sidan."
+
+#: ckanext/ai_metadata/checks.py:106
+msgid "Mark the field url with field_level: recommended in the dataset schema."
+msgstr "Märk fältet url med field_level: recommended i datamängdsschemat."
+
+#: ckanext/ai_metadata/checks.py:108
+msgid "The form asks for a landing page, which the AI reads for its suggestions."
+msgstr "Formuläret ber om en landningssida, som AI:n läser för sina förslag."
+
+#: ckanext/ai_metadata/checks.py:116 ckanext/ai_metadata/checks.py:119
+msgid "Guidelines for the AI"
+msgstr "Riktlinjer för AI:n"
+
+#: ckanext/ai_metadata/checks.py:117
+msgid "The AI has no guidelines for any field, so it judges by its own taste."
+msgstr "AI:n har inga riktlinjer för något fält, så den bedömer efter eget omdöme."
+
+#: ckanext/ai_metadata/checks.py:118
+msgid "Add help texts to the schema's fields."
+msgstr "Lägg hjälptexter på schemats fält."
+
+#: ckanext/ai_metadata/checks.py:120
+#, python-format
+msgid ""
+"%d fields have guidelines (the schema's help texts, else the built-in "
+"baseline)."
+msgstr ""
+"%d fält har riktlinjer (schemats hjälptexter, annars de inbyggda "
+"riktlinjerna)."
+
+#: ckanext/ai_metadata/checks.py:133 ckanext/ai_metadata/checks.py:136
+msgid "More fields for the AI"
+msgstr "Fler fält för AI:n"
+
+#: ckanext/ai_metadata/checks.py:141
+#, python-format
+msgid ""
+"Also sent to the AI service, with label, help text, current value and "
+"choices: %s."
+msgstr ""
+"Skickas också till AI-tjänsten, med etikett, hjälptext, nuvarande värde "
+"och val: %s."
+
+#: ckanext/ai_metadata/checks.py:145
+#, python-format
+msgid "Turned on but left out: %s."
+msgstr "Påslagna men utelämnade: %s."
+
+#: ckanext/ai_metadata/checks.py:147
+msgid ""
+"Untick them on the Settings page of the Metadata assistant, or change "
+"ckanext.ai_metadata.suggest_fields."
+msgstr ""
+"Bocka ur dem på sidan Inställningar i Metadataassistenten, eller ändra "
+"ckanext.ai_metadata.suggest_fields."
+
+#: ckanext/ai_metadata/checks.py:150
+#, python-format
+msgid ""
+"The names of %s suggest personal data, confidentiality, rights, a licence"
+" or the law. The portal decides whether their values may go to the AI "
+"service."
+msgstr ""
+"Namnen på %s tyder på personuppgifter, sekretess, rättigheter, en licens "
+"eller lagstiftning. Portalen avgör om deras värden får gå till AI-"
+"tjänsten."
+
+#: ckanext/ai_metadata/checks.py:153
+msgid ""
+"To keep a field from the AI whatever is ticked: "
+"ckanext.ai_metadata.blocked_fields."
+msgstr ""
+"För att hålla ett fält borta från AI:n vad som än är ikryssat: "
+"ckanext.ai_metadata.blocked_fields."
+
+#: ckanext/ai_metadata/checks.py:160
+msgid "Background work"
+msgstr "Bakgrundsarbete"
+
+#: ckanext/ai_metadata/checks.py:166
+msgid "Redis is not reachable, so AI requests run in the page."
+msgstr "Redis går inte att nå, så AI-förfrågningar körs i sidan."
+
+#: ckanext/ai_metadata/checks.py:167
+msgid "Check CKAN's Redis settings."
+msgstr "Kontrollera CKAN:s Redis-inställningar."
+
+#: ckanext/ai_metadata/checks.py:175
+msgid "Off: AI requests run in the page."
+msgstr "Av: AI-förfrågningar körs i sidan."
+
+#: ckanext/ai_metadata/checks.py:177
+#, python-format
+msgid "%d worker(s) listening, %d request(s) waiting, %d prepared review(s)."
+msgstr ""
+"%d bakgrundsprocesser lyssnar, %d förfrågan(ingar) väntar, %d förberedda "
+"granskningar."
+
+#: ckanext/ai_metadata/checks.py:180
+msgid "the AI service limited us"
+msgstr "AI-tjänsten begränsade oss"
+
+#: ckanext/ai_metadata/checks.py:180
+msgid "the AI service stopped answering"
+msgstr "AI-tjänsten slutade svara"
+
+#: ckanext/ai_metadata/checks.py:181
+msgid "requests waited too long for a free place"
+msgstr "förfrågningar väntade för länge på en ledig plats"
+
+#: ckanext/ai_metadata/checks.py:181
+msgid "a person reached their limit"
+msgstr "en person nådde sin gräns"
+
+#: ckanext/ai_metadata/checks.py:183
+#, python-format
+msgid "Limits reached today (%s)."
+msgstr "Gränser som nåtts i dag (%s)."
+
+#: ckanext/ai_metadata/checks.py:184
+msgid "If this is common, use a stronger AI model or plan, or raise the limits."
+msgstr ""
+"Om det är vanligt: använd en starkare AI-modell eller ett bättre "
+"abonnemang, eller höj gränserna."
+
+#: ckanext/ai_metadata/checks.py:187
+#, python-format
+msgid "The AI service has failed repeatedly; requests wait %d seconds."
+msgstr ""
+"AI-tjänsten har misslyckats flera gånger; förfrågningar väntar %d "
+"sekunder."
+
+#: ckanext/ai_metadata/checks.py:190
+msgid "Requests are queued but no worker is listening."
+msgstr "Förfrågningar köas men ingen bakgrundsprocess lyssnar."
+
+#: ckanext/ai_metadata/checks.py:192
+msgid ""
+"No worker: AI requests run in the page, which is fine for a few editors. "
+"When several work at once (a training session, a large organisation) a "
+"request holds a web worker for seconds to minutes; start a worker and "
+"requests are queued automatically, with no other change."
+msgstr ""
+"Ingen bakgrundsprocess: AI-förfrågningar körs i sidan, vilket går bra för"
+" några få redaktörer. När flera arbetar samtidigt (en utbildning, en stor"
+" organisation) håller en förfrågan fast en webbprocess i sekunder till "
+"minuter; starta en bakgrundsprocess så köas förfrågningarna automatiskt, "
+"utan annan ändring."
+
+#: ckanext/ai_metadata/extra_fields.py:90
+msgid "a date: the AI would guess it"
+msgstr "ett datum: AI:n skulle gissa"
+
+#: ckanext/ai_metadata/extra_fields.py:91
+msgid "an address: the AI would guess it"
+msgstr "en adress: AI:n skulle gissa"
+
+#: ckanext/ai_metadata/extra_fields.py:92
+msgid "a JSON value"
+msgstr "ett JSON-värde"
+
+#: ckanext/ai_metadata/extra_fields.py:93
+msgid "a list in several languages (not supported yet)"
+msgstr "en lista på flera språk (stöds inte än)"
+
+#: ckanext/ai_metadata/extra_fields.py:94
+msgid "a field with parts of its own (not supported yet)"
+msgstr "ett fält med egna delar (stöds inte än)"
+
+#: ckanext/ai_metadata/extra_fields.py:95
+msgid "a field in several languages of a kind the assistant does not know"
+msgstr "ett fält på flera språk av en sort som assistenten inte känner till"
+
+#: ckanext/ai_metadata/extra_fields.py:96
+msgid "its choices come from the database and may hold names of people"
+msgstr "dess val kommer ur databasen och kan innehålla personnamn"
+
+#: ckanext/ai_metadata/extra_fields.py:97
+msgid "a list with no choices in the schema"
+msgstr "en lista utan val i schemat"
+
+#: ckanext/ai_metadata/extra_fields.py:98
+msgid "not in the form"
+msgstr "finns inte i formuläret"
+
+#: ckanext/ai_metadata/extra_fields.py:99
+msgid "a field for keywords"
+msgstr "ett fält för nyckelord"
+
+#: ckanext/ai_metadata/extra_fields.py:100
+msgid "has a role of its own"
+msgstr "har en egen roll"
+
+#: ckanext/ai_metadata/extra_fields.py:101
+msgid "a kind of field the assistant does not know"
+msgstr "en sorts fält som assistenten inte känner till"
+
+#: ckanext/ai_metadata/extra_fields.py:102
+msgid "the licence list of CKAN: the editor chooses the licence"
+msgstr "CKAN:s licenslista: redaktören väljer licensen"
+
+#: ckanext/ai_metadata/extra_fields.py:103
+msgid "the kind asked for does not fit the field"
+msgstr "den angivna sorten passar inte fältet"
+
+#: ckanext/ai_metadata/extra_fields.py:104
+msgid "blocked by the portal"
+msgstr "spärrat av portalen"
+
+#: ckanext/ai_metadata/extra_fields.py:105
+msgid "the extension that owns it says the AI should not suggest values for it"
+msgstr "tillägget som äger fältet säger att AI:n inte ska föreslå värden för det"
+
+#: ckanext/ai_metadata/extra_fields.py:106
+msgid "not in the schema"
+msgstr "finns inte i schemat"
+
+#: ckanext/ai_metadata/extra_fields.py:107
+#, python-brace-format
+msgid "more than {count} fields are on"
+msgstr "fler än {count} fält är påslagna"
+
+#: ckanext/ai_metadata/extra_fields.py:108
+#, python-brace-format
+msgid "more than {count} choices"
+msgstr "fler än {count} val"
+
+#: ckanext/ai_metadata/extra_fields.py:109
+#, python-brace-format
+msgid "more than {count} choices in all"
+msgstr "fler än {count} val sammanlagt"
+
+#: ckanext/ai_metadata/jobs.py:118 ckanext/ai_metadata/jobs.py:130
+#: ckanext/ai_metadata/jobs.py:301
+msgid "The AI request failed."
+msgstr "AI-förfrågan misslyckades."
+
+#: ckanext/ai_metadata/jobs.py:199
+msgid "Unknown kind of AI request."
+msgstr "Okänd sorts AI-förfrågan."
+
+#: ckanext/ai_metadata/jobs.py:293
+msgid "The AI request is no longer there. Start it again."
+msgstr "AI-förfrågan finns inte kvar. Starta den igen."
+
+#: ckanext/ai_metadata/jobs.py:303
+msgid "The AI request did not finish. Try again."
+msgstr "AI-förfrågan blev inte klar. Försök igen."
+
+#: ckanext/ai_metadata/limits.py:183
+msgid "The daily limit of AI requests is reached. Try again tomorrow."
+msgstr "Dagens gräns för AI-förfrågningar är nådd. Försök igen i morgon."
+
+#: ckanext/ai_metadata/limits.py:192
+#, python-format
+msgid ""
+"You already have %d AI requests waiting or running. Wait for one to "
+"finish."
+msgstr ""
+"Du har redan %d AI-förfrågningar som väntar eller körs. Vänta tills en är"
+" klar."
+
+#: ckanext/ai_metadata/limits.py:238
+#, python-format
+msgid "The AI service is not answering right now. Try again in %d seconds."
+msgstr "AI-tjänsten svarar inte just nu. Försök igen om %d sekunder."
+
+#: ckanext/ai_metadata/limits.py:245 ckanext/ai_metadata/limits.py:252
+msgid "The AI service is busy. Try again in a minute."
+msgstr "AI-tjänsten är upptagen. Försök igen om en minut."
+
+#: ckanext/ai_metadata/link_results.py:38
+#, python-brace-format
+msgid ""
+"The link check found that the address '{address}' forwards to '{final}'. "
+"The EU quality check only counts links that answer directly: use the "
+"address it forwards to."
+msgstr ""
+"Länkkontrollen fann att adressen '{address}' skickas vidare till "
+"'{final}'. EU:s kvalitetsmätning räknar bara länkar som svarar direkt: "
+"använd adressen den skickas vidare till."
+
+#: ckanext/ai_metadata/link_results.py:44
+#, python-brace-format
+msgid "The link check found that the address '{address}' does not work."
+msgstr "Länkkontrollen fann att adressen '{address}' inte fungerar."
+
+#: ckanext/ai_metadata/link_results.py:95
+#, python-brace-format
+msgid ""
+"The address '{address}' forwards to '{final}' (checked just now). The EU "
+"quality check only counts links that answer directly: use the address it "
+"forwards to."
+msgstr ""
+"Adressen '{address}' skickas vidare till '{final}' (kontrollerad nyss). "
+"EU:s kvalitetsmätning räknar bara länkar som svarar direkt: använd "
+"adressen den skickas vidare till."
+
+#: ckanext/ai_metadata/link_results.py:102
+#, python-brace-format
+msgid ""
+"The address '{address}' also answers over https (checked just now). Use "
+"that address: it is the secure one."
+msgstr ""
+"Adressen '{address}' svarar också över https (kontrollerad nyss). Använd "
+"den adressen: den är den säkra."
+
+#: ckanext/ai_metadata/link_results.py:108
+#, python-brace-format
+msgid ""
+"The address '{address}' forwards to '{final}' (checked just now). Check "
+"that it is the right page before you use it."
+msgstr ""
+"Adressen '{address}' skickas vidare till '{final}' (kontrollerad nyss). "
+"Kontrollera att det är rätt sida innan du använder den."
+
+#: ckanext/ai_metadata/link_results.py:113
+#, python-brace-format
+msgid ""
+"The address '{address}' did not answer just now. Check that it is spelled"
+" right."
+msgstr ""
+"Adressen '{address}' svarade inte nyss. Kontrollera att den är rätt "
+"stavad."
+
+#: ckanext/ai_metadata/page_fetch.py:96
+msgid ""
+"The landing page is not on a public address (an internal or private "
+"network, or a name that does not exist). Such pages are not read."
+msgstr ""
+"Landningssidan ligger inte på en publik adress (ett internt eller privat "
+"nät, eller ett namn som inte finns). Sådana sidor läses inte."
+
+#: ckanext/ai_metadata/page_fetch.py:100 ckanext/ai_metadata/page_fetch.py:127
+msgid "The landing page took too long to answer."
+msgstr "Landningssidan svarade inte i tid."
+
+#: ckanext/ai_metadata/page_fetch.py:105 ckanext/ai_metadata/page_fetch.py:110
+#: ckanext/ai_metadata/page_fetch.py:130
+msgid "The landing page could not be reached."
+msgstr "Landningssidan gick inte att nå."
+
+#: ckanext/ai_metadata/page_fetch.py:114
+#, python-brace-format
+msgid "The landing page answered with an error ({code})."
+msgstr "Landningssidan svarade med ett fel ({code})."
+
+#: ckanext/ai_metadata/page_fetch.py:118
+msgid "The landing page is not a web page or a text."
+msgstr "Landningssidan är inte en webbsida eller en text."
+
+#: ckanext/ai_metadata/page_fetch.py:133
+msgid "The landing page forwards too many times."
+msgstr "Landningssidan skickar vidare för många gånger."
+
+#: ckanext/ai_metadata/page_fetch.py:238
+msgid "The landing page has no text to read."
+msgstr "Landningssidan har ingen text att läsa."
+
+#: ckanext/ai_metadata/profiles.py:46
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:12
+msgid "Title"
+msgstr "Titel"
+
+#: ckanext/ai_metadata/profiles.py:47
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:13
+msgid "Description"
+msgstr "Beskrivning"
+
+#: ckanext/ai_metadata/profiles.py:48
+msgid "Tags"
+msgstr "Nyckelord"
+
+#: ckanext/ai_metadata/profiles.py:49
+msgid "License"
+msgstr "Licens"
+
+#: ckanext/ai_metadata/profiles.py:50
+msgid "Source"
+msgstr "Källa"
+
+#: ckanext/ai_metadata/profiles.py:51
+msgid "Maintainer"
+msgstr "Förvaltare"
+
+#: ckanext/ai_metadata/profiles.py:52
+msgid "Maintainer email"
+msgstr "Förvaltarens e-post"
+
+#: ckanext/ai_metadata/profiles.py:209
+#, python-format
+msgid "Unknown profile '%s'. Use one of: %s."
+msgstr "Okänd profil '%s'. Använd någon av: %s."
+
+#: ckanext/ai_metadata/profiles.py:217
+msgid ""
+"Config option not set. Point it at the ckanext-scheming schema YAML file "
+"this portal uses, or leave the profile on 'auto'."
+msgstr ""
+"Inställningen är inte satt. Peka den på den ckanext-scheming-schemafil "
+"portalen använder, eller låt profilen vara 'auto'."
+
+#: ckanext/ai_metadata/profiles.py:223
+msgid ""
+"ckanext-scheming has no dataset schema loaded. Use the profile "
+"'ckan_core' or point schema_file at a schema."
+msgstr ""
+"ckanext-scheming har inget datamängdsschema laddat. Använd profilen "
+"'ckan_core' eller peka schema_file på ett schema."
+
+#: ckanext/ai_metadata/views.py:30 ckanext/ai_metadata/views.py:212
+msgid "Dataset not found."
+msgstr "Datamängden hittades inte."
+
+#: ckanext/ai_metadata/views.py:32 ckanext/ai_metadata/views.py:57
+#: ckanext/ai_metadata/views.py:100 ckanext/ai_metadata/views.py:168
+#: ckanext/ai_metadata/views.py:192
+msgid "Not authorized."
+msgstr "Saknar behörighet."
+
+#: ckanext/ai_metadata/views.py:107
+msgid "The settings from the server's configuration apply again."
+msgstr "Inställningarna från serverns konfiguration gäller igen."
+
+#: ckanext/ai_metadata/views.py:119
+msgid "The settings are saved and apply now."
+msgstr "Inställningarna är sparade och gäller nu."
+
+#: ckanext/ai_metadata/views.py:147
+msgid "Short text"
+msgstr "Kort text"
+
+#: ckanext/ai_metadata/views.py:147
+msgid "Long text"
+msgstr "Lång text"
+
+#: ckanext/ai_metadata/views.py:147
+msgid "One choice from a list"
+msgstr "Ett val ur en lista"
+
+#: ckanext/ai_metadata/views.py:148
+msgid "Choices from a list"
+msgstr "Flera val ur en lista"
+
+#: ckanext/ai_metadata/views.py:148
+msgid "A list of texts"
+msgstr "En lista med texter"
+
+#: ckanext/ai_metadata/views.py:149
+msgid "A time period"
+msgstr "En tidsperiod"
+
+#: ckanext/ai_metadata/views.py:200
+msgid "The default instructions apply again."
+msgstr "Standardinstruktionerna gäller igen."
+
+#: ckanext/ai_metadata/views.py:223
+msgid "The instructions are saved and apply now."
+msgstr "Instruktionerna är sparade och gäller nu."
+
+#: ckanext/ai_metadata/llm/assistant.py:106
+msgid ""
+"The AI service was busy or unavailable just now; it is not the settings. "
+"Try again in a while."
+msgstr ""
+"AI-tjänsten var upptagen eller otillgänglig just nu; det beror inte på "
+"inställningarna. Försök igen om en stund."
+
+#: ckanext/ai_metadata/llm/assistant.py:109
+msgid ""
+"The AI service did not answer in time. A faster model, or a longer time "
+"limit on the AI settings page, can help."
+msgstr ""
+"AI-tjänsten svarade inte i tid. En snabbare modell, eller en längre "
+"tidsgräns på sidan AI-inställningar, kan hjälpa."
+
+#: ckanext/ai_metadata/llm/assistant.py:112
+msgid ""
+"The AI service refused more calls for now (too many calls, or the "
+"account's quota is used up). Try again later."
+msgstr ""
+"AI-tjänsten tar inte emot fler anrop just nu (för många anrop, eller så "
+"är kontots kvot slut). Försök igen senare."
+
+#: ckanext/ai_metadata/llm/assistant.py:152
+msgid "The AI provider could not complete the review."
+msgstr "AI-leverantören kunde inte slutföra granskningen."
+
+#: ckanext/ai_metadata/llm/assistant.py:156
+#: ckanext/ai_metadata/llm/assistant.py:159
+msgid "The AI provider returned an invalid review response."
+msgstr "AI-leverantören returnerade ett ogiltigt granskningssvar."
+
+#: ckanext/ai_metadata/llm/assistant.py:189
+#: ckanext/ai_metadata/llm/assistant.py:209
+#: ckanext/ai_metadata/llm/assistant.py:226
+msgid "The AI provider returned an invalid page summary."
+msgstr "AI-leverantören returnerade ett ogiltigt sidreferat."
+
+#: ckanext/ai_metadata/llm/assistant.py:193
+msgid ""
+"The AI service could not read the page just now (it may be busy). Try "
+"again in a while."
+msgstr ""
+"AI-tjänsten kunde inte läsa sidan just nu (den kan vara upptagen). Försök"
+" igen om en stund."
+
+#: ckanext/ai_metadata/llm/assistant.py:195
+#: ckanext/ai_metadata/llm/assistant.py:234
+msgid "The landing page could not be read."
+msgstr "Landningssidan kunde inte läsas."
+
+#: ckanext/ai_metadata/llm/assistant.py:215
+msgid ""
+"The portal fetched the page, but the AI service could not summarise it "
+"just now (it may be busy). Try again in a while."
+msgstr ""
+"Portalen hämtade sidan, men AI-tjänsten kunde inte sammanfatta den just "
+"nu (den kan vara upptagen). Försök igen om en stund."
+
+#: ckanext/ai_metadata/llm/assistant.py:217
+msgid "The portal fetched the page, but the AI service could not summarise it."
+msgstr "Portalen hämtade sidan, men AI-tjänsten kunde inte sammanfatta den."
+
+#: ckanext/ai_metadata/rules/data_services.py:147
+msgid ""
+"The data service has no contact point. A high-value dataset with an API "
+"must have one, so that users of the API know whom to ask. Add a contact "
+"point to the dataset, or an e-mail address to the data service."
+msgstr ""
+"Datatjänsten saknar kontaktpunkt. En värdefull datamängd med ett API "
+"måste ha en, så att de som använder API:et vet vem de ska fråga. Lägg "
+"till en kontaktpunkt på datamängden, eller en e-postadress på "
+"datatjänsten."
+
+#: ckanext/ai_metadata/rules/data_services.py:151
+msgid "You can choose a contact point from the actor registry."
+msgstr "Du kan välja en kontaktpunkt i aktörsregistret."
+
+#: ckanext/ai_metadata/rules/data_services.py:153
+msgid ""
+"The actor registry extension (ckanext-actor-registry, "
+"https://github.com/bjornhagstrom/ckanext-actor-registry) is a good way to"
+" keep contact points in one place."
+msgstr ""
+"Tillägget aktörsregistret (ckanext-actor-registry, "
+"https://github.com/bjornhagstrom/ckanext-actor-registry) är ett bra sätt "
+"att samla kontaktpunkter på ett ställe."
+
+#: ckanext/ai_metadata/rules/data_services.py:175
+#, python-brace-format
+msgid ""
+"A high-value dataset must be published under CC0 or CC BY 4.0. The "
+"licence '{licence}' does not meet the HVD rules."
+msgstr ""
+"En värdefull datamängd måste publiceras under CC0 eller CC BY 4.0. "
+"Licensen '{licence}' uppfyller inte HVD-reglerna."
+
+#: ckanext/ai_metadata/rules/data_services.py:193
+#, python-brace-format
+msgid ""
+"The distribution '{name}' looks like an API but is not described as a "
+"data service. Add a data service to the distribution so that it is "
+"described as a data service."
+msgstr ""
+"Distributionen '{name}' ser ut som ett API men beskrivs inte som en "
+"datatjänst. Lägg till en datatjänst på distributionen så beskrivs den som"
+" en datatjänst."
+
+#: ckanext/ai_metadata/rules/data_services.py:201
+#, python-brace-format
+msgid ""
+"The distribution '{name}' has a data service, but its address looks like "
+"a file download. A file is not a data service: remove the data service if"
+" that is the case."
+msgstr ""
+"Distributionen '{name}' har en datatjänst, men adressen ser ut som en "
+"filnedladdning. En fil är ingen datatjänst: ta bort datatjänsten om det "
+"stämmer."
+
+#: ckanext/ai_metadata/rules/engine.py:104
+#, python-brace-format
+msgid "'{field}' is required but has no value."
+msgstr "'{field}' är obligatoriskt men saknar värde."
+
+#: ckanext/ai_metadata/rules/engine.py:124
+#, python-brace-format
+msgid "'{field}' is recommended but has no value."
+msgstr "'{field}' är rekommenderat men saknar värde."
+
+#: ckanext/ai_metadata/rules/engine.py:149
+#, python-brace-format
+msgid ""
+"'{value}' is not a valid value for '{field}'. Choose one of the "
+"predefined themes instead of entering your own value."
+msgstr ""
+"'{value}' är inte ett giltigt värde för '{field}'. Välj bland de "
+"fördefinierade temana i stället för att skriva in ett eget värde."
+
+#: ckanext/ai_metadata/rules/engine.py:187
+#, python-brace-format
+msgid "The same keyword appears more than once: {keywords}."
+msgstr "Samma nyckelord förekommer flera gånger: {keywords}."
+
+#: ckanext/ai_metadata/rules/engine.py:200
+msgid ""
+"The keyword looks like a whole phrase rather than several separate search"
+" terms. Separate them with commas, e.g. 'population, forecast, district'."
+msgstr ""
+"Nyckelordet ser ut att vara en hel fras i stället för flera separata "
+"sökord. Separera med kommatecken, t.ex. 'befolkning, prognos, kommundel'."
+
+#: ckanext/ai_metadata/rules/engine.py:232
+#, python-brace-format
+msgid ""
+"'{description}' only repeats '{title}' word for word. Describe the "
+"contents, purpose, scope and known limitations instead."
+msgstr ""
+"'{description}' upprepar bara '{title}' ordagrant. Beskriv i stället "
+"innehåll, syfte, avgränsningar och kända begränsningar."
+
+#: ckanext/ai_metadata/rules/engine.py:248
+#, python-brace-format
+msgid ""
+"'{field}' is very short ({count} word). Describe what the dataset "
+"contains, why it exists and how it can be used."
+msgid_plural ""
+"'{field}' is very short ({count} words). Describe what the dataset "
+"contains, why it exists and how it can be used."
+msgstr[0] ""
+"'{field}' är mycket kort ({count} ord). Beskriv vad datamängden "
+"innehåller, varför den finns och hur den kan användas."
+msgstr[1] ""
+"'{field}' är mycket kort ({count} ord). Beskriv vad datamängden "
+"innehåller, varför den finns och hur den kan användas."
+
+#: ckanext/ai_metadata/rules/engine.py:264
+#, python-brace-format
+msgid ""
+"'{field}' is short ({count} words). A longer description helps readers "
+"who do not know the data: what it contains, how it was produced, how it "
+"can be used and what to be careful about."
+msgstr ""
+"'{field}' är kort ({count} ord). En längre beskrivning hjälper läsare som"
+" inte känner datan: vad den innehåller, hur den har tagits fram, hur den "
+"kan användas och vad man ska vara försiktig med."
+
+#: ckanext/ai_metadata/rules/engine.py:309
+#, python-brace-format
+msgid ""
+"The description seems to contain a licence link, but '{field}' is empty. "
+"Enter the licence in the licence field instead."
+msgstr ""
+"Beskrivningen verkar innehålla en licenslänk, men '{field}' är tomt. Ange"
+" licensen i licensfältet i stället för i beskrivningen."
+
+#: ckanext/ai_metadata/rules/engine.py:328
+#, python-brace-format
+msgid ""
+"'{field}' has no value. Without a licence nobody knows how the data may "
+"be used."
+msgstr "'{field}' saknar värde. Utan licens vet ingen hur datan får användas."
+
+#: ckanext/ai_metadata/rules/engine.py:347
+#, python-brace-format
+msgid ""
+"'{field}' has only one keyword. A few more make the dataset easier to "
+"find."
+msgstr ""
+"'{field}' har bara ett nyckelord. Några fler gör datamängden lättare att "
+"hitta."
+
+#: ckanext/ai_metadata/rules/engine.py:351
+#, python-brace-format
+msgid "'{field}' has {count} keywords. Keep the ones that describe the data best."
+msgstr "'{field}' har {count} nyckelord. Behåll dem som beskriver datan bäst."
+
+#: ckanext/ai_metadata/rules/engine.py:370
+#, python-brace-format
+msgid ""
+"'{field}' looks like a file name or is written in capitals. Write a title"
+" a reader would understand."
+msgstr ""
+"'{field}' ser ut som ett filnamn eller är skrivet med versaler. Skriv en "
+"titel som en läsare förstår."
+
+#: ckanext/ai_metadata/rules/engine.py:377
+#, python-brace-format
+msgid ""
+"'{field}' contains HTML tags. They are shown as text; write plain text "
+"instead."
+msgstr ""
+"'{field}' innehåller HTML-taggar. De visas som text; skriv vanlig text i "
+"stället."
+
+#: ckanext/ai_metadata/rules/engine.py:389
+msgid "The dataset has no resources. Add a file or a link to the data."
+msgstr "Datamängden har inga resurser. Lägg till en fil eller en länk till datan."
+
+#: ckanext/ai_metadata/rules/links.py:63
+#, python-brace-format
+msgid ""
+"The address '{address}' has a space in it. Addresses cannot contain "
+"spaces: remove it."
+msgstr ""
+"Adressen '{address}' innehåller ett mellanslag. Adresser får inte "
+"innehålla mellanslag: ta bort det."
+
+#: ckanext/ai_metadata/rules/links.py:67
+#, python-brace-format
+msgid ""
+"The address '{address}' does not start with http:// or https://. Without "
+"it the link does not work."
+msgstr ""
+"Adressen '{address}' börjar inte med http:// eller https://. Utan det "
+"fungerar inte länken."
+
+#: ckanext/ai_metadata/rules/links.py:70
+#, python-brace-format
+msgid ""
+"The address '{address}' starts with http://. If the site supports https, "
+"use that instead."
+msgstr ""
+"Adressen '{address}' börjar med http://. Om webbplatsen stöder https, "
+"använd det i stället."
+
+#: ckanext/ai_metadata/rules/links.py:89
+#, python-brace-format
+msgid "(In the distribution '{name}'.)"
+msgstr "(I distributionen '{name}'.)"
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:3
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:4
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:7
+msgid "How the metadata assistant works"
+msgstr "Så fungerar metadataassistenten"
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:8
+msgid ""
+"The assistant helps you write better metadata. It suggests; you decide. "
+"Nothing is saved or published automatically."
+msgstr ""
+"Assistenten hjälper dig att skriva bättre metadata. Den föreslår, du "
+"bestämmer. Inget sparas eller publiceras automatiskt."
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:10
+msgid "Two kinds of help"
+msgstr "Två sorters hjälp"
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:12
+msgid "The completeness check"
+msgstr "Fullständighetskontrollen"
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:13
+msgid ""
+"It runs by itself when you open the page and after you have changed a "
+"field, uses no AI and costs nothing. It points out what is missing or "
+"looks wrong: an empty recommended field, a very short description, a "
+"missing licence, a single keyword. \"To fix\" are gaps; \"tips\" are "
+"things that could be better."
+msgstr ""
+"Den körs av sig själv när du öppnar sidan och efter att du har ändrat ett"
+" fält, använder ingen AI och kostar ingenting. Den pekar ut vad som "
+"saknas eller ser fel ut: ett tomt rekommenderat fält, en mycket kort "
+"beskrivning, en saknad licens, ett enda nyckelord. \"Att åtgärda\" är "
+"luckor; \"tips\" är sådant som kunde bli bättre."
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:14
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:31
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:88
+msgid "AI suggestions"
+msgstr "AI-förslag"
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:15
+msgid ""
+"You press \"Get AI suggestions\". The AI reads your title, description, "
+"keywords and theme, and the landing page if you have given an address, "
+"and suggests better versions. It asks questions about what it cannot "
+"know. It usually takes up to half a minute."
+msgstr ""
+"Du trycker på \"Hämta AI-förslag\". AI:n läser din titel, beskrivning, "
+"nyckelord och tema, och landningssidan om du har angett en adress, och "
+"föreslår bättre versioner. Den ställer frågor om det den inte kan veta. "
+"Det brukar ta upp till en halv minut."
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:18
+msgid "What happens when you ask for AI suggestions"
+msgstr "Vad som händer när du ber om AI-förslag"
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:20
+msgid ""
+"If the dataset has a landing page address, the page is downloaded first. "
+"The AI uses it as a source of facts for the description. A copy is kept "
+"for some hours so that the page is not fetched again for every "
+"suggestion, and the panel says how old the copy is. If you know that the "
+"page has changed, press \"Download the landing page again\"."
+msgstr ""
+"Om datamängden har en adress till en landningssida laddas sidan ner "
+"först. AI:n använder den som faktakälla för beskrivningen. En kopia "
+"sparas några timmar så att sidan inte hämtas om för varje förslag, och "
+"panelen säger hur gammal kopian är. Om du vet att sidan har ändrats "
+"trycker du på \"Ladda ner landningssidan på nytt\"."
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:21
+msgid ""
+"The AI analyses the texts. When many people use the assistant at the same"
+" time, your request may wait in line; the panel shows your place."
+msgstr ""
+"AI:n analyserar texterna. När många använder assistenten samtidigt kan "
+"din förfrågan få vänta i kö; panelen visar din plats."
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:22
+msgid ""
+"The suggestions appear, each next to the current value, with the changes "
+"marked in the text. You can edit a suggestion before you use it."
+msgstr ""
+"Förslagen visas, vart och ett bredvid det nuvarande värdet, med "
+"ändringarna markerade i texten. Du kan redigera ett förslag innan du "
+"använder det."
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:23
+msgid ""
+"You press \"Use suggestion\" for the ones you want. They are put into the"
+" form, not saved. Save the dataset as usual."
+msgstr ""
+"Du trycker på \"Använd förslag\" för dem du vill ha. De läggs in i "
+"formuläret, inte i databasen. Spara datamängden som vanligt."
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:26
+msgid "What is sent to the AI service"
+msgstr "Vad som skickas till AI-tjänsten"
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:27
+msgid ""
+"Only the title, description, keywords and theme, the further fields the "
+"portal has chosen (with their help texts and choices), the landing page "
+"address and what was read from that page, the name of your organisation "
+"and of the catalogue, the catalogue's guidelines and what the "
+"completeness check found. Never data files, resources or other fields. "
+"The administrator chooses which AI service is used."
+msgstr ""
+"Bara titel, beskrivning, nyckelord och tema, de fler fält som portalen "
+"har valt (med deras hjälptexter och val), landningssidans adress och det "
+"som lästs från sidan, namnet på din organisation och på katalogen, "
+"katalogens riktlinjer och det fullständighetskontrollen hittade. Aldrig "
+"datafiler, resurser eller andra fält. Administratören väljer vilken AI-"
+"tjänst som används."
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:29
+msgid "Prepared suggestions"
+msgstr "Förberedda förslag"
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:30
+msgid ""
+"An administrator can have suggestions prepared in advance for many "
+"datasets. When you open such a dataset they are shown at once, marked "
+"with the time (\"Suggestions prepared 10:45\"), without any waiting. They"
+" are valid until the texts change. Press \"Get AI suggestions\" for new "
+"ones."
+msgstr ""
+"En administratör kan låta förbereda förslag i förväg för många "
+"datamängder. När du öppnar en sådan datamängd visas de direkt, märkta med"
+" tiden (\"Förslag förberedda 10:45\"), utan väntan. De gäller tills "
+"texterna ändras. Tryck på \"Hämta AI-förslag\" för nya."
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:32
+msgid "Good to know"
+msgstr "Bra att veta"
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:34
+msgid ""
+"The AI can be wrong. Read every suggestion; you are responsible for the "
+"metadata."
+msgstr "AI:n kan ha fel. Läs varje förslag; du ansvarar för metadatan."
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:35
+msgid ""
+"It never decides about confidentiality, personal data, licence or whether"
+" data may be published."
+msgstr ""
+"Den avgör aldrig sekretess, personuppgifter, licens eller om data får "
+"publiceras."
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:36
+msgid ""
+"It does not remove facts from your description, and a suggestion "
+"identical to your text is not shown."
+msgstr ""
+"Den tar inte bort fakta ur din beskrivning, och ett förslag som är "
+"identiskt med din text visas inte."
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:37
+msgid "The name of a place the data is about can be a good keyword."
+msgstr "Namnet på en plats som datan handlar om kan vara ett bra nyckelord."
+
+#: ckanext/ai_metadata/templates/ai_metadata/help.html:38
+msgid ""
+"If something fails, the message says what to do. If it does not help, "
+"tell an administrator."
+msgstr ""
+"Om något misslyckas står det i meddelandet vad du ska göra. Hjälper det "
+"inte, kontakta en administratör."
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/_nav.html:2
+msgid "Catalogue overview"
+msgstr "Katalogöversikt"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/_nav.html:3
+msgid "Settings"
+msgstr "Inställningar"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/_nav.html:4
+msgid "Instructions to the AI"
+msgstr "Instruktioner till AI:n"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/_nav.html:6
+msgid "The connection to the AI service, shared by every extension that uses AI"
+msgstr "Kopplingen till AI-tjänsten, som alla tillägg som använder AI delar"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/_nav.html:6
+msgid "AI settings (shared)"
+msgstr "AI-inställningar (gemensamma)"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:4
+msgid "Review of title, description, keywords and theme"
+msgstr "Granskning av titel, beskrivning, nyckelord och tema"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:11
+msgid ""
+"The AI is not set up yet, so these instructions are not used. Set it up "
+"under"
+msgstr ""
+"AI:n är inte inställd än, så de här instruktionerna används inte. Ställ "
+"in den under"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:11
+msgid "AI settings"
+msgstr "AI-inställningar"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:14
+msgid ""
+"This is the whole instruction to the AI for a review. The text here is "
+"only our default: change any of it to fit this catalogue. The answer "
+"format is asked for separately in every request, and each request also "
+"carries the material to judge: the dataset, the help text of each field, "
+"the name of the catalogue and its organisation, and whether Markdown may "
+"be used. Mention them here to say how to use them."
+msgstr ""
+"Det här är hela instruktionen till AI:n för en granskning. Texten är bara"
+" vår standardtext: ändra vad som helst så att den passar den här "
+"katalogen. Svarsformatet begärs separat i varje anrop, och varje anrop "
+"bär också materialet som ska bedömas: datamängden, hjälptexten för varje "
+"fält, katalogens och organisationens namn och om Markdown får användas. "
+"Nämn dem här för att säga hur de ska användas."
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:15
+msgid ""
+"The built-in part is in English, which the AI follows best. Your own text"
+" can be in any language. The AI writes its suggestions in the metadata "
+"language, and its reasons and questions in the language of the page."
+msgstr ""
+"Den inbyggda delen är på engelska, som AI:n följer bäst. Er egen text kan"
+" vara på vilket språk som helst. AI:n skriver sina förslag på "
+"metadataspråket och sina motiveringar och frågor på sidans språk."
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:23
+msgid ""
+"Sent with every review as well: the help text of each field, from the "
+"form. Edit a help text, and the AI follows the new one."
+msgstr ""
+"Med varje granskning skickas också hjälptexten för varje fält, från "
+"formuläret. Ändra en hjälptext så följer AI:n den nya."
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:25
+msgid "The instruction to the AI"
+msgstr "Instruktionen till AI:n"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:26
+msgid "Now:"
+msgstr "Nu:"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:27
+msgid "empty: the AI gets no instruction"
+msgstr "tom: AI:n får ingen instruktion"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:27
+msgid "changed on this page"
+msgstr "ändrad på den här sidan"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:27
+msgid "the default text is used"
+msgstr "standardtexten används"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:31
+msgid ""
+"Emptying the field sends the AI no instruction at all. “Use the default "
+"texts” brings our default back."
+msgstr ""
+"Töms fältet får AI:n ingen instruktion alls. ”Använd standardtexterna” "
+"ger tillbaka vår standardtext."
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:33
+msgid "Show the default text"
+msgstr "Visa standardtexten"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:38
+msgid "Try on a dataset"
+msgstr "Prova på en datamängd"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:39
+msgid ""
+"Runs the AI with the texts in the form, without saving them. Nothing in "
+"the dataset changes."
+msgstr ""
+"Kör AI:n med texterna i formuläret, utan att spara dem. Inget i "
+"datamängden ändras."
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:42
+msgid "Dataset"
+msgstr "Datamängd"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:43
+msgid "Type part of a dataset's title or name"
+msgstr "Skriv en del av en datamängds titel eller namn"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:48
+msgid "Try the review"
+msgstr "Prova granskningen"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:54
+msgid "Trial with the text in the form (nothing is saved)"
+msgstr "Prov med texten i formuläret (inget sparas)"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:61
+msgid "Questions for the editor"
+msgstr "Frågor till redaktören"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:68
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:128
+msgid "Save"
+msgstr "Spara"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:75
+msgid "Use the default texts"
+msgstr "Använd standardtexterna"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:10
+msgid "set on this page"
+msgstr "inställd på den här sidan"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:11
+#, python-brace-format
+msgid "Without the setting on this page, the server's setting applies: {value}"
+msgstr "Utan inställningen på den här sidan gäller serverns inställning: {value}"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:12
+msgid ""
+"Without the choice on this page, the fields the metadata schema marks "
+"with ai_suggest get suggestions (none, if it marks none)."
+msgstr ""
+"Utan valet på den här sidan får de fält som metadataschemat markerar med "
+"ai_suggest förslag (inga, om det inte markerar några)."
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:13
+msgid "Without the setting on this page, the built-in default applies."
+msgstr "Utan inställningen på den här sidan gäller den inbyggda standarden."
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:22
+msgid ""
+"What the check of a dataset's metadata does. The rule check works without"
+" any AI. Changes apply at once, for the whole portal, without a restart. "
+"Where nothing is saved here, the server default applies."
+msgstr ""
+"Vad kontrollen av en datamängds metadata gör. Regelkontrollen fungerar "
+"utan någon AI. Ändringar gäller direkt, för hela portalen, utan omstart. "
+"Där inget är sparat här gäller serverns inställning."
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:27
+msgid "Setup"
+msgstr "Förutsättningar"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:29
+msgid "Something needs to be done before everything works:"
+msgstr "Något behöver göras innan allt fungerar:"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:30
+msgid "Everything needed is in place."
+msgstr "Allt som behövs finns på plats."
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:35
+msgid "OK"
+msgstr "OK"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:36
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:100
+msgid "Note"
+msgstr "Observera"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:37
+msgid "To do"
+msgstr "Att göra"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:40
+msgid "What to do:"
+msgstr "Gör så här:"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:50
+msgid "Markdown in descriptions"
+msgstr "Markdown i beskrivningar"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:52
+msgid "Follow the schema"
+msgstr "Följ schemat"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:52
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:63
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:86
+msgid "On"
+msgstr "På"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:52
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:63
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:86
+msgid "Off"
+msgstr "Av"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:56
+msgid ""
+"On: the AI may write descriptions with Markdown and the suggestions can "
+"be previewed. Off: plain text only. Follow the schema: on when the "
+"description box is a Markdown box. Markdown is shown on the web but "
+"exported as typed, so keep it off if the page and the export must match."
+msgstr ""
+"På: AI:n får skriva beskrivningar med Markdown och förslagen kan "
+"förhandsgranskas. Av: bara ren text. Följ schemat: på när "
+"beskrivningsrutan är en Markdown-ruta. Markdown visas på webben men "
+"exporteras som det är skrivet, så låt den vara av om sidan och exporten "
+"måste stämma överens."
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:61
+msgid "Check the addresses while the editor types"
+msgstr "Kontrollera adresserna medan redaktören skriver"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:67
+msgid ""
+"On: when the editor leaves an address field with a new address, the panel"
+" asks the link check whether it answers, and says if it forwards or does "
+"not work. It needs the link check extension. The address is requested "
+"from the server, as in the nightly check."
+msgstr ""
+"På: när redaktören lämnar ett adressfält med en ny adress frågar panelen "
+"länkkontrollen om den svarar, och säger om den skickas vidare eller inte "
+"fungerar. Det kräver tillägget för länkkontroll. Adressen hämtas från "
+"servern, som i den nattliga kontrollen."
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:68
+msgid "The link check extension is not switched on here, so this has no effect."
+msgstr "Länkkontrolltillägget är inte påslaget här, så det här har ingen verkan."
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:73
+msgid "Reading the landing page"
+msgstr "Läsa landningssidan"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:75
+msgid "The portal first, then the AI service"
+msgstr "Portalen först, sedan AI-tjänsten"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:75
+msgid "The portal only"
+msgstr "Bara portalen"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:75
+msgid "The AI service only"
+msgstr "Bara AI-tjänsten"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:79
+msgid ""
+"How the page behind a dataset's landing page address is fetched for the "
+"review. The AI reads it in every case: it turns the page into a short "
+"summary of what the dataset contains, covers and how it is updated, which"
+" the review then uses. What differs is who fetches the page. The portal "
+"fetches it itself, as an ordinary web browser would: about a second, and "
+"it works with every model, but not for a page that is built in the "
+"browser with JavaScript, for a document such as a PDF file, or for a site"
+" that keeps the portal out. The AI service (Gemini, Claude) fetches it "
+"from its side: slower, up to half a minute when the site does not let it "
+"in, but it can read documents and sometimes a page the portal cannot. "
+"Automatic: the portal first, and the AI service if the portal cannot read"
+" the page, but not for a page that does not exist. The portal only: the "
+"same for every model. The AI service only: nothing else is tried."
+msgstr ""
+"Hur sidan bakom en datamängds landningssideadress hämtas för "
+"granskningen. AI:n läser den i alla fall: den gör sidan till en kort "
+"sammanfattning av vad datamängden innehåller, täcker och hur ofta den "
+"uppdateras, och granskningen använder sedan sammanfattningen. Det som "
+"skiljer är vem som hämtar sidan. Portalen hämtar den själv, som en vanlig"
+" webbläsare: det tar ungefär en sekund och fungerar med alla modeller, "
+"men inte för en sida som byggs i webbläsaren med JavaScript, ett dokument"
+" som en PDF-fil eller en webbplats som håller portalen ute. AI-tjänsten "
+"(Gemini, Claude) hämtar den från sin sida: långsammare, upp till en halv "
+"minut när webbplatsen inte släpper in den, men den kan läsa dokument och "
+"ibland en sida som portalen inte kommer åt. Automatiskt: portalen först, "
+"och AI-tjänsten om portalen inte kan läsa sidan, men inte för en sida som"
+" inte finns. Bara portalen: samma sak för alla modeller. Bara AI-"
+"tjänsten: inget annat försöks."
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:84
+msgid "Read the landing page when the form opens"
+msgstr "Läs landningssidan när formuläret öppnas"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:90
+msgid ""
+"On: when an editor opens a dataset that has a landing page address, the "
+"page is read in the background, so that the suggestions come sooner when "
+"the editor asks for them. The reading is one call to the AI for every "
+"page that has not been read in the last hours, also when the editor never"
+" asks for suggestions. Off: the page is read when the editor asks for "
+"suggestions, or changes the address."
+msgstr ""
+"På: när en redaktör öppnar en datamängd som har en landningssideadress "
+"läses sidan i bakgrunden, så att förslagen kommer snabbare när redaktören"
+" ber om dem. Läsningen är ett anrop till AI:n för varje sida som inte har"
+" lästs de senaste timmarna, också när redaktören aldrig ber om förslag. "
+"Av: sidan läses när redaktören ber om förslag eller ändrar adressen."
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:96
+msgid "AI suggestions for more fields"
+msgstr "AI-förslag för fler fält"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:97
+#, python-brace-format
+msgid ""
+"Besides title, description, keywords and theme, the AI can suggest values"
+" for the fields ticked here. For each such field the AI service gets its "
+"label, its help text, its current value and, for a list, all the choices."
+" Tick only fields whose values the portal may send to the AI service; a "
+"free text field holds whatever the editors wrote. At most {count} fields."
+msgstr ""
+"Utöver titel, beskrivning, nyckelord och tema kan AI:n föreslå värden för"
+" de fält som är ikryssade här. För varje sådant fält får AI-tjänsten dess"
+" etikett, hjälptext, nuvarande värde och, för en lista, alla val. Kryssa "
+"bara i fält vars värden portalen får skicka till AI-tjänsten; ett "
+"fritextfält innehåller det redaktörerna har skrivit. Högst {count} fält."
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:100
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:18
+msgid "Field"
+msgstr "Fält"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:100
+msgid "Kind"
+msgstr "Typ"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:111
+#, python-brace-format
+msgid "{count} choice"
+msgid_plural "{count} choices"
+msgstr[0] "{count} val"
+msgstr[1] "{count} val"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:113
+msgid "Cannot be used:"
+msgstr "Kan inte användas:"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:114
+msgid ""
+"Going by the field's name only: it may be about personal data, "
+"confidentiality, rights, a licence or the law. Make sure that its values "
+"may be sent to the AI service, and remember that the editor, not the AI, "
+"decides such things."
+msgstr ""
+"Bedömt enbart på fältets namn: det kan gälla personuppgifter, sekretess, "
+"rättigheter, en licens eller lagen. Se till att dess värden får skickas "
+"till AI-tjänsten, och kom ihåg att det är redaktören, inte AI:n, som "
+"avgör sådant."
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:115
+msgid ""
+"Turned on in the metadata schema (ai_suggest), so ticked unless this page"
+" says otherwise."
+msgstr ""
+"Påslaget i metadataschemat (ai_suggest), och därför ikryssat om inte den "
+"här sidan säger annat."
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:122
+msgid "The schema has no further fields."
+msgstr "Schemat har inga fler fält."
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:136
+msgid "Reset all the settings on this page to the server's settings?"
+msgstr ""
+"Återställa alla inställningar på den här sidan till serverns "
+"inställningar?"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:137
+msgid "Use the server defaults"
+msgstr "Använd serverns inställningar"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:138
+msgid "Forgets every setting changed on this page, not only the fields."
+msgstr "Glömmer alla inställningar som ändrats på den här sidan, inte bara fälten."
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:139
+msgid "Nothing is changed on this page: the server's settings apply."
+msgstr "Inget är ändrat på den här sidan: serverns inställningar gäller."
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:6
+msgid ""
+"What the rule check finds across all datasets. The rules work without any"
+" AI and change nothing. Click a row to see which datasets it concerns."
+msgstr ""
+"Vad regelkontrollen hittar i alla datamängder. Reglerna fungerar utan AI "
+"och ändrar ingenting. Klicka på en rad för att se vilka datamängder den "
+"gäller."
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:9
+msgid "There are no datasets yet."
+msgstr "Det finns inga datamängder än."
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:11
+#, python-brace-format
+msgid "The rule check has nothing to say about any of the {count} datasets."
+msgstr ""
+"Regelkontrollen har inget att anmärka på i någon av de {count} "
+"datamängderna."
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:13
+#, python-brace-format
+msgid "{count} datasets were checked."
+msgstr "{count} datamängder kontrollerades."
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:18
+msgid "Finding"
+msgstr "Fynd"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:18
+msgid "Datasets"
+msgstr "Datamängder"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:18
+msgid "Share"
+msgstr "Andel"
+
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:29
+#, python-brace-format
+msgid "Showing {shown} of {all}."
+msgstr "Visar {shown} av {all}."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:8
+msgid "Error"
+msgstr "Fel"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:9
+msgid "Needs review"
+msgstr "Behöver ses över"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:10
+msgid "Information"
+msgstr "Information"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:11
+msgid "The rule-based review found no problems."
+msgstr "Inga problem hittades av den regelbaserade granskningen."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:14
+msgid "Keywords"
+msgstr "Nyckelord"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:15
+msgid "Theme"
+msgstr "Tema"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:16
+msgid ""
+"The landing page could not be read this time, so the review is based only"
+" on what is in the form. Run the review again if you want the page to be "
+"taken into account."
+msgstr ""
+"Landningssidan kunde inte läsas den här gången, så granskningen bygger "
+"bara på det som står i formuläret. Kör granskningen igen om du vill att "
+"sidans innehåll ska vägas in."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:17
+msgid "Use suggestion"
+msgstr "Använd förslag"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:18
+msgid "You have AI suggestions that are not used. What should happen to them?"
+msgstr "Du har AI-förslag som inte är använda. Vad ska hända med dem?"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:19
+msgid "Use them as they are in the panel, and save"
+msgstr "Använd dem som de står i panelen, och spara"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:20
+msgid "Discard the suggestions and save"
+msgstr "Förkasta förslagen och spara"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:21
+msgid "Back to the form"
+msgstr "Tillbaka till formuläret"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:22
+msgid "Current value"
+msgstr "Nuvarande värde"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:23
+msgid "(empty)"
+msgstr "(tomt)"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:24
+msgid "Suggestion – you can edit it before you use it"
+msgstr "Förslag – du kan redigera det innan du använder det"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:25
+msgid ""
+"Suggestion, added to the current keywords – you can edit it before you "
+"use it"
+msgstr ""
+"Förslag, läggs till de nuvarande nyckelorden – du kan redigera det innan "
+"du använder det"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:26
+msgid "Suggestion"
+msgstr "Förslag"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:27
+msgid "After you use it, you can change it in the list in the form."
+msgstr "När du har använt det kan du ändra det i listan i formuläret."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:28
+msgid "After you use it, you can change the dates in the date boxes in the form."
+msgstr "När du har använt det kan du ändra datumen i datumrutorna i formuläret."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:29
+msgid ""
+"You have edited a suggestion, so the suggestions were not refreshed. Use "
+"it, or run the review again when you are done."
+msgstr ""
+"Du har ändrat ett förslag, så förslagen uppdaterades inte. Använd det, "
+"eller kör granskningen igen när du är klar."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:30
+msgid ""
+"The AI has no suggestions for this dataset this time. Asking again can "
+"give other suggestions."
+msgstr ""
+"AI:n har inga förslag för den här datamängden den här gången. Frågar du "
+"igen kan du få andra förslag."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:32
+msgid "Move to top"
+msgstr "Flytta överst"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:33
+msgid "Get new suggestions"
+msgstr "Hämta nya förslag"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:34
+msgid "Edit"
+msgstr "Redigera"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:35
+msgid "Preview"
+msgstr "Förhandsgranska"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:36
+#, python-brace-format
+msgid "{added} words added, {removed} removed"
+msgstr "{added} ord tillagda, {removed} borttagna"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:37
+#, python-brace-format
+msgid "Changes from the current text: {count}"
+msgstr "Ändringar mot nuvarande text: {count}"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:38
+msgid "Show removed text"
+msgstr "Visa borttagen text"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:39
+msgid "Keep the original"
+msgstr "Behåll originalet"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:40
+msgid "Use the whole suggestion again"
+msgstr "Använd hela förslaget igen"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:41
+msgid "No changes from the current text."
+msgstr "Inga ändringar mot nuvarande text."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:42
+msgid "Preparing the preview…"
+msgstr "Förbereder förhandsgranskningen…"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:43
+msgid "The preview could not be made."
+msgstr "Förhandsgranskningen kunde inte göras."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:44
+#, python-brace-format
+msgid "New suggestions from {time} replaced the ones from {old}."
+msgstr "Nya förslag från {time} ersatte de från {old}."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:45
+msgid "You have edited a suggestion. Replace the suggestions anyway?"
+msgstr "Du har ändrat ett förslag. Ersätta förslagen ändå?"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:46
+msgid "Format the text"
+msgstr "Formatera texten"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:47
+msgid "Bold"
+msgstr "Fetstil"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:48
+msgid "Italic"
+msgstr "Kursiv"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:49
+msgid "Heading"
+msgstr "Rubrik"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:50
+msgid "Bulleted list"
+msgstr "Punktlista"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:51
+msgid "Numbered list"
+msgstr "Numrerad lista"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:52
+msgid "Quote"
+msgstr "Citat"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:53
+msgid "Link"
+msgstr "Länk"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:54
+msgid "The suggestion is empty. Write a value, or leave the field as it is."
+msgstr "Förslaget är tomt. Skriv ett värde, eller låt fältet vara som det är."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:55
+msgid "Suggestion used"
+msgstr "Förslaget används"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:56
+msgid "Added to the form, but not saved yet. Save the dataset to keep the change."
+msgstr ""
+"Inlagt i formuläret, men inte sparat än. Spara datamängden för att "
+"behålla ändringen."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:57
+#, python-brace-format
+msgid ""
+"The suggestion for {field} has been added to the form. Check the content "
+"before you save."
+msgstr ""
+"Förslaget för {field} har lagts in i formuläret. Kontrollera innehållet "
+"innan du sparar."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:58
+msgid ""
+"The field could not be found in the form. The suggestion has not been "
+"used."
+msgstr "Fältet kunde inte hittas i formuläret. Förslaget har inte använts."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:59
+#, python-brace-format
+msgid "{count} AI suggestions to review"
+msgstr "{count} AI-förslag att granska"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:60
+msgid "Questions from the AI, for you to consider"
+msgstr "Frågor från AI:n, att fundera på"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:61
+msgid "Checking completeness…"
+msgstr "Kontrollerar fullständighet…"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:62
+msgid "Completeness: nothing to remark on."
+msgstr "Fullständighet: inget att anmärka på."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:63
+#, python-brace-format
+msgid "Completeness: {summary}"
+msgstr "Fullständighet: {summary}"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:64
+#, python-brace-format
+msgid "{count} to fix or review"
+msgstr "{count} att åtgärda eller se över"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:65
+#, python-brace-format
+msgid "{count} tips"
+msgstr "{count} tips"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:66
+msgid "The completeness check could not be run."
+msgstr "Fullständighetskontrollen kunde inte köras."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:67
+msgid ""
+"The completeness check could not be run. Try again or contact an "
+"administrator."
+msgstr ""
+"Fullständighetskontrollen kunde inte köras. Försök igen eller kontakta en"
+" administratör."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:68
+#, python-brace-format
+msgid "This address forwards to {address}."
+msgstr "Den här adressen skickas vidare till {address}."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:69
+#, python-brace-format
+msgid "This address also works over https: {address}"
+msgstr "Den här adressen fungerar också över https: {address}"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:70
+msgid ""
+"The quality check of the European data portal only counts links that "
+"answer directly, so the address it forwards to is the safer choice."
+msgstr ""
+"Europeiska dataportalens kvalitetsmätning räknar bara länkar som svarar "
+"direkt, så adressen den skickas vidare till är det säkrare valet."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:71
+msgid ""
+"Plain http is not secure, and the link may stop working when the site "
+"only allows https. https also avoids a forward, which the quality check "
+"of the European data portal does not count."
+msgstr ""
+"Vanlig http är inte säker, och länken kan sluta fungera när webbplatsen "
+"bara tillåter https. Med https slipper du också en vidarebefordran, som "
+"Europeiska dataportalens kvalitetsmätning inte räknar."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:72
+msgid "What changes:"
+msgstr "Vad som ändras:"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:73
+msgid "http becomes https"
+msgstr "http blir https"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:74
+msgid "a slash is added at the end"
+msgstr "ett snedstreck läggs till i slutet"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:75
+msgid "the slash at the end is removed"
+msgstr "snedstrecket i slutet tas bort"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:76
+msgid "www is added"
+msgstr "www läggs till"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:77
+msgid "www is removed"
+msgstr "www tas bort"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:78
+msgid "the address leads to another place, so check that it is the right page"
+msgstr "adressen leder till ett annat ställe, så kontrollera att det är rätt sida"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:79
+msgid "Use this address"
+msgstr "Använd den här adressen"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:80
+msgid "The address in the form has been changed. Check it before you save."
+msgstr "Adressen i formuläret är ändrad. Kontrollera den innan du sparar."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:81
+msgid "Reading the landing page… the review starts when it is done."
+msgstr "Läser landningssidan… granskningen startar när den är klar."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:82
+msgid "AI is reading the landing page…"
+msgstr "AI läser landningssidan…"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:83
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:85
+msgid "AI is reviewing the metadata…"
+msgstr "AI granskar metadata…"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:84
+msgid "AI is generating suggestions…"
+msgstr "AI genererar förslag…"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:86
+msgid "The AI review could not be completed."
+msgstr "AI-granskningen kunde inte genomföras."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:87
+#, python-brace-format
+msgid "The AI review could not be completed: {error}"
+msgstr "AI-granskningen kunde inte genomföras: {error}"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:89
+msgid ""
+"The AI review is complete. Read and assess the suggestions before you "
+"change anything."
+msgstr "AI-granskningen är klar. Läs och bedöm förslagen innan du ändrar något."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:90
+#, python-brace-format
+msgid "Landing page downloaded {age}."
+msgstr "Landningssidan laddades ner {age}."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:91
+msgid "Downloading the landing page…"
+msgstr "Laddar ner landningssidan…"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:92
+msgid ""
+"The landing page is only read over https, and this address starts with "
+"http://. Change it to the https address to let the AI read the page."
+msgstr ""
+"Landningssidan läses bara över https, och den här adressen börjar med "
+"http://. Byt till https-adressen så kan AI:n läsa sidan."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:93
+msgid "Use the https address and read the page"
+msgstr "Använd https-adressen och läs sidan"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:94
+msgid ""
+"The landing page could not be downloaded. The AI uses only the texts in "
+"the form."
+msgstr ""
+"Landningssidan gick inte att ladda ner. AI:n använder bara texterna i "
+"formuläret."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:95
+#, python-brace-format
+msgid ""
+"The landing page was not used: {reason} The AI uses only the texts in the"
+" form."
+msgstr ""
+"Landningssidan användes inte: {reason} AI:n använder bara texterna i "
+"formuläret."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:96
+msgid ""
+"The landing page could not be read. The AI uses only the texts in the "
+"form."
+msgstr ""
+"Landningssidan gick inte att läsa. AI:n använder bara texterna i "
+"formuläret."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:97
+msgid "Try again"
+msgstr "Försök igen"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:98
+msgid "No landing page address: the AI uses only the texts in the form."
+msgstr "Ingen adress till landningssida: AI:n använder bara texterna i formuläret."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:99
+msgid "AI is analysing…"
+msgstr "AI analyserar…"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:100
+msgid "The AI has answered."
+msgstr "AI:n har svarat."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:101
+msgid "The AI analysis did not succeed."
+msgstr "AI-analysen lyckades inte."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:102
+msgid ""
+"Read the suggestions and use the ones you want. Nothing is saved until "
+"you save the dataset."
+msgstr ""
+"Läs förslagen och använd de du vill ha. Inget sparas förrän du sparar "
+"datamängden."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:103
+msgid "No suggestions to use this time."
+msgstr "Inga förslag att använda den här gången."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:104
+msgid "There is no landing page address in the form."
+msgstr "Det finns ingen adress till landningssida i formuläret."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:105
+msgid "Waiting for its turn with the AI…"
+msgstr "Väntar på sin tur hos AI:n…"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:106
+#, python-brace-format
+msgid "Waiting in line: {count} before you…"
+msgstr "I kö: {count} före dig…"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:107
+msgid "The AI did not answer in time. Try again."
+msgstr "AI:n svarade inte i tid. Försök igen."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:108
+msgid "The connection was lost. Try again."
+msgstr "Anslutningen bröts. Försök igen."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:109
+#, python-brace-format
+msgid "Suggestions prepared {time}. Press the button for new ones."
+msgstr "Förslag förberedda {time}. Tryck på knappen för nya."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:114
+msgid "Review metadata"
+msgstr "Granska metadata"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:117
+#, python-brace-format
+msgid ""
+"Ask the AI for suggestions for the title, description, keywords and "
+"theme, and for: {fields}."
+msgstr ""
+"Be AI:n om förslag på titel, beskrivning, nyckelord och tema, och på: "
+"{fields}."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:118
+msgid "Ask the AI for suggestions for the title, description, keywords and theme."
+msgstr "Be AI:n om förslag på titel, beskrivning, nyckelord och tema."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:119
+msgid ""
+"Only these fields are sent to the AI service. No suggestion is saved or "
+"used by itself: you read and approve each one."
+msgstr ""
+"Bara de fälten skickas till AI-tjänsten. Inget förslag sparas eller "
+"används av sig självt: du läser och godkänner vart och ett."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:122
+msgid "How it works"
+msgstr "Så fungerar det"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:124
+msgid "The completeness check runs by itself and uses no AI."
+msgstr "Fullständighetskontrollen körs av sig själv och använder ingen AI."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:125
+msgid ""
+"AI suggestions: you press the button. If the dataset has a landing page "
+"address, the page is downloaded first and read as a source of facts."
+msgstr ""
+"AI-förslag: du trycker på knappen. Om datamängden har en adress till "
+"landningssida laddas sidan ner först och läses som faktakälla."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:126
+msgid ""
+"The AI suggests a value for a field only when the texts or the landing "
+"page say something about it. A field with nothing to go on gets no "
+"suggestion."
+msgstr ""
+"AI:n föreslår ett värde för ett fält bara när texterna eller "
+"landningssidan säger något om det. Ett fält som saknar underlag får inget"
+" förslag."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:127
+msgid ""
+"Each suggestion is shown next to the current value. You edit it, then use"
+" it; it goes into the form and is saved only when you save the dataset."
+msgstr ""
+"Varje förslag visas bredvid det nuvarande värdet. Du redigerar det och "
+"använder det; det hamnar i formuläret och sparas först när du sparar "
+"datamängden."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:129
+msgid "Read more about how the assistant works"
+msgstr "Läs mer om hur assistenten fungerar"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:133
+msgid "Get AI suggestions"
+msgstr "Hämta AI-förslag"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:136
+msgid ""
+"Downloads the landing page anew, for when it has changed, and uses the "
+"new version for new AI suggestions."
+msgstr ""
+"Laddar ner landningssidan på nytt, för när den har ändrats, och använder "
+"den nya versionen för nya AI-förslag."
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:137
+msgid "Download the landing page again"
+msgstr "Ladda ner landningssidan på nytt"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:150
+msgid "Rule check"
+msgstr "Regelkontroll"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:151
+msgid ""
+"The catalogue's rules, checked without AI against the form as it is now: "
+"what is missing or needs looking at. It updates when you change a field "
+"or use a suggestion."
+msgstr ""
+"Katalogens regler, kontrollerade utan AI mot formuläret som det ser ut "
+"nu: vad som saknas eller behöver ses över. Den uppdateras när du ändrar "
+"ett fält eller använder ett förslag."
+

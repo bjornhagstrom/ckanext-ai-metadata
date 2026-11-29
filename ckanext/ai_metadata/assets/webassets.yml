@@ -1,0 +1,12 @@
+ai-metadata-review:
+  output: ai_metadata/%(version)s_review.js
+  contents:
+    - vendor/codemirror/codemirror.min.js
+    - vendor/codemirror/mark-selection.js
+    - js/review.js
+
+ai-metadata-review-css:
+  output: ai_metadata/%(version)s_review.css
+  contents:
+    - vendor/codemirror/codemirror.css
+    - css/review.css

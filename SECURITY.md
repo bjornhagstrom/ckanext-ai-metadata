@@ -7,9 +7,9 @@ security audit.
 
 ## What the extension protects
 
-- **Nothing is saved or published by the AI.** Suggestions and translations are only returned to the edit form; a dataset
-  changes only when an editor applies a suggestion and saves, or applies a stored translation proposal, as that editor.
-- **Who may start AI calls.** Only users who may edit the dataset (or create one, for a new draft); sysadmins for the
+- **Nothing is saved or published by the AI.** Suggestions are only returned to the edit form; a dataset changes only
+  when an editor applies a suggestion and saves, as that editor. (Translation is ckanext-ai-translation's since 0.3.0.)
+- **Who may start AI calls.** Only signed-in users who may edit the dataset (or create one, for a new draft); sysadmins for the
   administration pages. Requests made through the queue (the form's panel) can be limited per user and site and have a
   circuit breaker; the limits are off by default (0), and the direct API actions are not limited (see "Background jobs and
   limits" in the README).

@@ -8,7 +8,7 @@ on:
 jobs:
   pytest:
     # Every supported CKAN release line: 2.11.1 (the oldest supported release), the newest 2.11 patch, and 2.12. The tests
-    # load metadata_assistant and ai_connector (installed from PyPI as a dependency).
+    # load ai_metadata and ai_connector (installed from PyPI as a dependency).
     name: CKAN ${{ matrix.ckan }}
     runs-on: ubuntu-latest
     strategy:
@@ -42,4 +42,4 @@ jobs:
         with:
           node-version: "22"
       - name: Run the review panel's tests
-        run: node --test ckanext/metadata_assistant/tests/js/test_review.js
+        run: node --test ckanext/ai_metadata/tests/js/test_review.js

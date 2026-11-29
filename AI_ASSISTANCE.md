@@ -1,6 +1,6 @@
 # AI assistance disclosure
 
-The implementation and documentation of ckanext-metadata-assistant were developed by Björn Hagström with assistance from
+The implementation and documentation of ckanext-ai-metadata were developed by Björn Hagström with assistance from
 Anthropic's Claude Code and OpenAI's Codex.
 
 AI tools assisted with design discussion, code drafting, refactoring, review and documentation. Product decisions and
