@@ -5,6 +5,8 @@ one, its landing page, and suggests a clearer title, description, keywords and t
 language. An editor reads every suggestion, changes it if needed and applies it: nothing is saved or published by
 itself. A rule check without AI runs alongside the suggestions, and works on its own while no AI service is connected.
 
+**Video (1½ minutes):** [Let AI draft your metadata in CKAN: the metadata assistant](https://youtu.be/_HFiw8rbAcY)
+
 **Give the AI a landing page.** A dataset's landing page (the `url` field) is what the AI has most to go on. With it,
 the suggestions can say what the data contains, what it covers and how often it is updated; without it, the AI has
 only the texts in the form and mostly asks the editor questions. Make the field recommended in your schema (see
