@@ -22,7 +22,7 @@ Until 0.3.0 the extension was called ckanext-metadata-assistant. Nothing is carr
 [Upgrading from ckanext-metadata-assistant](#upgrading-from-ckanext-metadata-assistant) and the
 [changelog](CHANGELOG.md) for the names that changed.
 
-> **Status: alpha (`0.3.1`).** It is developed against CKAN 2.12, and its test suite runs on
+> **Status: alpha (`0.3.2`).** It is developed against CKAN 2.12, and its test suite runs on
 > CKAN 2.11.1, the newest 2.11 and 2.12. It has not had a formal security audit, and the database schema may still change
 > between 0.x releases. The AI connection has been run against Gemini and Claude models; other services reached
 > through LiteLLM, and an AI server of your own, have not been tested against real services (see
@@ -165,7 +165,7 @@ ckanext-ai-connector's README):
 
 ```dockerfile
 USER ckan-sys
-RUN pip3 install --no-cache-dir "ckanext-ai-metadata==0.3.1" "litellm==1.102.1"
+RUN pip3 install --no-cache-dir "ckanext-ai-metadata==0.3.2" "litellm==1.102.1"
 USER ckan
 ```
 
@@ -180,6 +180,21 @@ CKAN__PLUGINS="image_view text_view datatables_view datastore datapusher ai_conn
 Then rebuild the image and recreate the container (`docker compose up -d --build ckan`). Options go in `.env` as
 `CKANEXT__AI_METADATA__...`; one that does not begin with `CKAN` gets the prefix `CKAN___`
 ([ckanext-envvars](https://github.com/okfn/ckanext-envvars)).
+
+**Set a fixed `SECRET_KEY`.** The image writes a new, random `SECRET_KEY` into `ckan.ini` in every new container, and
+it applies unless the environment gives one (ckanext-envvars puts that one before the file's). API keys entered on
+ckanext-ai-connector's settings page are encrypted with a key derived from it, so without a fixed one they can no longer
+be read after a rebuild (and everyone is logged out). Put a long random value in `.env`, once, and keep it:
+
+```env
+CKAN___SECRET_KEY=<a long random value>
+CKAN___WTF_CSRF_SECRET_KEY=<another long random value>
+```
+
+`doctor` reads `ckan.ini`, which the image completes while the container starts: run it once the container is up (a
+"SECRET_KEY: Missing value" right after the start means it was too early).
+
+For the background worker in these images, see [Many editors at once](#many-editors-at-once-background-jobs).
 
 ### Upgrading from ckanext-metadata-assistant
 
@@ -589,9 +604,10 @@ An AI request takes seconds (a review) to minutes (reading a landing page). Run 
 worker for all that time, so a few editors working at once can block the site. With a **job worker**, the web request
 only checks access and queues the request, and a separate process does the slow part.
 
-**Without a worker, check the web server's time limit.** CKAN's Docker images run uWSGI with `--harakiri 50`
-(`UWSGI_HARAKIRI`), which ends a request after 50 seconds, and a review that reads a landing page can take longer. Raise it
-(for example `UWSGI_HARAKIRI=200`) or start a worker.
+**Without a worker, check the web server's time limits.** CKAN's Docker images run uWSGI with `--harakiri 50` (their
+environment sets `UWSGI_HARAKIRI=50`), which ends a request after 50 seconds, and a review that reads a landing page can
+take longer. Raising it (for example `UWSGI_HARAKIRI=200`) is not enough behind a proxy with a limit of its own: nginx, as
+in ckan-docker, gives up after 60 seconds unless `proxy_read_timeout` is raised too. A worker avoids both.
 
 - **Nothing to configure for a small site.** With `jobs = auto` (default), requests are queued while a worker is
   listening and otherwise run in the web request. Start a worker and requests are queued; stop it and they run in the
@@ -608,16 +624,17 @@ only checks access and queues the request, and a separate process does the slow 
   queues (`ai_metadata` and `ai_metadata_bulk`) and must be started with this command: a worker started
   any other way sends its sign of life too rarely to be counted as listening, so `auto` mode would not queue requests
   for it. Restart workers when CKAN is upgraded.
-  A Docker Compose service example:
 
-  ```yaml
-  ai-metadata-worker:
-    image: <the same image as the ckan service>
-    env_file: <the same environment as the ckan service>
-    command: ckan -c /srv/app/ckan.ini ai-metadata worker
-    depends_on: [redis, db]
-    restart: unless-stopped
+  **In [ckan-docker](https://github.com/ckan/ckan-docker)**, start it inside the running CKAN container, which has the
+  configuration the image completes at start (`SECRET_KEY` and more) and the network to the database and Redis:
+
+  ```console
+  docker compose exec -d ckan ckan -c /srv/app/ckan.ini ai-metadata worker
   ```
+
+  It stops when the container is recreated or restarted, and must then be started again. (A Compose service of its own
+  with the same image would skip the image's start script and so have an incomplete `ckan.ini`; it works only with a
+  `ckan.ini` that is complete when the image is built.) The *Settings* page and `doctor` say whether a worker listens.
 
 - **Limits across all workers** (Redis): concurrency, calls per minute, jobs per user, requests per user per day, retry
   pauses after a rate limit or an overloaded service, and a circuit breaker (by default 5 failures within a minute stop

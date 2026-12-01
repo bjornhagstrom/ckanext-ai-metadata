@@ -18,6 +18,20 @@ class ThemeChoice(BaseModel):
     label: str
 
 
+PAGE_TEXT_CHARS = {"summary": 1000, "coverage": 300, "update_frequency": 300}
+PAGE_ITEM_CHARS = 200
+PAGE_LIST_ITEMS = {"contents": 12, "suggested_keywords": 15, "notes": 6}
+
+
+def _clip(text: str, limit: int) -> str:
+    """At most ``limit`` characters, cut at a word where there is one, with an ellipsis."""
+    if len(text) <= limit:
+        return text
+    cut = text[:limit - 1]
+    space = cut.rfind(" ")
+    return (cut[:space] if space > limit // 2 else cut).rstrip() + "…"
+
+
 class LandingPageExtract(BaseModel):
     """What a provider read off an editor-supplied landing page.
 
@@ -47,8 +61,21 @@ class LandingPageExtract(BaseModel):
 
     @field_validator("contents", "suggested_keywords", "notes")
     @classmethod
-    def remove_empty_values(cls, values: list[str]) -> list[str]:
-        return [value.strip() for value in values if value and value.strip()]
+    def remove_empty_values(cls, values: list[str], info) -> list[str]:
+        kept = [_clip(value.strip(), PAGE_ITEM_CHARS) for value in values if value and value.strip()]
+        return kept[:PAGE_LIST_ITEMS[info.field_name]]
+
+    # 2026-12-01, an install test: a model caught in a loop wrote update_frequency as 23,497 characters of one phrase
+    # repeated, and the whole of it went on into every review. The prompt asks for brevity; these caps hold whatever the
+    # model does, well above what the prompt asks for, so a normal reading is never cut.
+    # Before the field's own limits, so min_length applies to the text as it is kept: a summary that is short once
+    # stripped is refused now, not later when the kept reading is validated again (from the panel or the cache).
+    @field_validator("summary", "coverage", "update_frequency", mode="before")
+    @classmethod
+    def clip_text(cls, value, info):
+        if not isinstance(value, str):
+            return value
+        return _clip(value.strip(), PAGE_TEXT_CHARS[info.field_name])
 
     def has_content(self) -> bool:
         """Did we actually learn anything from the page?

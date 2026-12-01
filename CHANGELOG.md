@@ -3,12 +3,25 @@
 All notable changes to this project will be documented in this file. The format
 is based on Keep a Changelog, and the project follows Semantic Versioning.
 
-## [Unreleased]
+## [0.3.2] - 2026-12-01
 
 ### Changed
 
+- The README says, for CKAN's Docker images, to set a fixed `SECRET_KEY` in `.env` (else keys entered on the AI
+  settings page can no longer be read after a rebuild) and to run `doctor` once the container is up. Without a worker, raising uWSGI's limit is not enough behind
+  ckan-docker's nginx, which stops at 60 seconds unless `proxy_read_timeout` is raised too; in ckan-docker the worker is started inside the CKAN container (the Compose service example
+  had an incomplete `ckan.ini` there).
 - The README says how to install in CKAN's Docker images (in `ckan/Dockerfile`, as `ckan-sys`, with `envvars` last in
   `CKAN__PLUGINS`), uses `$CKAN_INI` in its commands, and says that suggested keywords are added to the ones there.
+- The README links a short video of the extension at the top.
+
+### Fixed
+
+- The worker command starts on CKAN 2.11 too: rq 1.16 there calls the worker's time to live `default_worker_ttl` and
+  refused `worker_ttl` ("unexpected keyword argument"). The name is now taken from the installed rq.
+- The reading of a landing page is capped (summary 1,000 characters, coverage and update frequency 300, at most 12
+  contents, 15 keywords and 6 notes of 200 characters each). A model caught in a loop had written one field as 23,497
+  characters of repeated text, and all of it went into every review of the dataset.
 
 ## [0.3.1] - 2026-11-29
 
