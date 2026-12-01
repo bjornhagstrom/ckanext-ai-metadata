@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file. The format
 is based on Keep a Changelog, and the project follows Semantic Versioning.
 
+## [Unreleased]
+
+### Changed
+
+- The README says how to install in CKAN's Docker images (in `ckan/Dockerfile`, as `ckan-sys`, with `envvars` last in
+  `CKAN__PLUGINS`), uses `$CKAN_INI` in its commands, and says that suggested keywords are added to the ones there.
+
 ## [0.3.1] - 2026-11-29
 
 ### Changed

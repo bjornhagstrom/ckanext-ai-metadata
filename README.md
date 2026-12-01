@@ -37,6 +37,7 @@ The extension adds a panel to CKAN's dataset edit form and a few administration 
 - **AI suggestions.** A language model reads the title, description, keywords, theme and the landing page, and
   suggests better versions, each next to the text it would replace (see [AI suggestions](#ai-suggestions)). The
   landing page gives the AI the facts the form lacks; without one, the suggestions rest on the form's texts alone.
+  Suggested keywords are added to the ones in the form, never replacing them.
 - **Rule check, no AI.** Deterministic checks of the dataset: missing required or recommended fields, a theme that is
   not in the vocabulary, a very short description, duplicate keywords, a missing licence, address slips, and more (see
   [The rule check](#the-rule-check-1)). It runs in the browser form by itself, costs nothing and needs no
@@ -122,16 +123,19 @@ Then:
    ckan.plugins = ... ai_connector ai_metadata
    ```
 
-   Neither needs a particular position in the list. With ckanext-ai-translation, `ai_connector` is listed once.
+   Neither needs a particular position in the list. With ckanext-ai-translation, `ai_connector` is listed once. With
+   CKAN's Docker images, keep `envvars` last (see [With CKAN's Docker images](#with-ckans-docker-images)).
 
 2. Create the extension's tables:
 
    ```console
-   ckan -c /etc/ckan/default/ckan.ini db upgrade -p ai_metadata
+   ckan -c $CKAN_INI db upgrade -p ai_metadata
    ```
 
    The plugin keeps working if the tables are missing (the AI request and the cache check answer instead of failing),
    but prepared reviews need them, and the setup check reports the missing tables.
+   CKAN's Docker images run `db upgrade` for the plugins when the container starts, so there this step only
+   confirms.
 
 3. Restart CKAN. Editors now see the review panel
    on the dataset form, and sysadmins find **AI settings** (ckanext-ai-connector) and **Metadata assistant** in the
@@ -140,7 +144,7 @@ Then:
 4. Check the setup. This calls no AI service and never shows a key:
 
    ```console
-   ckan -c /etc/ckan/default/ckan.ini ai-metadata doctor
+   ckan -c $CKAN_INI ai-metadata doctor
    ```
 
    The same list is at the top of the *Settings* page (`/ckan-admin/ai-metadata/check`) and is returned by
@@ -152,6 +156,30 @@ Then:
 
 Without an AI model configured, the panel's rule check works, and the AI step reports that the model is missing from
 the configuration.
+
+### With CKAN's Docker images
+
+In [ckan-docker](https://github.com/ckan/ckan-docker), install the package in `ckan/Dockerfile`. The image runs as the
+user `ckan`, but its Python packages belong to `ckan-sys`, so switch user for the install (pin LiteLLM too, see
+ckanext-ai-connector's README):
+
+```dockerfile
+USER ckan-sys
+RUN pip3 install --no-cache-dir "ckanext-ai-metadata==0.3.1" "litellm==1.102.1"
+USER ckan
+```
+
+Add the plugins in `.env`, before `envvars`, which stays last (CKAN lets the plugins read the configuration in reverse
+order, and `envvars` must copy the environment into it before the others read it; for ckanext-scheming, an `envvars`
+earlier in the list means that no schema is loaded):
+
+```env
+CKAN__PLUGINS="image_view text_view datatables_view datastore datapusher ai_connector ai_metadata envvars"
+```
+
+Then rebuild the image and recreate the container (`docker compose up -d --build ckan`). Options go in `.env` as
+`CKANEXT__AI_METADATA__...`; one that does not begin with `CKAN` gets the prefix `CKAN___`
+([ckanext-envvars](https://github.com/okfn/ckanext-envvars)).
 
 ### Upgrading from ckanext-metadata-assistant
 
