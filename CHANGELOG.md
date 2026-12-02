@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file. The format
 is based on Keep a Changelog, and the project follows Semantic Versioning.
 
+## [0.3.3] - 2026-12-02
+
+### Changed
+
+- The panel's *How it works*, the help page and the README say that suggestions also start by themselves when a field the AI looks at,
+  the landing page among them, is changed and left, in a new dataset's form too.
+- The README says that `ai_metadata_read_landing_page` needs `url` also with `id`, that `license_missing` checks only
+  a licence field the schema has, where the install lines go in ckan-docker's `ckan/Dockerfile`, and the plugin order
+  with ckanext-ai-translation. Its upgrade steps say that the example schema of ckanext-ai-translation holds only the
+  fields that extension needs.
+- The README starts the worker in ckan-docker from a file in `ckan/docker-entrypoint.d/`, so it starts with every new
+  container (also after a rebuild) and again if it stops; `docker compose exec` is left for a quick try.
+
 ## [0.3.2] - 2026-12-01
 
 ### Changed

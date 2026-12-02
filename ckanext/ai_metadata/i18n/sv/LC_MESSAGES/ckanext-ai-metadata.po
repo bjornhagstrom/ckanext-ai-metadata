@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-24 13:20+0100\n"
+"POT-Creation-Date: 2026-12-01 20:28+0000\n"
 "PO-Revision-Date: 2026-10-01 14:23+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: sv\n"
@@ -26,11 +26,11 @@ msgstr "Ogiltigt sidreferat."
 msgid "Sign in to use the AI."
 msgstr "Logga in för att använda AI:n."
 
-#: ckanext/ai_metadata/actions.py:255 ckanext/ai_metadata/page_fetch.py:94
+#: ckanext/ai_metadata/actions.py:258 ckanext/ai_metadata/page_fetch.py:94
 msgid "The landing page must be a public https address."
 msgstr "Landningssidan måste vara en publik https-adress."
 
-#: ckanext/ai_metadata/actions.py:285 ckanext/ai_metadata/actions.py:289
+#: ckanext/ai_metadata/actions.py:288 ckanext/ai_metadata/actions.py:292
 #: ckanext/ai_metadata/llm/assistant.py:181
 msgid "The chosen AI provider cannot read landing pages."
 msgstr "Den valda AI-providern kan inte läsa landningssidor."
@@ -944,12 +944,16 @@ msgstr "AI-förslag"
 
 #: ckanext/ai_metadata/templates/ai_metadata/help.html:15
 msgid ""
-"You press \"Get AI suggestions\". The AI reads your title, description, "
-"keywords and theme, and the landing page if you have given an address, "
-"and suggests better versions. It asks questions about what it cannot "
-"know. It usually takes up to half a minute."
+"You press \"Get AI suggestions\", or they start by themselves when you "
+"change a field the AI looks at, such as the landing page, and leave it. "
+"The AI reads your title, description, keywords and theme, and the landing"
+" page if you have given an address, and suggests better versions. It asks"
+" questions about what it cannot know. It usually takes up to half a "
+"minute."
 msgstr ""
-"Du trycker på \"Hämta AI-förslag\". AI:n läser din titel, beskrivning, "
+"Du trycker på \"Hämta AI-förslag\", eller så startar de av sig själva när "
+"du ändrar ett fält som AI:n läser, till exempel landningssidan, och "
+"lämnar det. AI:n läser din titel, beskrivning, "
 "nyckelord och tema, och landningssidan om du har angett en adress, och "
 "föreslår bättre versioner. Den ställer frågor om det den inte kan veta. "
 "Det brukar ta upp till en halv minut."
@@ -2018,11 +2022,15 @@ msgstr "Fullständighetskontrollen körs av sig själv och använder ingen AI."
 
 #: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:125
 msgid ""
-"AI suggestions: you press the button. If the dataset has a landing page "
-"address, the page is downloaded first and read as a source of facts."
+"AI suggestions: when you press the button, and by themselves when you "
+"change a field the AI looks at, such as the landing page, and leave it. "
+"If the dataset has a landing page address, the page is downloaded first "
+"and read as a source of facts."
 msgstr ""
-"AI-förslag: du trycker på knappen. Om datamängden har en adress till "
-"landningssida laddas sidan ner först och läses som faktakälla."
+"AI-förslag: när du trycker på knappen, och av sig själva när du ändrar "
+"ett fält som AI:n läser, till exempel landningssidan, och lämnar det. Om "
+"datamängden har en adress till landningssida laddas sidan ner först och "
+"läses som faktakälla."
 
 #: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:126
 msgid ""

@@ -22,7 +22,7 @@ Until 0.3.0 the extension was called ckanext-metadata-assistant. Nothing is carr
 [Upgrading from ckanext-metadata-assistant](#upgrading-from-ckanext-metadata-assistant) and the
 [changelog](CHANGELOG.md) for the names that changed.
 
-> **Status: alpha (`0.3.2`).** It is developed against CKAN 2.12, and its test suite runs on
+> **Status: alpha (`0.3.3`).** It is developed against CKAN 2.12, and its test suite runs on
 > CKAN 2.11.1, the newest 2.11 and 2.12. It has not had a formal security audit, and the database schema may still change
 > between 0.x releases. The AI connection has been run against Gemini and Claude models; other services reached
 > through LiteLLM, and an AI server of your own, have not been tested against real services (see
@@ -123,7 +123,8 @@ Then:
    ckan.plugins = ... ai_connector ai_metadata
    ```
 
-   Neither needs a particular position in the list. With ckanext-ai-translation, `ai_connector` is listed once. With
+   Neither needs a particular position in the list. With ckanext-ai-translation, `ai_connector` is listed once:
+   `ckan.plugins = ... ai_connector ai_metadata ai_translation fluent scheming_datasets ...`. With
    CKAN's Docker images, keep `envvars` last (see [With CKAN's Docker images](#with-ckans-docker-images)).
 
 2. Create the extension's tables:
@@ -159,13 +160,13 @@ the configuration.
 
 ### With CKAN's Docker images
 
-In [ckan-docker](https://github.com/ckan/ckan-docker), install the package in `ckan/Dockerfile`. The image runs as the
-user `ckan`, but its Python packages belong to `ckan-sys`, so switch user for the install (pin LiteLLM too, see
-ckanext-ai-connector's README):
+In [ckan-docker](https://github.com/ckan/ckan-docker), install the package in `ckan/Dockerfile`, anywhere after its
+`FROM` line (the end of the file is fine). The image runs as the user `ckan`, but its Python packages belong to
+`ckan-sys`, so switch user for the install (pin LiteLLM too, see ckanext-ai-connector's README):
 
 ```dockerfile
 USER ckan-sys
-RUN pip3 install --no-cache-dir "ckanext-ai-metadata==0.3.2" "litellm==1.102.1"
+RUN pip3 install --no-cache-dir "ckanext-ai-metadata==0.3.3" "litellm==1.102.1"
 USER ckan
 ```
 
@@ -218,7 +219,9 @@ For the background worker in these images, see [Many editors at once](#many-edit
 6. A worker started as `ckan metadata-assistant worker` is now `ckan ai-metadata worker` (queues `ai_metadata` and
    `ai_metadata_bulk`); with `jobs = on` and no worker, requests wait in the queue. The example schema
    `ckanext.metadata_assistant.examples:multilingual_migration_schema.yaml` is gone: use
-   `ckanext.ai_translation.examples:fluent_schema.yaml`.
+   `ckanext.ai_translation.examples:fluent_schema.yaml`, which holds only the fields ckanext-ai-translation needs (a
+   save in the form empties CKAN's licence, version, author and maintainer when the schema lacks them; see its
+   [installation](https://github.com/bjornhagstrom/ckanext-ai-translation#installation)).
 
 The old tables (`metadata_assistant_review_cache`, `metadata_assistant_translation_proposal`,
 `metadata_assistant_alembic_version`) and `system_info` rows are not read, and can be dropped. Open translation
@@ -307,8 +310,8 @@ thresholds below can be changed, through the schema.
 | `description_repeats_title` | warning | The description equals the title. |
 | `description_too_short` | warning | Fewer words than `min_description_words` (default 8). |
 | `description_could_be_longer` | info | Fewer words than `description_tip_words` (default 25). |
-| `license_info_in_wrong_field` | warning | A well-known licence link (Creative Commons, Open Data Commons, EU licence vocabulary) in the description while the licence field is empty. |
-| `license_missing` | warning | No licence, when the schema does not already recommend or require the field. |
+| `license_info_in_wrong_field` | warning | A well-known licence link (Creative Commons, Open Data Commons, EU licence vocabulary) in the description while the licence field is empty. Like `license_missing`, only when there is a licence field. |
+| `license_missing` | warning | No licence, when there is a licence field (`license_id` in the schema, or the one named by `license_field`) that the schema does not already recommend or require. With neither, nothing is checked. |
 | `title_looks_like_a_file_name` | info | A title in capitals, ending in a file extension (`.csv`, `.xls`, `.xlsx`, `.json`, `.zip`, `.shp`, `.xml`, `.geojson`) or containing an underscore. |
 | `description_contains_html` | info | HTML tags in a description that is not Markdown. |
 | `no_resources` | warning | A saved dataset that lists no resources. Never raised for an unsaved form draft. |
@@ -579,8 +582,8 @@ instead of an AI company.
 When it happens:
 
 - **When an editor asks:** pressing the AI button or *Get new suggestions*.
-- **Automatically in the edit form:** when the editor leaves a field the AI looks at (title, description, keywords,
-  theme, and the other fields turned on) and its text has changed since the last review, the panel starts a review by itself, after a short delay.
+- **Automatically in the form** (a new dataset too): when the editor leaves a field the AI looks at (title, description,
+  keywords, theme, the landing page, and the other fields turned on) and its text has changed since the last review, the panel starts a review by itself, after a short delay.
   Nothing is changed in the form by this; the suggestions appear in the panel.
 - **When the form opens**, if `read_page_on_open` is on: the landing page is read.
 - **Without an editor present:** `review-all` sends the datasets' texts to the AI for every dataset it processes and
@@ -625,16 +628,24 @@ in ckan-docker, gives up after 60 seconds unless `proxy_read_timeout` is raised 
   any other way sends its sign of life too rarely to be counted as listening, so `auto` mode would not queue requests
   for it. Restart workers when CKAN is upgraded.
 
-  **In [ckan-docker](https://github.com/ckan/ckan-docker)**, start it inside the running CKAN container, which has the
-  configuration the image completes at start (`SECRET_KEY` and more) and the network to the database and Redis:
+  **In [ckan-docker](https://github.com/ckan/ckan-docker)**, let the CKAN container start it. ckan-docker copies the
+  files in `ckan/docker-entrypoint.d/` into the image, and the image runs each `*.sh` there once the configuration is
+  complete (`SECRET_KEY` and more), just before the web server. Add a file such as
+  `ckan/docker-entrypoint.d/20_ai_workers.sh`:
 
-  ```console
-  docker compose exec -d ckan ckan -c /srv/app/ckan.ini ai-metadata worker
+  ```sh
+  # The AI workers, started with CKAN in every new container; each is started again if it stops.
+  (while true; do ckan -c "$CKAN_INI" ai-metadata worker || true; sleep 5; done) &
+  # With ckanext-ai-translation too:
+  (while true; do ckan -c "$CKAN_INI" ai-translation worker || true; sleep 5; done) &
   ```
 
-  It stops when the container is recreated or restarted, and must then be started again. (A Compose service of its own
-  with the same image would skip the image's start script and so have an incomplete `ckan.ini`; it works only with a
-  `ckan.ini` that is complete when the image is built.) The *Settings* page and `doctor` say whether a worker listens.
+  Then rebuild: `docker compose up -d --build ckan`. The workers then start with every new container, also after a
+  rebuild, and write to the container's log (`docker compose logs ckan`); a worker that cannot start (its plugin not in
+  `CKAN__PLUGINS`, say) shows there as the same error every five seconds. To stop them, remove the file and rebuild. To
+  try one without rebuilding: `docker compose exec -d ckan ckan -c /srv/app/ckan.ini ai-metadata worker` (it stops with
+  the container). A Compose service of its own with the same image would skip the image's start script and so have an
+  incomplete `ckan.ini`. The *Settings* page and `doctor` say whether a worker listens.
 
 - **Limits across all workers** (Redis): concurrency, calls per minute, jobs per user, requests per user per day, retry
   pauses after a rate limit or an overloaded service, and a circuit breaker (by default 5 failures within a minute stop
@@ -711,7 +722,7 @@ Actions are called as `POST /api/3/action/<name>`; those marked GET-able are als
 |---|---|---|
 | `ai_metadata_review_dataset` (GET-able) | Anyone who may read the dataset (`id`); for an unsaved draft (`dataset`), someone who may edit that dataset or create datasets | The rule findings, and with ckanext-ai-translation the missing or out-of-date translations for someone who may edit the dataset. Never calls an AI service. Optional `check_addresses` (list of at most three). |
 | `ai_metadata_ai_review_dataset` (GET-able) | Someone who may edit the dataset (`package_update`), or create one for a draft | AI suggestions for title, description, keywords and theme. Optional `landing_page_extract`. Saves nothing. |
-| `ai_metadata_read_landing_page` (GET-able) | As above | Reads the page behind `url` and returns the structured reading, to pass back as `landing_page_extract`. |
+| `ai_metadata_read_landing_page` (GET-able) | As above | Reads the page behind `url` and returns the structured reading, to pass back as `landing_page_extract`. `url` is required, also with `id`: the page is not looked up from the dataset. |
 | `ai_metadata_job_start` | As above, according to `kind` (`landing`, `review`) | Starts the request as a job (or answers at once from a cache, or runs it in the request when no worker listens). Options `fresh`, `cache_only`. Returns `state`: `done`, `queued` (with `job_id` and `position`) or `none`. |
 | `ai_metadata_job_status` (GET-able) | The person who started the job, and sysadmins | `queued`, `running`, `done` (with `result`) or `failed`. |
 | `ai_metadata_render_markdown` (GET-able) | Any signed-in user | The text as the site renders Markdown, for the preview. Stores nothing. |

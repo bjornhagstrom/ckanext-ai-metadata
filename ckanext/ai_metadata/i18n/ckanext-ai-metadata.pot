@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-24 13:20+0100\n"
+"POT-Creation-Date: 2026-12-01 20:28+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -25,11 +25,11 @@ msgstr ""
 msgid "Sign in to use the AI."
 msgstr ""
 
-#: ckanext/ai_metadata/actions.py:255 ckanext/ai_metadata/page_fetch.py:94
+#: ckanext/ai_metadata/actions.py:258 ckanext/ai_metadata/page_fetch.py:94
 msgid "The landing page must be a public https address."
 msgstr ""
 
-#: ckanext/ai_metadata/actions.py:285 ckanext/ai_metadata/actions.py:289
+#: ckanext/ai_metadata/actions.py:288 ckanext/ai_metadata/actions.py:292
 #: ckanext/ai_metadata/llm/assistant.py:181
 msgid "The chosen AI provider cannot read landing pages."
 msgstr ""
@@ -831,10 +831,12 @@ msgstr ""
 
 #: ckanext/ai_metadata/templates/ai_metadata/help.html:15
 msgid ""
-"You press \"Get AI suggestions\". The AI reads your title, description, "
-"keywords and theme, and the landing page if you have given an address, "
-"and suggests better versions. It asks questions about what it cannot "
-"know. It usually takes up to half a minute."
+"You press \"Get AI suggestions\", or they start by themselves when you "
+"change a field the AI looks at, such as the landing page, and leave it. "
+"The AI reads your title, description, keywords and theme, and the landing"
+" page if you have given an address, and suggests better versions. It asks"
+" questions about what it cannot know. It usually takes up to half a "
+"minute."
 msgstr ""
 
 #: ckanext/ai_metadata/templates/ai_metadata/help.html:18
@@ -1771,8 +1773,10 @@ msgstr ""
 
 #: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:125
 msgid ""
-"AI suggestions: you press the button. If the dataset has a landing page "
-"address, the page is downloaded first and read as a source of facts."
+"AI suggestions: when you press the button, and by themselves when you "
+"change a field the AI looks at, such as the landing page, and leave it. "
+"If the dataset has a landing page address, the page is downloaded first "
+"and read as a source of facts."
 msgstr ""
 
 #: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:126
