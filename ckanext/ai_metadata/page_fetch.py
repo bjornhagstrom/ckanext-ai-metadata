@@ -31,6 +31,7 @@ TEXT_LIMIT = 12000          # characters of page text given to the AI
 MIN_TEXT = 200              # characters: less is a page that needs a browser (its text is built by JavaScript), or an error page
 DEFAULT_USER_AGENT = "ckanext-ai-metadata/1.0"
 _TEXT_TYPES = ("text/html", "application/xhtml+xml", "text/plain", "application/xml", "text/xml")
+_HTML_TYPES = ("text/html", "application/xhtml+xml")
 
 
 class PageFetchError(Exception):
@@ -79,8 +80,9 @@ def _accept_language(language=None):
     return "en" if base == "en" else "%s,en;q=0.7" % language
 
 
-def fetch_html(url, language=None):
-    """The page's HTML as text. Raises :class:`PageFetchError`."""
+def fetch_html(url, language=None, html_only=False):
+    """The page's HTML as text. Raises :class:`PageFetchError`. ``html_only``: only a web page (HTML) is read, for an address
+    that is as often a service or a file (a distribution's access address)."""
     started = time.monotonic()
     # No compression (so the size limit is the size on the wire) and no proxy, .netrc or other settings from the environment (the address check
     # above is made against the name as the portal resolves it).
@@ -114,6 +116,9 @@ def fetch_html(url, language=None):
                 raise PageFetchError(_("The landing page answered with an error ({code}).").format(code=response.status_code),
                                      service_may_help=response.status_code not in (404, 410))
             kind = (response.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+            if html_only and kind not in _HTML_TYPES:
+                raise PageFetchError(_("The address is not a web page (it answers with something else, such as data or a service)."),
+                                     service_may_help=False)
             if kind and kind not in _TEXT_TYPES:
                 raise PageFetchError(_("The landing page is not a web page or a text."))
             body = bytearray()
@@ -231,9 +236,9 @@ def page_text(html, limit=TEXT_LIMIT):
     return text[:limit].rstrip()
 
 
-def fetch_text(url, language=None):
+def fetch_text(url, language=None, html_only=False):
     """The text of the page at ``url``. Raises :class:`PageFetchError`, also for a page with no text to read."""
-    text = page_text(fetch_html(url, language))
+    text = page_text(fetch_html(url, language, html_only=html_only))
     if len(text) < MIN_TEXT:
         raise PageFetchError(_("The landing page has no text to read."))
     return text

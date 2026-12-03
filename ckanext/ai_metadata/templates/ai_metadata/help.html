@@ -17,14 +17,14 @@
 
   <h2>{{ _('What happens when you ask for AI suggestions') }}</h2>
   <ol>
-    <li>{{ _('If the dataset has a landing page address, the page is downloaded first. The AI uses it as a source of facts for the description. A copy is kept for some hours so that the page is not fetched again for every suggestion, and the panel says how old the copy is. If you know that the page has changed, press "Download the landing page again".') }}</li>
+    <li>{{ _('If the dataset has the address of a page about it (its landing page, else its documentation), the page is downloaded first. The AI uses it as a source of facts for the description. A copy is kept for some hours so that the page is not fetched again for every suggestion, and the panel says how old the copy is. If you know that the page has changed, press "Download the page again".') }}</li>
     <li>{{ _('The AI analyses the texts. When many people use the assistant at the same time, your request may wait in line; the panel shows your place.') }}</li>
     <li>{{ _('The suggestions appear, each next to the current value, with the changes marked in the text. You can edit a suggestion before you use it.') }}</li>
     <li>{{ _('You press "Use suggestion" for the ones you want. They are put into the form, not saved. Save the dataset as usual.') }}</li>
   </ol>
 
   <h2>{{ _('What is sent to the AI service') }}</h2>
-  <p>{{ _('Only the title, description, keywords and theme, the further fields the portal has chosen (with their help texts and choices), the landing page address and what was read from that page, the name of your organisation and of the catalogue, the catalogue\'s guidelines and what the completeness check found. Never data files, resources or other fields. The administrator chooses which AI service is used.') }}</p>
+  <p>{{ _('Only the title, description, keywords and theme, the further fields the portal has chosen (with their help texts and choices), the address of a page about the dataset (its landing page, else its documentation) and what was read from that page, the name of your organisation and of the catalogue, the catalogue\'s guidelines and what the completeness check found. Never data files or other fields. The administrator chooses which AI service is used.') }}</p>
 
   <h2>{{ _('Prepared suggestions') }}</h2>
   <p>{{ _('An administrator can have suggestions prepared in advance for many datasets. When you open such a dataset they are shown at once, marked with the time ("Suggestions prepared 10:45"), without any waiting. They are valid until the texts change. Press "Get AI suggestions" for new ones.') }}</p>

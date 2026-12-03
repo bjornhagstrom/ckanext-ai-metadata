@@ -1019,3 +1019,48 @@ test('matchLanguage follows the server rule (language_codes.py)', () => {
     assert.equal(translate('suggestion_reason', { reason: 'Expands the abbreviation.' }), 'Why: Expands the abbreviation.');
   });
 }
+
+{
+  const { pageCandidates, t: translate } = require('../../assets/js/review.js');
+  const values = { url: ['  '], landing_page: ['https://example.org/own'], documentation: ['https://example.org/docs', 'https://example.org/own', 'not an address'] };
+  const fields = [{ field: 'landing_page', kind: 'landing' }, { field: 'url', kind: 'landing' },
+    { field: 'access_url', kind: 'distribution' }, { field: 'documentation', kind: 'documentation' }];
+  require('node:test')('the pages to read follow the named fields in order, each address once', () => {
+    const found = pageCandidates(fields, (name) => values[name] || [], ['https://example.org/api']);
+    assert.deepEqual(found.map((p) => [p.url, p.kind, p.field]), [
+      ['https://example.org/own', 'landing', 'landing_page'],
+      ['https://example.org/api', 'distribution', 'access_url'],
+      ['https://example.org/docs', 'documentation', 'documentation']]);
+    assert.deepEqual(pageCandidates([], () => ['https://example.org/a'], []), []);
+    const many = Array.from({ length: 15 }, (_, i) => 'https://example.org/' + i);
+    assert.equal(pageCandidates([{ field: 'documentation', kind: 'documentation' }], () => many, []).length, 10);
+  });
+  require('node:test')('the panel says which sort of page was downloaded', () => {
+    assert.equal(translate('documentation_age', { age: 'this minute' }), 'Documentation downloaded this minute.');
+    assert.equal(translate('distribution_age', { age: 'this minute' }), 'The page of a distribution downloaded this minute.');
+  });
+}
+
+{
+  const { landingPageExtractKey: extractKey } = require('../../assets/js/review.js');
+  require('node:test')('a review stays current when an address is added after the page that was read', () => {
+    const read = { url: 'https://example.org/a', status: 'ready', extract: { summary: 's' }, page: { url: 'https://example.org/a' } };
+    const more = Object.assign({}, read, { url: 'https://example.org/a https://example.org/docs' });
+    assert.equal(extractKey(read), extractKey(more));
+  });
+}
+
+{
+  const { readPageStillFirst } = require('../../assets/js/review.js');
+
+  test('an address added after the page that was read does not start a new reading', () => {
+    const asked = ['https://example.org/gone', 'https://example.org/docs'];
+    // The first could not be read, the second was: a third added after them changes nothing.
+    assert.equal(readPageStillFirst([...asked, 'https://example.org/more'], asked, 'https://example.org/docs'), true);
+    assert.equal(readPageStillFirst(asked, asked, 'https://example.org/gone'), true);
+    // An address before the page that was read, or a changed one tried before it, is a new reading.
+    assert.equal(readPageStillFirst(['https://example.org/new', ...asked], asked, 'https://example.org/docs'), false);
+    assert.equal(readPageStillFirst(['https://example.org/other', 'https://example.org/docs'], asked, 'https://example.org/docs'), false);
+    assert.equal(readPageStillFirst(['https://example.org/docs'], [], 'https://example.org/docs'), false);
+  });
+}

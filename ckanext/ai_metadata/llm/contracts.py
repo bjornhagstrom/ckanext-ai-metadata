@@ -144,6 +144,9 @@ class MetadataReviewRequest(BaseModel):
     markdown: bool = False
     catalogue_name: str = ""
     landing_page_url: str | None = None
+    # What sort of page landing_page_url is (2026-12-03, pages.py): the landing page, the documentation, or a
+    # distribution's page. Left out of the request's JSON when it is the landing page, so that prompt and cache stay.
+    landing_page_kind: Literal["landing", "documentation", "distribution"] = "landing"
     # When present the provider uses this instead of fetching the page again:
     # one managed fetch per URL, then any number of cheap reviews.
     landing_page_extract: LandingPageExtract | None = None
@@ -165,7 +168,8 @@ class MetadataReviewRequest(BaseModel):
         """The request as plain data (the job spec, the cache digest), without ``extra_fields`` and
         ``explanation_language`` when they are empty."""
         exclude = (set() if self.extra_fields else {"extra_fields"}) | (
-            set() if self.explanation_language else {"explanation_language"})
+            set() if self.explanation_language else {"explanation_language"}) | (
+            set() if self.landing_page_kind != "landing" else {"landing_page_kind"})
         return self.model_dump(mode="json", exclude=exclude)
 
     def field_names(self) -> list[str]:

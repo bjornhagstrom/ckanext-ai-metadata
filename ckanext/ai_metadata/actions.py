@@ -235,15 +235,25 @@ def ai_metadata_read_landing_page(context, data_dict):
     capacity is not always there). Reading once per URL and reusing the
     result turns every later review into a fast, reliable call. Nothing is
     saved -- the caller holds the extract for the duration of the edit.
+    Reads the first page asked for; the job (``ai_metadata_job_start``)
+    goes on to the next when one cannot be read.
     """
-    return execute_landing_page(prepare_landing_page(context, data_dict))
+    spec = prepare_landing_page(context, data_dict)
+    first = (spec.get("pages") or [{"url": spec["url"], "kind": "landing"}])[0]
+    return execute_landing_page(dict(spec, url=first["url"], page_kind=first["kind"]))
 
 
 def prepare_landing_page(context, data_dict):
-    """Check access and the address; return the job spec (plain data) for :func:`execute_landing_page`."""
+    """Check access and the addresses; return the job spec (plain data) for the read. ``pages``: the pages to try in
+    order (``[{"url", "kind"}]``, see pages.py), the first that can be read is read; else ``url``, one landing page."""
+    from ckanext.ai_metadata import pages as page_choice
+
     _signed_in(context)
+    wanted = page_choice.from_request(data_dict.get("pages"))
     url = str(data_dict.get("url") or "").strip()
-    if not url:
+    if not wanted and url:
+        wanted = [{"url": url, "kind": "landing"}]
+    if not wanted:
         raise toolkit.ValidationError({"url": ["Missing value"]})
     dataset_id = data_dict.get("id")
     if dataset_id:
@@ -252,12 +262,16 @@ def prepare_landing_page(context, data_dict):
         toolkit.check_access("package_create", context, {})
     # Reuse the request contract's own validator: public HTTPS only, no
     # credentials in the URL, no loopback or private addresses.
-    validated = MetadataReviewRequest(landing_page_url=url).landing_page_url
-    if not validated:
+    checked = []
+    for page in wanted:
+        validated = MetadataReviewRequest(landing_page_url=page["url"]).landing_page_url
+        if validated:
+            checked.append({"url": str(validated), "kind": page["kind"]})
+    if not checked:
         raise toolkit.ValidationError(
             {"url": [_("The landing page must be a public https address.")]}
         )
-    return {"kind": "landing", "url": str(validated), "language": _metadata_language()}
+    return {"kind": "landing", "url": checked[0]["url"], "pages": checked, "language": _metadata_language()}
 
 
 AHEAD_AI_SECONDS = 30   # the longest the model may take to read a page that is read ahead of time
@@ -272,7 +286,8 @@ class _PortalFetchFailed(ProviderError):
 
 
 def execute_landing_page(spec):
-    """Read the page named by a spec from :func:`prepare_landing_page` (the slow part; no access checks)."""
+    """Read one page (``url``, of the kind ``page_kind``) from a spec of :func:`prepare_landing_page` (the slow part; no
+    access checks). A distribution's page is read by the portal's own fetch only, and only when it is a web page."""
     from ckanext.ai_metadata import admin_settings, page_fetch
 
     from ckanext.ai_metadata import ai
@@ -282,8 +297,15 @@ def execute_landing_page(spec):
     text_reader = getattr(provider, "read_landing_page_text", None)
     mode = admin_settings.landing_page_fetch_mode()   # auto (the portal's fetch, then the service's), own, or provider
     ahead = bool(spec.get("ahead"))
+    html_only = spec.get("page_kind") == "distribution"
+    if spec.get("own_only") and text_reader is not None:
+        mode = "own"   # not the first page of a reading: no paid fallback to the service's fetch for each further page
     if ahead and text_reader is not None:
         mode = "own"   # read ahead of time, which nobody asked for: no slow fallback to the service's fetch (up to 180 s of a web process)
+    if html_only:
+        mode = "own"   # whether the answer is a web page can only be seen by the portal's own fetch
+        if text_reader is None:
+            raise toolkit.ValidationError({"ai": [_("The chosen AI provider cannot read landing pages.")]})
     if reader is None and text_reader is None:
         raise toolkit.ValidationError({"ai": [_("The chosen AI provider cannot read landing pages.")]})
 
@@ -291,7 +313,8 @@ def execute_landing_page(spec):
         if text_reader is None:
             raise _PortalFetchFailed(_("The chosen AI provider cannot read landing pages."), True)
         try:
-            text = page_fetch.fetch_text(spec["url"], spec.get("language"))
+            text = (page_fetch.fetch_text(spec["url"], spec.get("language"), html_only=True) if html_only
+                    else page_fetch.fetch_text(spec["url"], spec.get("language")))
         except page_fetch.PageFetchError as error:
             # Not chained: a timeout here must not make the whole job run again.
             raise _PortalFetchFailed(str(error), error.service_may_help) from None
@@ -314,6 +337,10 @@ def execute_landing_page(spec):
                 if not error.service_may_help:
                     raise
                 log.info("Landing page: the portal's fetch failed (%s), asking the AI service", error)
+                extract = None
+            if extract is None:
+                # Outside the except: a fault of the service must not carry the portal's failed fetch along as its context,
+                # or it would pass for a page that cannot be read (jobs._the_page_failed) and the next page be tried.
                 extract = reader(spec["url"], language=spec["language"])
     except ProviderError as error:
         log.warning("Landing page read failed: %s", error)
@@ -339,6 +366,7 @@ def prepare_review(context, data_dict):
     selection = extra_fields.active(profile)
     owner_organisation = _owner_organisation(dataset)
     catalogue_name = str(toolkit.config.get("ckan.site_title") or "")
+    page_url, page_kind, page_list = _page_for_review(dataset, data_dict)
     request = MetadataReviewRequest(
         title=str(dataset.get(profile.title_field) or ""),
         description=str(dataset.get(profile.description_field) or ""),
@@ -357,7 +385,8 @@ def prepare_review(context, data_dict):
         owner_organisation=owner_organisation,
         catalogue_name=catalogue_name,
         markdown=markdown.enabled(profile),
-        landing_page_url=str(dataset.get("url") or "") or None,
+        landing_page_url=page_url,
+        landing_page_kind=page_kind,
         landing_page_extract=_landing_page_extract(data_dict),
         catalogue_instructions=_catalogue_instructions(
             context, data_dict, "ai_review_instructions"),
@@ -365,7 +394,25 @@ def prepare_review(context, data_dict):
         extra_fields=extra_fields.for_request(selection, dataset),
     )
     return {"kind": "review", "package_id": dataset.get("id") or "",
-            "request": request.dump()}
+            "request": request.dump(), "pages": page_list}
+
+
+def _page_for_review(dataset, data_dict):
+    """The page the review goes on: ``(url, kind, pages)``. With an extract the form sends the page it was read from
+    (``landing_page_url``, ``landing_page_kind``); else the first of the dataset's pages (pages.py), and all of them
+    for a review prepared ahead of time, which reads the first that can be read."""
+    from ckanext.ai_metadata import pages as page_choice
+
+    # Only public https addresses: an old http:// address gives way to the next page, as in the form.
+    found = [page for page in page_choice.candidates(dataset)
+             if MetadataReviewRequest(landing_page_url=page["url"]).landing_page_url]
+    sent_url = str(data_dict.get("landing_page_url") or "").strip()
+    sent_kind = str(data_dict.get("landing_page_kind") or "landing")
+    if data_dict.get("landing_page_extract") and sent_url and sent_kind in page_choice.KINDS:
+        return sent_url, sent_kind, found
+    if found:
+        return found[0]["url"], found[0]["kind"], found
+    return None, "landing", []
 
 
 def execute_review(spec):

@@ -120,8 +120,10 @@ class MetadataAI:
     def review(self, request: MetadataReviewRequest) -> MetadataReviewResponse:
         # An extract we already read beats reading the page again: same facts, a fraction of the latency, and none of the
         # managed-fetch flakiness. Order: extract -> the page inside the review -> the form's metadata only.
-        state = {"page": bool(request.landing_page_url and request.landing_page_extract is None
-                              and self._reads_page_in_review())}
+        # A distribution's page is read only when it is a web page, which only the portal's own fetch can tell: never
+        # handed to the model to read itself.
+        readable = bool(request.landing_page_url and request.landing_page_kind != "distribution")
+        state = {"page": bool(readable and request.landing_page_extract is None and self._reads_page_in_review())}
         schema = _model_facing_schema(request)
 
         def messages(with_page: bool) -> list[dict[str, str]]:
@@ -162,7 +164,7 @@ class MetadataAI:
         # (not applicable) rather than telling the editor a fetch failed that never ran.
         if request.landing_page_extract is not None:
             used = True   # the page informed this review, just not by fetching it now
-        elif request.landing_page_url and self._reads_page_in_review():
+        elif readable and self._reads_page_in_review():
             used = state["page"]
         else:
             used = None

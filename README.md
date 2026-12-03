@@ -1,16 +1,20 @@
 # ckanext-ai-metadata
 
-AI suggestions for better dataset metadata, in CKAN's dataset form. A language model reads the dataset and, if it has
-one, its landing page, and suggests a clearer title, description, keywords and themes in the portal's metadata
+AI suggestions for better dataset metadata, in CKAN's dataset form. A language model reads the dataset and a page
+about it (its landing page, its documentation, or the field where your portal keeps such a page), and suggests a clearer title, description, keywords and themes in the portal's metadata
 language. An editor reads every suggestion, changes it if needed and applies it: nothing is saved or published by
 itself. A rule check without AI runs alongside the suggestions, and works on its own while no AI service is connected.
 
 **Video (1½ minutes):** [Let AI draft your metadata in CKAN: the metadata assistant](https://youtu.be/_HFiw8rbAcY)
 
-**Give the AI a landing page.** A dataset's landing page (the `url` field) is what the AI has most to go on. With it,
-the suggestions can say what the data contains, what it covers and how often it is updated; without it, the AI has
-only the texts in the form and mostly asks the editor questions. CKAN's own form has the field (as "Source"); with
-ckanext-scheming, keep it in your schema and recommended (see [Landing pages](#landing-pages-1)).
+**Give the AI a page to read.** A page about the dataset is what the AI has most to go on. With it, the suggestions
+can say what the data contains, what it covers and how often it is updated; without it, the AI has only the texts in
+the form and mostly asks the editor questions. Since 0.4.0 the AI does not depend on the landing page (`url`) alone:
+you name the fields it looks in, in order (`page_fields`, by default `url documentation`), and it reads the first
+address that can be read. A dataset without a landing page has its documentation read; a portal that keeps the page
+in a field of its own names that field; the distributions' access addresses can be named too, and are read only when
+they answer with a web page. CKAN's own form has the landing page field (as "Source"); with ckanext-scheming, keep it
+in your schema and recommended (see [Landing pages](#landing-pages-1) and [Which page is read](#which-page-is-read)).
 
 The AI connection (service, model, key) is a separate extension,
 [ckanext-ai-connector](https://github.com/bjornhagstrom/ckanext-ai-connector), installed with this one (see
@@ -22,7 +26,7 @@ Until 0.3.0 the extension was called ckanext-metadata-assistant. Nothing is carr
 [Upgrading from ckanext-metadata-assistant](#upgrading-from-ckanext-metadata-assistant) and the
 [changelog](CHANGELOG.md) for the names that changed.
 
-> **Status: alpha (`0.3.4`).** It is developed against CKAN 2.12, and its test suite runs on
+> **Status: alpha (`0.4.0`).** It is developed against CKAN 2.12, and its test suite runs on
 > CKAN 2.11.1, the newest 2.11 and 2.12. It has not had a formal security audit, and the database schema may still change
 > between 0.x releases. The AI connection has been run against Gemini and Claude models; other services reached
 > through LiteLLM, and an AI server of your own, have not been tested against real services (see
@@ -34,9 +38,12 @@ The extension adds a panel to CKAN's dataset edit form and a few administration 
 
 ![The review panel in a dataset's edit form: the landing page has been read, the AI's suggestions are ready, and the first, a clearer title, waits for the editor](docs/images/review-panel.jpg)
 
-- **AI suggestions.** A language model reads the title, description, keywords, theme and the landing page, and
-  suggests better versions, each next to the text it would replace (see [AI suggestions](#ai-suggestions)). The
-  landing page gives the AI the facts the form lacks; without one, the suggestions rest on the form's texts alone.
+- **AI suggestions.** A language model reads the title, description, keywords, theme and a page about the dataset,
+  and suggests better versions, each next to the text it would replace (see [AI suggestions](#ai-suggestions)). The
+  page gives the AI the facts the form lacks; without one, the suggestions rest on the form's texts alone.
+- **The page your portal has.** The AI looks for that page in the fields you name, in order: the landing page, the
+  documentation, a field of your own schema, or the distributions' access addresses. One page per review, so the cost
+  stays that of one page (see [Which page is read](#which-page-is-read)).
   Suggested keywords are added to the ones in the form, never replacing them.
 - **Rule check, no AI.** Deterministic checks of the dataset: missing required or recommended fields, a theme that is
   not in the vocabulary, a very short description, duplicate keywords, a missing licence, address slips, and more (see
@@ -167,7 +174,7 @@ In [ckan-docker](https://github.com/ckan/ckan-docker), install the package in `c
 
 ```dockerfile
 USER ckan-sys
-RUN pip3 install --no-cache-dir "ckanext-ai-metadata==0.3.4" "litellm==1.102.1"
+RUN pip3 install --no-cache-dir "ckanext-ai-metadata==0.4.0" "litellm==1.102.1"
 USER ckan
 ```
 
@@ -267,7 +274,8 @@ JSON (`response_format` of type `json_schema`).
 | Option | Default | Meaning |
 |---|---|---|
 | `landing_page_fetch` (UI) | `auto` | Who fetches a dataset's landing page: `auto` (the portal first, then the AI service if the portal cannot read the page), `own` (the portal only), `provider` (the AI service only). See [Landing pages](#landing-pages-1). |
-| `read_page_on_open` (UI) | `on` | When an editor opens a dataset that has an https landing page address, read the page in the background so the suggestions come sooner. **This is one AI call for every page not read recently, also when the editor never asks for suggestions.** Set `off` to avoid that, and on a site with few web processes and no worker. |
+| `read_page_on_open` (UI) | `on` | When an editor opens a dataset that has an https address of a page about it (the first of `page_fields`), read the page in the background so the suggestions come sooner. **This is one AI call for every page not read recently, also when the editor never asks for suggestions.** Set `off` to avoid that, and on a site with few web processes and no worker. |
+| `page_fields` (UI) | `url documentation` | The fields the AI looks in for a page about the dataset, in order; the first address that can be read is read, one page per review. `access_url` (the distributions' access addresses) only when named, and only web pages. See [Which page is read](#which-page-is-read). |
 | `landing_page_cache_hours` | `6` | How long the reading of a page is kept in Redis, per address. `0` turns the cache off. |
 | `page_user_agent` | `ckanext-ai-metadata/1.0 (+<ckan.site_url>)` | The User-Agent the portal sends when it fetches a landing page. |
 
@@ -542,7 +550,30 @@ portal that sets field levels with ckanext-field-levels, a companion extension t
 *Settings* page says when the field is missing or not recommended, and with ckanext-field-levels when it is hidden or
 optional.
 
-If a dataset has an address in its `url` field and it is a public https address, it can be used as a source of facts.
+#### Which page is read
+
+![The setting on the Settings page: the fields where the AI looks for a page about the dataset, in order, here the default url documentation](docs/images/page-fields.jpg)
+
+The AI reads one page per review: the first address in the fields of `page_fields` (on the *Settings* page, by default
+`url documentation`) that can be read. A page that cannot be read (it does not exist, is not public https, or is not a
+page) gives way to the next; a limit or a fault of the AI service does not, since the next page would meet the same.
+With `landing_page_fetch` = `provider` the service fetches the page, and a page it cannot read counts as a fault of
+the service: only an address that is missing or not https gives way. Pages after the first are read by the portal's own
+fetch only, and no new page is begun after 120 seconds (40 in a web request). A page read when the form opens is only
+the first one.
+
+- `url`: the landing page (CKAN's own field, `dcat:landingPage` in ckanext-dcat).
+- `documentation`: the documentation (`foaf:page` in ckanext-dcat's DCAT-AP schemas), when there is no landing page.
+- A field of the portal's own: a portal that keeps the landing page elsewhere (one keeps it in an extra `landing_page`)
+  names that field, first. Such a field is not exported as `dcat:landingPage` unless the portal's DCAT profile maps it.
+- `access_url`: the distributions' access addresses, off unless named. Such an address is as often the service itself
+  (an API), so it is read only by the portal's own fetch and only when it answers with a web page (HTML).
+- Download addresses and a resource's `url` are files (data), never read.
+
+The panel says which sort of page was read ("Documentation downloaded …"), and the AI is told too. The setup check
+lists the fields the AI reads, and warns when a field named in the setting is not in the schema.
+
+If a dataset has such an address and it is a public https address, it can be used as a source of facts.
 A page is read once and the reading (a short structured summary, `LandingPageExtract`) is reused: for a few hours
 (`landing_page_cache_hours`) and by every later review. Everything on the page is treated as untrusted data and fenced
 in the prompt, never as instructions.
@@ -571,17 +602,20 @@ Only the following is sent to the AI service, and only when an AI model is confi
 - **A review:** the title, description, keywords and theme values; the list of allowed themes (address and label);
   the language; the help text of the fields the AI suggests for; the name of the dataset's owner organisation and the
   catalogue's name (`ckan.site_title`); whether Markdown is allowed; the codes (not texts) of rule findings the AI may
-  take care of; the instruction; and the landing page: the *address* if the service fetches the page itself, otherwise
-  the reading of the page. For every other field the portal has turned on (see [More fields](#more-fields)): its name, label, help text,
+  take care of; the instruction; and the page about the dataset (the first of `page_fields` that could be read: the
+  landing page, else the documentation, or the field the portal names): the *address* if the service fetches the page
+  itself, otherwise the reading of the page. For every other field the portal has turned on (see [More fields](#more-fields)): its name, label, help text,
   current value and, for a list, all its choices (value and label). The setup check lists those fields.
-- **A landing page reading:** with the portal's own fetch, up to 12 000 characters of the page's text; with the
-  service's fetch, the address.
+- **A page reading:** with the portal's own fetch, up to 12 000 characters of the page's text; with the service's
+  fetch, the address. Only the first page of a reading may go to the service's fetch.
 - **The connection test:** one fixed single word.
 
-Only the fields listed above are sent: never data files, resources or metadata fields the portal has not turned on. The text is what the editor
+Only the fields listed above are sent: never data files, resources (except a distribution's access address and its
+page, when `page_fields` names `access_url` and the address is a web page) or metadata fields the portal has not turned on. The text is what the editor
 wrote and what the landing page contains; nothing filters it for personal data, so do not enter any. Only the portal's server contacts the AI service; the
-editor's browser talks to CKAN only. The portal itself makes an outbound request to a landing page address an editor has
-entered (the portal's own fetch, with the protections above). With `ckanext.ai_connector.api_base` set, the AI calls go to your own server
+editor's browser talks to CKAN only. The portal itself makes an outbound request to the address of a page about the dataset (a
+landing page, documentation or, when named, a distribution's access address; the portal's own fetch, with the
+protections above). With `ckanext.ai_connector.api_base` set, the AI calls go to your own server
 instead of an AI company.
 
 When it happens:
@@ -590,9 +624,9 @@ When it happens:
 - **Automatically in the form** (a new dataset too): when the editor leaves a field the AI looks at (title, description,
   keywords, theme, the landing page, and the other fields turned on) and its text has changed since the last review, the panel starts a review by itself, after a short delay.
   Nothing is changed in the form by this; the suggestions appear in the panel.
-- **When the form opens**, if `read_page_on_open` is on: the landing page is read.
+- **When the form opens**, if `read_page_on_open` is on: the page about the dataset is read (the first of `page_fields`).
 - **Without an editor present:** `review-all` sends the datasets' texts to the AI for every dataset it processes and
-  reads their landing pages. These are paid calls: start with a small `--limit`.
+  reads their pages (the first of `page_fields` that can be read). These are paid calls: start with a small `--limit`.
 
 Every AI call is a paid call at your provider. The limits above, the caches and `--dry-run` options exist to keep that
 under control.
@@ -729,9 +763,9 @@ Actions are called as `POST /api/3/action/<name>`; those marked GET-able are als
 | Action | Who | What it does |
 |---|---|---|
 | `ai_metadata_review_dataset` (GET-able) | Anyone who may read the dataset (`id`); for an unsaved draft (`dataset`), someone who may edit that dataset or create datasets | The rule findings, and with ckanext-ai-translation the missing or out-of-date translations for someone who may edit the dataset. Never calls an AI service. Optional `check_addresses` (list of at most three). |
-| `ai_metadata_ai_review_dataset` (GET-able) | Someone who may edit the dataset (`package_update`), or create one for a draft | AI suggestions for title, description, keywords and theme. Optional `landing_page_extract`. Saves nothing. |
-| `ai_metadata_read_landing_page` (GET-able) | As above | Reads the page behind `url` and returns the structured reading, to pass back as `landing_page_extract`. `url` is required, also with `id`: the page is not looked up from the dataset. |
-| `ai_metadata_job_start` | As above, according to `kind` (`landing`, `review`) | Starts the request as a job (or answers at once from a cache, or runs it in the request when no worker listens). Options `fresh`, `cache_only`. Returns `state`: `done`, `queued` (with `job_id` and `position`) or `none`. |
+| `ai_metadata_ai_review_dataset` (GET-able) | Someone who may edit the dataset (`package_update`), or create one for a draft | AI suggestions for title, description, keywords and theme. Optional `landing_page_extract`, with `landing_page_url` and `landing_page_kind` (`landing`, `documentation` or `distribution`) for the page it was read from; without them the dataset's first page counts. Saves nothing. |
+| `ai_metadata_read_landing_page` (GET-able) | As above | Reads one page and returns the structured reading, to pass back as `landing_page_extract`: the first of `pages` (`[{"url", "kind"}]`), else `url`. One of them is required, also with `id`: the page is not looked up from the dataset. |
+| `ai_metadata_job_start` | As above, according to `kind` (`landing`, `review`) | Starts the request as a job (or answers at once from a cache, or runs it in the request when no worker listens). Options `fresh`, `cache_only`. For `landing`, `pages` (as above): the first that can be read is read, and the result carries `page`. Returns `state`: `done`, `queued` (with `job_id` and `position`) or `none`. |
 | `ai_metadata_job_status` (GET-able) | The person who started the job, and sysadmins | `queued`, `running`, `done` (with `result`) or `failed`; `queued` and `running` carry `retry_in` (seconds) while the AI service has asked the job, or the one ahead of it, to wait. |
 | `ai_metadata_render_markdown` (GET-able) | Any signed-in user | The text as the site renders Markdown, for the preview. Stores nothing. |
 | `ai_metadata_status` | Sysadmins | The setup check. Calls no AI. |

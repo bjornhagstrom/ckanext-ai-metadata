@@ -98,14 +98,74 @@ def _form_level(field_name):
         return None
 
 
-def _landing_page(profile):
-    """The landing page is what the AI has most to go on: the field should be in the form, in sight, and asked for."""
+def _dataset_field_names(part="dataset_fields"):
+    """The dataset fields of the active schema (or, with ``part``, its resource fields). Not the profile's labels: those
+    hold the resource fields' labels too, and a resource's url (the file's address) is not the dataset's landing page."""
+    from ckanext.ai_metadata import profiles
+
+    try:
+        schema = profiles.active_schema() or {}
+    except Exception:   # unreadable: the other checks say so; this one cannot tell
+        return None
+    return {f.get("field_name") for f in schema.get(part) or []}
+
+
+def _pages(profile):
+    """Where the AI looks for a page about the dataset (pages.py): the fields of the setting that the schema has, and a
+    note for a field the portal named that it does not have."""
+    from ckanext.ai_metadata import pages
+
     if profile is None:
         return []
+    dataset_fields, resource_fields = _dataset_field_names(), _dataset_field_names("resource_fields")
+    if dataset_fields is None:
+        return []
+    names = pages.configured()
+    named = names != list(pages.DEFAULT)   # the portal chose them; the default's documentation may well be missing
+
+    def present(name):
+        return name in (resource_fields or set()) if name == pages.DISTRIBUTION else name in dataset_fields
+
+    found = [n for n in names if present(n)]
+    missing = [n for n in names if not present(n)]
+    title = _("Pages for the AI")
+    problem = pages.setting_problem()
+    if problem:
+        return [_check("pages", WARN, title,
+                       _("The setting page_fields cannot be used (%s), so the default url documentation applies.") % problem,
+                       _("Change the fields under \"Where the AI looks for a page about the dataset\" on the Settings page, "
+                         "or ckanext.ai_metadata.page_fields."))]
+    if named and missing:
+        return [_check("pages", WARN, title,
+                       _("The schema has no field %s, which the setting names.") % ", ".join(missing),
+                       _("Change the fields under \"Where the AI looks for a page about the dataset\" on the Settings page, "
+                         "or ckanext.ai_metadata.page_fields."))]
+    if not found:
+        return []   # the landing page check says what is missing
+    shown = ", ".join("%s (%s)" % (profile.label(n) if n != pages.DISTRIBUTION else _("access address of a distribution"), n)
+                      for n in found)
+    return [_check("pages", OK, title,
+                   _("The AI reads the first address it finds in: %s. One page per review.") % shown)]
+
+
+def _landing_page(profile, dataset_fields=None):
+    """The landing page is what the AI has most to go on: the field should be in the form, in sight, and asked for."""
+    from ckanext.ai_metadata import pages
+
+    if profile is None or LANDING_PAGE_FIELD not in pages.configured():
+        return []   # a portal that keeps its landing page elsewhere: the pages check covers it
     title = _("Landing page")
-    if LANDING_PAGE_FIELD not in profile.field_labels:
-        return [_check("landing_page", WARN, title,
-                       _("The schema has no landing page field (url), so the AI has only the texts in the form to go on."),
+    if dataset_fields is None:
+        dataset_fields = _dataset_field_names()
+        if dataset_fields is None:
+            return []
+    if LANDING_PAGE_FIELD not in dataset_fields:
+        others = [name for name in pages.configured() if name != LANDING_PAGE_FIELD
+                  and (name in dataset_fields or name == pages.DISTRIBUTION)]
+        found = (_("The schema has no landing page field (url); the AI reads only the other fields named for pages.")
+                 if others else
+                 _("The schema has no landing page field (url), so the AI has only the texts in the form to go on."))
+        return [_check("landing_page", WARN, title, found,
                        _("Add the field url (dcat:landingPage) to the dataset schema."))]
     level = _form_level(LANDING_PAGE_FIELD)
     fix = _("Make the landing page recommended: url: recommended in the file named by ckanext.field_levels.file.")
@@ -227,5 +287,5 @@ def _background():
 def run_checks():
     """The checks, in the order a person sets things up."""
     profile, profile_checks = _profile()
-    return ([_database()] + _ai() + profile_checks + _landing_page(profile) + _guidance(profile)
+    return ([_database()] + _ai() + profile_checks + _landing_page(profile) + _pages(profile) + _guidance(profile)
             + _extra_fields(profile) + _background())

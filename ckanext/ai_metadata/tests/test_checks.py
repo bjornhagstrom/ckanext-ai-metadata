@@ -69,6 +69,7 @@ def test_a_portal_without_a_schema_uses_ckans_own_fields_and_has_no_language_che
     found = by_key(checks.run_checks())
     assert found["profile"]["status"] == checks.OK
     assert "ckan_core" in found["profile"]["detail"]
+    assert found["landing_page"]["status"] == checks.OK   # CKAN's own form has the field (Source), and asks for it
     assert "languages" not in found   # translation is ckanext-ai-translation's, with its own checks
 
 
@@ -92,19 +93,61 @@ def test_the_landing_page_check_says_what_is_missing_and_what_to_do():
     """The landing page is what the AI has most to go on: missing, hidden or optional gives a note with what to do."""
     with_url = {"title": "Title", "url": "Landing page"}
     assert checks._landing_page(None) == []
-    missing = checks._landing_page(_profile(field_labels={"title": "Title"}))[0]
+    missing = checks._landing_page(_profile(field_labels={"title": "Title"}), {"title"})[0]
     assert missing["status"] == checks.WARN and "no landing page field" in missing["detail"]
+    assert "only the texts in the form" in missing["detail"]   # the default names documentation too, but there is none
+    with_docs = checks._landing_page(_profile(field_labels={"title": "Title"}), {"title", "documentation"})[0]
+    assert "the other fields named for pages" in with_docs["detail"]   # the documentation can still be read
+    # A resource's url (its label is in field_labels too) is the file's address, not the dataset's landing page.
+    only_resource = checks._landing_page(_profile(field_labels=with_url), {"title"})[0]
+    assert only_resource["status"] == checks.WARN and "no landing page field" in only_resource["detail"]
     with patch.object(checks, "_form_level", return_value={"level": "optional", "hidden": False}):
-        optional = checks._landing_page(_profile(field_labels=with_url, recommended_fields=("url",)))[0]
+        optional = checks._landing_page(_profile(field_labels=with_url, recommended_fields=("url",)), {"title", "url"})[0]
     assert optional["status"] == checks.WARN and "url: recommended" in optional["fix"]
     with patch.object(checks, "_form_level", return_value={"level": "recommended", "hidden": True}):
-        assert "hidden" in checks._landing_page(_profile(field_labels=with_url, recommended_fields=("url",)))[0]["detail"]
+        assert "hidden" in checks._landing_page(_profile(field_labels=with_url, recommended_fields=("url",)), {"title", "url"})[0]["detail"]
     with patch.object(checks, "_form_level", return_value=None):
-        assert checks._landing_page(_profile(field_labels=with_url, recommended_fields=("url",)))[0]["status"] == checks.OK
-        not_asked = checks._landing_page(_profile(field_labels=with_url))[0]
+        assert checks._landing_page(_profile(field_labels=with_url, recommended_fields=("url",)), {"title", "url"})[0]["status"] == checks.OK
+        not_asked = checks._landing_page(_profile(field_labels=with_url), {"title", "url"})[0]
     assert not_asked["status"] == checks.WARN and "field_level: recommended" in not_asked["fix"]
     with patch.object(checks, "_form_level", return_value={"level": "recommended", "hidden": False}):
-        assert checks._landing_page(_profile(field_labels=with_url, recommended_fields=("url",)))[0]["status"] == checks.OK
+        assert checks._landing_page(_profile(field_labels=with_url, recommended_fields=("url",)), {"title", "url"})[0]["status"] == checks.OK
+
+
+def test_the_landing_page_field_is_looked_for_among_the_dataset_fields(monkeypatch):
+    """With a schema whose resources have a url and whose datasets have none, the check says the field is missing."""
+    from ckanext.ai_metadata import profiles
+
+    monkeypatch.setattr(profiles, "active_schema", lambda: {
+        "dataset_fields": [{"field_name": "title"}], "resource_fields": [{"field_name": "url", "label": "URL"}]})
+    assert checks._dataset_field_names() == {"title"}
+    profile = _profile(field_labels={"title": "Title", "url": "URL"})
+    assert "no landing page field" in checks._landing_page(profile)[0]["detail"]
+
+    def unreadable():
+        raise OSError("the schema file cannot be read")
+
+    monkeypatch.setattr(profiles, "active_schema", unreadable)
+    assert checks._landing_page(profile) == []   # not "missing": the schema check says what is wrong
+
+
+def test_the_pages_check_names_the_fields_the_ai_reads_and_a_named_field_the_schema_lacks(monkeypatch):
+    from ckanext.ai_metadata import pages, profiles
+
+    monkeypatch.setattr(profiles, "active_schema", lambda: {
+        "dataset_fields": [{"field_name": "title"}, {"field_name": "url"}, {"field_name": "landing_page"}],
+        "resource_fields": [{"field_name": "access_url"}]})
+    profile = _profile(field_labels={"url": "Landing page", "landing_page": "Landningssida"})
+    monkeypatch.delitem(toolkit.config, pages.SETTING, raising=False)
+    found = checks._pages(profile)[0]
+    assert found["status"] == checks.OK and "url" in found["detail"] and "documentation" not in found["detail"]
+    monkeypatch.setitem(toolkit.config, pages.SETTING, "landing_page access_url")
+    found = checks._pages(profile)[0]
+    assert found["status"] == checks.OK and "(landing_page)" in found["detail"] and "(access_url)" in found["detail"]
+    assert checks._landing_page(profile) == []   # url is not read here: nothing to say about its field
+    monkeypatch.setitem(toolkit.config, pages.SETTING, "landing_page documentation")
+    missing = checks._pages(profile)[0]
+    assert missing["status"] == checks.WARN and "documentation" in missing["detail"]
 
 
 def test_the_form_level_is_asked_with_the_schema_field_not_its_name(monkeypatch):

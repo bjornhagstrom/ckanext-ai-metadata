@@ -31,6 +31,8 @@ class _Handler(BaseHTTPRequestHandler):
             "/loop": (302, "text/html", b""),
             "/missing": (404, "text/html", b"no"),
             "/data.bin": (200, "application/octet-stream", b"\x00\x01"),
+            "/data.json": (200, "application/json", b'{"a": 1}'),
+            "/plain": (200, "text/plain; charset=utf-8", ("Timvärden från 17 cykelräknare. " * 12).encode("utf-8")),
             "/big": (200, "text/html", b"<p>" + b"x" * (page_fetch.MAX_BYTES + 5000) + b"</p>"),
             "/empty": (200, "text/html", b"<html><body><script>1</script></body></html>"),
             "/nocharset": (200, "text/html", PAGE.encode("utf-8")),
@@ -96,6 +98,18 @@ def test_the_fetch_says_who_it_is_and_follows_a_redirect(server):
 def test_the_user_agent_can_be_set(server):
     page_fetch.fetch_text(server + "/page")
     assert _Handler.seen == ["Test-Agent/9"]
+
+
+def test_an_address_that_must_be_a_web_page_is_read_only_when_it_is_one(server):
+    """A distribution's access address (pages.py) is as often the service itself: only HTML is read."""
+    assert "Timvärden" in page_fetch.fetch_text(server + "/plain")
+    with pytest.raises(page_fetch.PageFetchError) as error:
+        page_fetch.fetch_text(server + "/plain", html_only=True)
+    assert not error.value.service_may_help
+    assert "Cykelräknare" in page_fetch.fetch_text(server + "/page", html_only=True)
+    with pytest.raises(page_fetch.PageFetchError) as error:
+        page_fetch.fetch_text(server + "/data.json", html_only=True)
+    assert "not a web page (it answers" in str(error.value)   # an API says so, not "not a web page or a text"
 
 
 @pytest.mark.parametrize("path", ["/missing", "/data.bin", "/empty", "/loop"])

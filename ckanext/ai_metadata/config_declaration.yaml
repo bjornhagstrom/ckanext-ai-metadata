@@ -21,6 +21,9 @@ groups:
         description: Further fields never sent to the AI, by name or pattern (*personal*), whatever is turned on.
       - key: ckanext.ai_metadata.landing_page_fetch
         description: Who fetches a dataset's landing page (auto, own or provider).
+      - key: ckanext.ai_metadata.page_fields
+        default: url documentation
+        description: The fields the AI looks in for a page about the dataset, in order; the first address that can be read is read (access_url, the distributions' access addresses, only when they are web pages).
       - key: ckanext.ai_metadata.read_page_on_open
         description: Read the landing page in the background when an editor opens a dataset (on or off).
       - key: ckanext.ai_metadata.landing_page_cache_hours

@@ -89,6 +89,8 @@
     ai_heading: 'AI suggestions',
     ai_done: 'The AI review is complete. Read and assess the suggestions before you change anything.',
     landing_age: 'Landing page downloaded {age}.',
+    documentation_age: 'Documentation downloaded {age}.',
+    distribution_age: 'The page of a distribution downloaded {age}.',
     flow_landing_reading: 'Downloading the landing page…',
     flow_landing_needs_https: 'The landing page is only read over https, and this address starts with http://. Change it to the https address to let the AI read the page.',
     flow_landing_use_https: 'Use the https address and read the page',
@@ -96,13 +98,13 @@
     landing_notice_failed: 'The landing page was not used: {reason} The AI uses only the texts in the form.',
     landing_notice_failed_plain: 'The landing page could not be read. The AI uses only the texts in the form.',
     landing_retry: 'Try again',
-    flow_landing_none: 'No landing page address: the AI uses only the texts in the form.',
+    flow_landing_none: 'No address of a page about the dataset (landing page or documentation): the AI uses only the texts in the form.',
     flow_ai_running: 'AI is analysing…',
     flow_ai_done: 'The AI has answered.',
     flow_ai_failed: 'The AI analysis did not succeed.',
     flow_review: 'Read the suggestions and use the ones you want. Nothing is saved until you save the dataset.',
     flow_review_none: 'No suggestions to use this time.',
-    reread_no_url: 'There is no landing page address in the form.',
+    reread_no_url: 'There is no address of a page about the dataset in the form.',
     suggestion_reason: 'Why: {reason}',
     job_queued: 'Waiting for its turn with the AI…',
     job_queued_position: 'Waiting in line: {count} before you…',
@@ -347,6 +349,41 @@
     { name: 'theme', key: 'theme', kind: 'choice' }
   ];
   var suggestionFields = DEFAULT_FIELDS;
+  // Where the AI looks for a page about the dataset, in order (pages.py, 2026-12-03): the form's fields, and the distributions'
+  // access addresses when the portal has named them (they are not in the dataset form).
+  var pageFields = [{ field: 'url', kind: 'landing' }, { field: 'documentation', kind: 'documentation' }];
+  var distributionPages = [];
+
+  // The pages to try, in order: [{url, kind, field}], no repeats, at most ten. valuesFor(field) gives a field's values.
+  // Whether the page that was read is still the one a new reading would take: the addresses tried before it (they could
+  // not be read) and the page itself are still the first ones, in the same order. An address added after it changes nothing.
+  function readPageStillFirst(addresses, asked, read) {
+    var upTo = asked.indexOf(read);
+    if (upTo < 0) return false;
+    for (var i = 0; i <= upTo; i += 1) {
+      if (addresses[i] !== asked[i]) return false;
+    }
+    return true;
+  }
+
+  function pageCandidates(fields, valuesFor, distributions) {
+    var found = [], seen = {};
+    (fields || []).forEach(function (spec) {
+      var values = spec.kind === 'distribution' ? (distributions || []) : (valuesFor(spec.field) || []);
+      values.forEach(function (value) {
+        var url = String(value || '').trim();
+        if (!/^https?:\/\//i.test(url) || seen[url]) return;
+        seen[url] = true;
+        found.push({ url: url, kind: spec.kind, field: spec.field });
+      });
+    });
+    return found.slice(0, 10);
+  }
+
+  function pageFieldNames() {
+    var names = pageFields.filter(function (f) { return f.kind !== 'distribution'; }).map(function (f) { return f.field; });
+    return names.length ? names : ['url'];
+  }
 
   function setFields(list) {
     suggestionFields = Array.isArray(list) && list.length ? list : DEFAULT_FIELDS;
@@ -1845,7 +1882,7 @@
   // '', which is what makes a review taken mid-read count as stale.
   function landingPageExtractKey(state) {
     if (!state) return '';
-    if (state.extract) return state.url || '';
+    if (state.extract) return (state.page && state.page.url) || state.url || '';   // the page read, not the list
     if (state.status === 'failed') return 'none';
     return '';
   }
@@ -1875,6 +1912,11 @@
     var form = panel.closest('form');
     try { setStrings(JSON.parse(panel.getAttribute('data-i18n') || '{}')); } catch (e) { /* English */ }
     try { setFields(JSON.parse(panel.getAttribute('data-fields') || '[]')); } catch (e) { setFields([]); }
+    try {
+      var named = JSON.parse(panel.getAttribute('data-page-fields') || 'null');
+      if (Array.isArray(named) && named.length) pageFields = named;
+    } catch (e) { /* the default: url, then documentation */ }
+    try { distributionPages = JSON.parse(panel.getAttribute('data-distribution-pages') || '[]') || []; } catch (e) { distributionPages = []; }
     apiBase = panel.getAttribute('data-api-base') || apiBase;
     var aiButton = panel.querySelector('[data-ai-metadata-ai-start]');
     var status = panel.querySelector('[data-ai-metadata-status]');
@@ -1919,9 +1961,15 @@
     // on). The addresses the page opened with are not: the nightly check covers them. The answers are kept for as long as the
     // address stays in the form.
     var checkedAddresses = null, addressFindings = {}, rulesSeq = 0, lastPlainFindings = [];
+    // The address fields: the landing page, the documentation, conforms_to, and the fields the portal names for a page.
+    function addressFieldNames() {
+      var names = ['url', 'documentation', 'conforms_to'];
+      pageFieldNames().forEach(function (name) { if (names.indexOf(name) < 0) names.push(name); });
+      return names;
+    }
     function linkAddresses() {
       var found = [];
-      ['url', 'documentation', 'conforms_to'].forEach(function (name) {
+      addressFieldNames().forEach(function (name) {
         Array.prototype.forEach.call(form.querySelectorAll('[name="' + name + '"]'), function (field) {
           var value = (field.value || '').trim();
           if (/^https?:\/\//i.test(value) && found.indexOf(value) < 0) found.push(value);
@@ -1934,7 +1982,7 @@
     // Puts the better address in every address field that still holds the old one. Nothing is saved.
     function useAddress(finding) {
       var changed = false;
-      ['url', 'documentation', 'conforms_to'].forEach(function (name) {
+      addressFieldNames().forEach(function (name) {
         Array.prototype.forEach.call(form.querySelectorAll('[name="' + name + '"]'), function (field) {
           if ((field.value || '').trim() !== finding.address) return;
           field.value = finding.suggestion;
@@ -1952,7 +2000,7 @@
       });
       var better = {};
       kept.forEach(function (finding) { if (finding.suggestion) better[finding.address] = finding; });
-      ['url', 'documentation', 'conforms_to'].forEach(function (name) {
+      addressFieldNames().forEach(function (name) {
         Array.prototype.forEach.call(form.querySelectorAll('[name="' + name + '"]'), function (field) {
           var finding = better[(field.value || '').trim()];
           if (!finding) return;
@@ -2063,9 +2111,14 @@
     var landingPage = { url: '', status: 'idle', extract: null };
     var lastUrlSeen = null;   // the address as the page opened, then as last left
 
+    // The pages the form names now, in order; and as one key (their addresses), which says when they have changed.
+    function landingPages() {
+      return pageCandidates(pageFields, function (name) {
+        return Array.prototype.map.call(form.querySelectorAll('[name="' + name + '"]'), function (field) { return field.value; });
+      }, distributionPages);
+    }
     function landingPageUrl() {
-      var field = form.querySelector('[name="url"]');
-      return field && field.value ? field.value.trim() : '';
+      return landingPages().map(function (page) { return page.url; }).join(' ');
     }
     lastUrlSeen = landingPageUrl();
 
@@ -2087,9 +2140,10 @@
       item.hidden = !text;
       flowHost.hidden = false;
     }
-    function showLandingAge(fetchedAt) {
+    function showLandingAge(fetchedAt, kind) {
       var age = fetchedAt ? ageText(fetchedAt) : '';
-      if (age) flow('landing', 'done', t('landing_age', { age: age }));
+      var key = kind === 'documentation' ? 'documentation_age' : kind === 'distribution' ? 'distribution_age' : 'landing_age';
+      if (age) flow('landing', 'done', t(key, { age: age }));
       if (rereadButton) rereadButton.hidden = !age;
     }
 
@@ -2102,9 +2156,9 @@
         box.parentNode.removeChild(box);
       });
     }
-    function landingNotice(message, buttonText, onClick) {
+    function landingNotice(message, buttonText, onClick, fieldName) {
       clearLandingNotice();
-      var field = form.querySelector('[name="url"]');
+      var field = form.querySelector('[name="' + (fieldName || 'url') + '"]');
       if (!field || !field.parentNode) return;
       var box = document.createElement('div');
       box.className = 'ai-metadata-address-hint';
@@ -2124,14 +2178,14 @@
       field.parentNode.insertBefore(box, field.nextSibling);
     }
 
-    function showHttpsStep(url) {
+    function showHttpsStep(url, fieldName) {
       flow('landing', 'failed', t('flow_landing_needs_https'));
       function useHttps() {
         // Looked up when clicked: the link check may have answered since the step was shown.
         var offered = (addressFindings[url] || []).filter(function (f) { return f.suggestion; })[0];
         useAddress({ address: url, suggestion: offered ? offered.suggestion : url.replace(/^http:/i, 'https:') });
       }
-      landingNotice(t('flow_landing_needs_https'), t('flow_landing_use_https'), useHttps);
+      landingNotice(t('flow_landing_needs_https'), t('flow_landing_use_https'), useHttps, fieldName);
       var step = flowHost && flowHost.querySelector('[data-step="landing"]');
       if (!step) return;
       var switchButton = document.createElement('button');
@@ -2144,15 +2198,34 @@
     }
 
     function readLandingPage(url, fresh, quiet) {
-      if (/^http:\/\//i.test(url)) {
+      var all = landingPages();
+      // An http:// address is not read (the server only reads https). The first such one in a form field gets the https
+      // step; the pages after it are still read. A distribution's address is not in the form, so it is only left out.
+      var plain = all.filter(function (page) { return /^http:\/\//i.test(page.url) && page.kind !== 'distribution'; })[0];
+      var pages = all.filter(function (page) { return !/^http:\/\//i.test(page.url); });
+      var first = pages[0] || plain || { url: url.split(' ')[0], kind: 'landing', field: 'url' };
+      if (!pages.length && !plain) {   // only distribution addresses over http: nothing that can be read or changed here
         landingPage = { url: url, status: 'failed', extract: null };
-        showHttpsStep(url);
+        flow('landing', 'none', t('flow_landing_none'));
+        if (!quiet) runAiCheck(!fresh);
+        return;
+      }
+      if (!pages.length && plain) {
+        landingPage = { url: url, status: 'failed', extract: null };
+        showHttpsStep(first.url, first.field);
         if (rereadButton) rereadButton.hidden = true;
         runAiCheck(!fresh);   // the review goes on with the texts in the form
         return;
       }
       clearLandingNotice();
-      landingPage = { url: url, status: 'reading', extract: null, quiet: !!quiet, reviewWanted: false };
+      if (plain && all.indexOf(plain) < all.indexOf(first)) {
+        landingNotice(t('flow_landing_needs_https'), t('flow_landing_use_https'), function () {
+          var offered = (addressFindings[plain.url] || []).filter(function (f) { return f.suggestion; })[0];
+          useAddress({ address: plain.url, suggestion: offered ? offered.suggestion : plain.url.replace(/^http:/i, 'https:') });
+        }, plain.field);
+      }
+      landingPage = { url: url, status: 'reading', extract: null, quiet: !!quiet, reviewWanted: false,
+                      asked: pages.map(function (page) { return page.url; }) };
       flow('landing', 'active', t('flow_landing_reading'));
       // A read made when the form opens is quiet: no status text, and no review afterwards unless the editor has asked for one meanwhile.
       if (!quiet) {
@@ -2160,7 +2233,8 @@
         suggestionNotice.setBusy(t('busy_landing_page'));
       }
       var handled = false;   // the read is dealt with in the first step below: nothing more to do afterwards
-      postJob('landing', { url: url, fresh: !!fresh, ahead: !!quiet }, form, function (job) {
+      var asked = pages.map(function (page) { return { url: page.url, kind: page.kind }; });
+      postJob('landing', { url: first.url, pages: asked, fresh: !!fresh, ahead: !!quiet }, form, function (job) {
         // A quiet read says nothing, unless the editor has asked for suggestions meanwhile.
         if (landingPage.url === url && (!landingPage.quiet || landingPage.reviewWanted)) {
           aiStatus.textContent = progressText(t('reading_landing_page'))(job);
@@ -2181,7 +2255,8 @@
           if (payload.success) {
             landingPage.status = 'ready';
             landingPage.extract = payload.result.extract;
-            showLandingAge(payload.result.fetched_at);
+            landingPage.page = payload.result.page || { url: first.url, kind: first.kind };
+            showLandingAge(payload.result.fetched_at, landingPage.page.kind);
             if (quiet && snapshotsEqual(aiTrackedSnapshot(form, ''), baselineSnapshot)) {
               // The read changes what the review goes on (the page's extract is part of it): a form that is unchanged since it was opened is
               // still unchanged. Without this, leaving a field without changing anything would start a review.
@@ -2194,14 +2269,14 @@
             flow('landing', 'failed', t('flow_landing_failed'));
             var why = firstErrorMessage(payload.error);
             landingNotice(why ? t('landing_notice_failed', { reason: /[.!?]$/.test(why) ? why : why + '.' }) : t('landing_notice_failed_plain'),
-              t('landing_retry'), function () { readLandingPage(url, true); });
+              t('landing_retry'), function () { readLandingPage(url, true); }, first.field);
             if (rereadButton) rereadButton.hidden = false;   // so that it can be tried again
           }
         })
         .catch(function () {
           if (landingPage.url !== url) return;
           landingPage.status = 'failed';
-          if (!quiet) landingNotice(t('landing_notice_failed_plain'), t('landing_retry'), function () { readLandingPage(url, true); });
+          if (!quiet) landingNotice(t('landing_notice_failed_plain'), t('landing_retry'), function () { readLandingPage(url, true); }, first.field);
         })
         .then(function () {
           if (handled || landingPage.url !== url) return;
@@ -2222,6 +2297,13 @@
     function syncLandingPage() {
       var url = landingPageUrl();
       if (url === landingPage.url) return;
+      // Another address added after the page that was read (documentation, say): that page is still the one to read.
+      var readable = landingPages().filter(function (page) { return !/^http:\/\//i.test(page.url); })
+        .map(function (page) { return page.url; });
+      if (landingPage.status === 'ready' && landingPage.page && readPageStillFirst(readable, landingPage.asked || [], landingPage.page.url)) {
+        landingPage.url = url;
+        return;
+      }
       if (!url) { landingPage = { url: '', status: 'idle', extract: null }; clearLandingNotice(); flow('landing', 'none', ''); showLandingAge(''); return; }
       readLandingPage(url);
     }
@@ -2263,7 +2345,13 @@
       flow('ai', 'active', t('flow_ai_running'));
       flow('review', 'waiting', '');
       var reviewBody = { dataset: draftForPanel(form, panel), fresh: !auto };
-      if (landingPage.extract) reviewBody.landing_page_extract = landingPage.extract;
+      if (landingPage.extract) {
+        reviewBody.landing_page_extract = landingPage.extract;
+        if (landingPage.page) {   // the page it was read from: perhaps not the first in the list
+          reviewBody.landing_page_url = landingPage.page.url;
+          reviewBody.landing_page_kind = landingPage.page.kind;
+        }
+      }
       postJob('review', reviewBody, form, function (job) {
         aiStatus.textContent = progressText(runningText)(job);
         flow('ai', 'active', progressText(t('flow_ai_running'))(job));
@@ -2340,7 +2428,8 @@
     // suggestions come sooner when they are asked for (they wait for the read otherwise).
     if (panel.dataset && panel.dataset.readPageOnOpen === 'true') {
       var openUrl = landingPageUrl();
-      if (openUrl && /^https:\/\//i.test(openUrl) && landingPage.status === 'idle') readLandingPage(openUrl, false, true);
+      var openHttps = landingPages().some(function (page) { return /^https:\/\//i.test(page.url); });
+      if (openHttps && landingPage.status === 'idle') readLandingPage(openUrl, false, true);
     }
 
     if (rereadButton) {
@@ -2386,9 +2475,10 @@
       if (base && fieldControl(form, base) === event.target) name = base;
       var further = languageBoxOf(name);   // a further field's language box, or a period's start or end
       if (further) name = further;
-      if (aiTrackedFields().indexOf(name) === -1) return;
-      if (name === 'url' && landingPageUrl() === lastUrlSeen) return;   // left the field unchanged: nothing to read
-      if (name === 'url') {
+      var isPage = pageFieldNames().indexOf(name) !== -1;
+      if (aiTrackedFields().indexOf(name) === -1 && !isPage) return;
+      if (isPage && landingPageUrl() === lastUrlSeen) return;   // left the field unchanged: nothing to read
+      if (isPage) {
         lastUrlSeen = landingPageUrl();
         // A new landing page is the one thing worth a managed fetch. It also
         // schedules the follow-up review itself, so don't double up here.
@@ -2422,6 +2512,8 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
       firstErrorMessage: firstErrorMessage,
+      pageCandidates: pageCandidates,
+      readPageStillFirst: readPageStillFirst,
       addressChanges: addressChanges,
       autoCheckNeeded: autoCheckNeeded,
       visibleRemoved: visibleRemoved,

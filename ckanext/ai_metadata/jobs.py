@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import datetime
 import logging
+import time
 
 import ckan.plugins.toolkit as toolkit
 
@@ -35,19 +36,66 @@ RESULT_TTL = 900  # seconds the answer waits to be fetched
 
 # -- running a spec (in the web request without a worker, else in the worker) ----------------------------------
 
-def _landing(url, language, fresh=False, inline=False, ahead=False):
+def _landing(url, language, fresh=False, inline=False, ahead=False, page_kind="landing", own_only=False):
     """A page read: ``{"extract", "fetched_at"}``, from the cache, else read (within the limits) and remembered.
 
     ``ahead``: read when the edit form opens, which nobody asked for: only the portal's own fetch and a short limit (see ``execute_landing_page``).
     """
     if not fresh:
-        hit = cache.landing_get(url, language)
+        hit = cache.landing_get(url, language, page_kind=page_kind)
         if hit:
             return hit
     extract = limits.guarded(lambda: actions.execute_landing_page(
-        {"kind": "landing", "url": url, "language": language, "ahead": ahead}),
+        {"kind": "landing", "url": url, "language": language, "ahead": ahead, "page_kind": page_kind, "own_only": own_only}),
         breaker=False, pauses=() if inline else None, inline=inline)
-    return cache.landing_put(url, language, extract)
+    return cache.landing_put(url, language, extract, page_kind=page_kind)
+
+
+def _the_page_failed(error):
+    """True only when a failed read says something about the page (it does not exist, is not public https, is not a web
+    page, has no text): then the next page may do. Any other failure (a limit, the AI service down or answering badly) would
+    meet the next page too, and each try may be a paid call, so it ends the reading."""
+    from ckanext.ai_metadata import page_fetch
+
+    if limits.service_asked_to_wait(error):
+        return False
+    seen, cause = 0, error
+    while cause is not None and seen < 6:
+        if isinstance(cause, limits.LimitError):
+            return False
+        if isinstance(cause, (page_fetch.PageFetchError, actions._PortalFetchFailed)):
+            return True
+        cause, seen = cause.__cause__ or cause.__context__, seen + 1
+    return False
+
+
+PAGES_SECONDS = 120   # all the pages of one reading together (a job may run JOB_TIMEOUT)
+PAGES_SECONDS_IN_REQUEST = 40   # in a web request, or read ahead of time (below AHEAD_LOCK_SECONDS)
+
+
+def _first_page(pages, language, fresh=False, inline=False, ahead=False, clock=time.monotonic):
+    """The first of ``pages`` (``[{"url", "kind"}]``, in order) that can be read: ``{"extract", "fetched_at", "page"}``.
+    A page that cannot be read gives way to the next; if none can, the first page's error is raised. Only the first page
+    may be handed to the AI service's fetch (a paid call that can take minutes); the others are read by the portal's own
+    fetch, and no further page is begun once the time for all of them is up."""
+    first_error = None
+    started = clock()
+    limit = PAGES_SECONDS_IN_REQUEST if (inline or ahead) else PAGES_SECONDS
+    for index, page in enumerate(pages):
+        if index and clock() - started > limit:
+            log.info("No time left for more pages after %d", index)
+            break
+        try:
+            result = _landing(page["url"], language, fresh=fresh, inline=inline, ahead=ahead,
+                              page_kind=page.get("kind") or "landing", own_only=index > 0)
+        except (ProviderError, toolkit.ValidationError) as error:
+            if not _the_page_failed(error):
+                raise
+            log.info("Page not read (%s), trying the next: %s", page.get("kind"), error)
+            first_error = first_error or error
+            continue
+        return dict(result, page={"url": page["url"], "kind": page.get("kind") or "landing"})
+    raise first_error
 
 
 # A page read ahead of time (when an edit form opens) runs in the web request when no worker listens, and there are only a few web processes:
@@ -60,7 +108,8 @@ AHEAD_FAIL_SECONDS = 600
 def _read_ahead_inline(spec):
     """Read a page ahead of time in the web request, if it is allowed now: ``{"state": "none"}`` when another is going or this page failed lately."""
     redis = limits.connection()
-    failed_key = "ai_metadata:landing_failed:" + cache._landing_key(spec["url"], spec["language"])
+    first_kind = ((spec.get("pages") or [{}])[0]).get("kind") or "landing"
+    failed_key = "ai_metadata:landing_failed:" + cache._landing_key(spec["url"], spec["language"], page_kind=first_kind)
     if redis is not None:
         try:
             if redis.get(failed_key) or not redis.set(AHEAD_LOCK, "1", nx=True, ex=AHEAD_LOCK_SECONDS):
@@ -96,11 +145,20 @@ def run_spec(spec):
     """The slow part of a request; returns the same data as the synchronous action would."""
     kind = spec["kind"]
     if kind == "landing":
-        return _landing(spec["url"], spec["language"], fresh=bool(spec.get("fresh")), inline=bool(spec.get("inline")), ahead=bool(spec.get("ahead")))
+        pages = spec.get("pages") or [{"url": spec["url"], "kind": "landing"}]
+        if spec.get("ahead"):
+            pages = pages[:1]   # read when the form opens, which nobody asked for: the first page only, quickly
+        return _first_page(pages, spec["language"], fresh=bool(spec.get("fresh")), inline=bool(spec.get("inline")),
+                           ahead=bool(spec.get("ahead")))
     request = dict(spec["request"])
-    if spec.get("read_landing") and request.get("landing_page_url") and not request.get("landing_page_extract"):
+    pages = spec.get("pages") or ([{"url": request["landing_page_url"], "kind": "landing"}]
+                                  if request.get("landing_page_url") else [])
+    if spec.get("read_landing") and pages and not request.get("landing_page_extract"):
         try:  # prepared in advance: without the page rather than not at all
-            request["landing_page_extract"] = _landing(request["landing_page_url"], request["language"])["extract"]
+            read = _first_page(pages, request["language"])
+            request["landing_page_extract"] = read["extract"]
+            request["landing_page_url"] = read["page"]["url"]
+            request["landing_page_kind"] = read["page"]["kind"]
         except (ProviderError, toolkit.ValidationError) as error:
             log.info("Review prepared without the landing page: %s", error)
     spec = dict(spec, request=request)
@@ -213,8 +271,18 @@ def prepare(context, data_dict):
         from ckanext.ai_metadata import ai
 
         spec["model"] = ai.model(ai.REVIEW)
-        spec["digest"] = cache.review_digest(spec["request"], spec["model"], spec["package_id"])
+        spec["digest"] = cache.review_digest(_digest_request(spec), spec["model"], spec["package_id"])
     return spec
+
+
+def _digest_request(spec):
+    """What a review's digest is made of. A review prepared without the page reads the first of its pages that can be
+    read, so the other addresses are part of it too: another documentation page is another review. With one page (or an
+    extract already read) the request alone, as in 0.3, so the reviews prepared then still count."""
+    request, pages = spec["request"], spec.get("pages") or []
+    if len(pages) > 1 and not request.get("landing_page_extract"):
+        return dict(request, page_candidates=[page["url"] for page in pages])
+    return request
 
 
 def _done(result, cached=False, prepared_at=None):
@@ -248,9 +316,10 @@ def ai_metadata_job_start(context, data_dict):
         if hit:
             return _done(hit[0], cached=True, prepared_at=hit[1])
     if kind == "landing" and not fresh:
-        hit = cache.landing_get(spec["url"], spec["language"])
+        first = (spec.get("pages") or [{"url": spec["url"], "kind": "landing"}])[0]
+        hit = cache.landing_get(spec["url"], spec["language"], page_kind=first.get("kind") or "landing")
         if hit:
-            return _done(hit, cached=True)
+            return _done(dict(hit, page=first), cached=True)
     if cache_only:
         return {"state": "none"}
     if reason:

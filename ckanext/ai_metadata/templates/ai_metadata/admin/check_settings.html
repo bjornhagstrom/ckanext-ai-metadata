@@ -91,6 +91,13 @@
       {{ origin('read_page_on_open') }}
     </div>
 
+    <div class="form-group control-medium mb-3">
+      <label class="form-label" for="page_fields">{{ _('Where the AI looks for a page about the dataset') }}</label>
+      <input class="form-control" id="page_fields" name="page_fields" value="{{ form.page_fields or 'url documentation' }}" spellcheck="false" autocomplete="off">
+      <small class="form-text text-muted">{{ _('Field names, in order, separated by spaces. The AI reads the first address in them that can be read, one page per review. url is the landing page (CKAN\'s own field, dcat:landingPage) and documentation the documentation (foaf:page). A portal that keeps the landing page in a field of its own names that field. access_url, the distributions\' access addresses, is read only when the address is a web page, since it is as often the service itself; download addresses are files and are never read.') }}</small>
+      {{ origin('page_fields') }}
+    </div>
+
     {# Further fields for the AI (2026-11-22, extra_fields.py): only what the portal ticks here, one field at a time. #}
     <fieldset class="mb-3" id="suggest-fields">
       <legend class="form-label fs-6 fw-bold">{{ _('AI suggestions for more fields') }}</legend>

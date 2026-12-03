@@ -44,6 +44,7 @@ Messages appear in the portal's language; the English text is given here. The se
 | The landing page must be a public https address. | The address is http, local, private or has credentials in it. The page is read by the AI service or fetched by the portal, and must be public. | Use the public https address. |
 | The landing page could not be read. | The page is slow, down, or forbids robots. The review then runs without the page. | Try again later, or describe the page's content in the description yourself. |
 | The landing page took too long to answer. / could not be reached. / answered with an error (code). / is not a web page or a text. / forwards too many times. / has no text to read. | The portal's own fetch (`landing_page_fetch` = `auto` after the service's fetch failed, or `own`) could not read the page: slow, down, an error, a PDF or image, a redirect loop, or a page built in the browser with JavaScript (no text in the HTML). | Try again later, or describe the page's content in the description yourself. |
+| The address is not a web page (it answers with something else, such as data or a service). | A distribution's access address (`access_url` in `page_fields`) answered with something other than HTML, often an API or a file. Such an address is only read when it is a web page. | Nothing to do if the dataset has no other page; give it a landing page (`url`) or documentation, which are read first. |
 | The landing page is not on a public address (an internal or private network, or a name that does not exist). Such pages are not read. | The address resolves to a private or internal address, or to nothing. Internal pages are not read, on purpose (see "Known limitations" in the README). | Use a public address, or describe the page's content in the description yourself. |
 | Invalid page summary. | A page summary sent by the browser is malformed. | Reload the page. |
 | This does not look like an API key. / Choose one of the allowed keys. / Keys cannot be stored on this portal. | A key was entered wrongly, or the key name is not in `api_key_envs`, or storing keys is disallowed. | Check the key; ask the server administrator to add the variable name to the allowed list. |
@@ -68,7 +69,7 @@ Messages appear in the portal's language; the English text is given here. The se
 ## Common situations
 
 - **The AI used an old version of the landing page.** Pages are kept for up to 6 hours (`landing_page_cache_hours`). Press
-  “Download the landing page again” to read it anew and get new suggestions.
+  “Download the page again” to read it anew and get new suggestions.
 
 - **CKAN does not start after the upgrade to 0.3: a validator `metadata_assistant_fluent_…` or
   `metadata_assistant_translation_state` is not found.** (A schema from 0.2 names them so.) Translation moved to ckanext-ai-translation. Install it, add

@@ -6,6 +6,7 @@ import ckan.plugins.toolkit as toolkit
 from ckanext.ai_metadata import actions, admin_settings, auth, cli, jobs, markdown, model, views  # noqa: F401 (model registers the table)
 
 
+from ckanext.ai_metadata import pages
 from ckanext.ai_metadata.link_results import live_check_enabled, read_page_on_open_enabled
 
 
@@ -43,7 +44,9 @@ class AiMetadataPlugin(plugins.SingletonPlugin):
                 "ai_metadata_check_addresses": live_check_enabled,
                 "ai_metadata_read_page_on_open": read_page_on_open_enabled,
                 "ai_metadata_number": number, "ai_metadata_percent": percent,
-                "ai_metadata_ai_settings_url": views.ai_settings_url}
+                "ai_metadata_ai_settings_url": views.ai_settings_url,
+                "ai_metadata_page_fields": pages.form_fields,
+                "ai_metadata_distribution_pages": pages.distribution_pages}
 
     # ITranslation (2026-10-01). English is the source language of the
     # interface; the Swedish catalogues are compiled from i18n/sv and i18n/sv_SE. The AI's own

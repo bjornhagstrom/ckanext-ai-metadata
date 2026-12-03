@@ -18,7 +18,8 @@ from ckanext.ai_metadata.localization import _
 PREFIX = "ckanext.ai_metadata."
 # The metadata-check page saves what the checks do.
 # suggest_fields: the further fields the AI suggests values for (extra_fields.py), saved as names or "none".
-CHECK_FIELDS = ("markdown", "check_addresses", "landing_page_fetch", "read_page_on_open", "suggest_fields")
+# page_fields: where the AI looks for a page about the dataset, in order (pages.py).
+CHECK_FIELDS = ("markdown", "check_addresses", "landing_page_fetch", "read_page_on_open", "page_fields", "suggest_fields")
 EDITABLE = CHECK_FIELDS
 # The catalogue's own instructions to the AI (2026-10-03), added to the
 # locked core of each prompt (llm/prompts.py). Until something is saved the
@@ -100,6 +101,16 @@ def _suggest_fields(value):
         raise toolkit.Invalid(_("Not a field name: {names}").format(names=str(error)))
 
 
+def _page_fields(value):
+    from ckanext.ai_metadata import pages
+
+    try:
+        names = pages.parse(value)
+    except ValueError as error:
+        raise toolkit.Invalid(str(error))
+    return " ".join(names or pages.DEFAULT)
+
+
 def server_suggest_fields():
     """The extra fields the server's configuration turns on: its setting, else the schema's ai_suggest marks."""
     from ckanext.ai_metadata import extra_fields, profiles
@@ -168,6 +179,7 @@ def update_config_schema(schema):
         PREFIX + "read_page_on_open": [ignore_missing, unicode_safe, _on_off_default_on],
         PREFIX + "ai_review_instructions": [ignore_missing, unicode_safe, _instructions],
         PREFIX + "suggest_fields": [ignore_missing, unicode_safe, _suggest_fields],
+        PREFIX + "page_fields": [ignore_missing, unicode_safe, _page_fields],
     })
     return schema
 
@@ -194,6 +206,16 @@ def same_as_server(name, value):
             boxes = None
         server = set(server_suggest_fields())
         return set(extra_fields.parse_names(value) or []) == (server & boxes if boxes is not None else server)
+    if name == "page_fields":
+        from ckanext.ai_metadata import pages
+
+        def names(text):
+            try:
+                return pages.parse(text) or list(pages.DEFAULT)
+            except ValueError:
+                return None   # not the server's: saved, so that the validator says what is wrong
+        mine, server = names(value), names(default)
+        return mine is not None and mine == server   # an invalid value is saved, so that the validator says what is wrong
     if name == "landing_page_fetch":
         return (str(value).strip() or "auto") == (str(default).strip() or "auto")
     return str(value).strip() == str(default).strip()

@@ -88,6 +88,8 @@
     'ai_heading': _('AI suggestions'),
     'ai_done': _('The AI review is complete. Read and assess the suggestions before you change anything.'),
     'landing_age': _('Landing page downloaded {age}.'),
+    'documentation_age': _('Documentation downloaded {age}.'),
+    'distribution_age': _('The page of a distribution downloaded {age}.'),
     'flow_landing_reading': _('Downloading the landing page…'),
     'flow_landing_needs_https': _('The landing page is only read over https, and this address starts with http://. Change it to the https address to let the AI read the page.'),
     'flow_landing_use_https': _('Use the https address and read the page'),
@@ -95,13 +97,13 @@
     'landing_notice_failed': _('The landing page was not used: {reason} The AI uses only the texts in the form.'),
     'landing_notice_failed_plain': _('The landing page could not be read. The AI uses only the texts in the form.'),
     'landing_retry': _('Try again'),
-    'flow_landing_none': _('No landing page address: the AI uses only the texts in the form.'),
+    'flow_landing_none': _('No address of a page about the dataset (landing page or documentation): the AI uses only the texts in the form.'),
     'flow_ai_running': _('AI is analysing…'),
     'flow_ai_done': _('The AI has answered.'),
     'flow_ai_failed': _('The AI analysis did not succeed.'),
     'flow_review': _('Read the suggestions and use the ones you want. Nothing is saved until you save the dataset.'),
     'flow_review_none': _('No suggestions to use this time.'),
-    'reread_no_url': _('There is no landing page address in the form.'),
+    'reread_no_url': _('There is no address of a page about the dataset in the form.'),
     'suggestion_reason': _('Why: {reason}'),
     'job_queued': _('Waiting for its turn with the AI…'),
     'job_queued_position': _('Waiting in line: {count} before you…'),
@@ -112,6 +114,7 @@
 } -%}
 
 <section class="ai-metadata-review" data-ai-metadata-review data-markdown="{{ 'true' if h.ai_metadata_markdown_enabled() else 'false' }}" data-fields="{{ h.dump_json(h.ai_metadata_suggestion_fields()) }}" data-dataset-id="{{ data.id or '' }}" data-api-base="{{ h.url_for('/api/3/action/') }}" data-check-addresses="{{ 'true' if h.ai_metadata_check_addresses() else 'false' }}" data-read-page-on-open="{{ 'true' if h.ai_metadata_read_page_on_open() else 'false' }}"
+         data-page-fields="{{ h.dump_json(h.ai_metadata_page_fields()) }}" data-distribution-pages="{{ h.dump_json(h.ai_metadata_distribution_pages(data)) }}"
          data-i18n="{{ h.dump_json(i18n) }}">
   <h2>{{ _('Review metadata') }}</h2>
   {%- set further = h.ai_metadata_suggestion_fields() | selectattr('label') | map(attribute='label') | list -%}
@@ -136,7 +139,7 @@
     </button>
     <button type="button" class="btn btn-outline-secondary" data-ai-metadata-reread
             title="{{ _('Downloads the landing page anew, for when it has changed, and uses the new version for new AI suggestions.') }}">
-      <i class="fa fa-refresh" aria-hidden="true"></i> {{ _('Download the landing page again') }}
+      <i class="fa fa-refresh" aria-hidden="true"></i> {{ _('Download the page again') }}
     </button>
   </div>
   <ol class="ai-metadata-review__flow" data-ai-metadata-flow aria-live="polite" hidden>

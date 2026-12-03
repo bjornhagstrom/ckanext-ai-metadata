@@ -3,6 +3,38 @@
 All notable changes to this project will be documented in this file. The format
 is based on Keep a Changelog, and the project follows Semantic Versioning.
 
+## [0.4.0] - 2026-12-03
+
+### Added
+
+- **The AI reads the page your portal has, not only the landing page.** A portal names the fields the AI looks in for a
+  page about the dataset, in order: `page_fields` on the *Settings* page, by default `url documentation`, so a dataset
+  without a landing page has its documentation read. A field of the portal's own schema can be named (one portal keeps
+  the landing page in `landing_page`). The first address that can be read is read, one page per review; a page that
+  cannot be read gives way to the next. `access_url` (the distributions' access addresses) can be named, and is read
+  only when it answers with a web page; download addresses are never read. The panel says which sort of page was read,
+  and the setup check lists the fields.
+
+### Changed
+
+- The button *Download the landing page again* is *Download the page again*.
+- `ai_metadata_job_start` with `kind` `landing` takes `pages` and answers with `page`; `ai_metadata_ai_review_dataset`
+  takes `landing_page_url` and `landing_page_kind` with an extract.
+
+### Upgrading from 0.3
+
+Nothing to run. With the default `page_fields` (`url documentation`), a dataset with no landing page but with
+documentation now has its documentation read: an AI call when the form opens (`read_page_on_open`) and in
+`review-all`. At the next `review-all` the review is prepared again for each dataset with more than one page address
+(the other addresses are now part of what makes a prepared review up to date): one AI call each. Datasets with only a
+landing page are as before. `page_fields` = `url` keeps the behaviour of 0.3. Restart the worker with CKAN.
+
+### Fixed
+
+- The setup check of the landing page looked for the field `url` among all the schema's labels, the resources' too, so
+  a schema with a file address (a resource's `url`) and no landing page for the dataset was told to mark a field it
+  did not have as recommended. It now looks among the dataset fields and says the field is missing.
+
 ## [0.3.4] - 2026-12-03
 
 ### Changed

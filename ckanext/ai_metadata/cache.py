@@ -27,30 +27,33 @@ LANDING_HOURS = 6
 
 # -- landing page ----------------------------------------------------------------------------------------------
 
-def _landing_key(url, language, model=None):
+def _landing_key(url, language, model=None, page_kind="landing"):
     """The cache key of a page read: the address, the language and the model that reads pages (another model reads another
-    summary, API 2 lets the landing page have a model of its own)."""
+    summary, API 2 lets the landing page have a model of its own). A distribution's page has keys of its own: it is read
+    only when it is a web page, so a read of the same address as another kind of page (perhaps by the AI service, of
+    whatever it was) must not stand in for it."""
     if model is None:
         from ckanext.ai_metadata import ai
 
         model = ai.model(ai.LANDING_PAGE)
-    return limits.KEY + "landing:" + hashlib.sha256(("%s|%s|%s" % (language, url, model)).encode("utf-8")).hexdigest()
+    address = "distribution|" + url if page_kind == "distribution" else url
+    return limits.KEY + "landing:" + hashlib.sha256(("%s|%s|%s" % (language, address, model)).encode("utf-8")).hexdigest()
 
 
-def landing_get(url, language, redis=None):
+def landing_get(url, language, redis=None, page_kind="landing"):
     """``{"extract": ..., "fetched_at": ISO time}`` for a page read earlier, or None."""
     redis = limits.connection() if redis is None else redis
     if redis is None:
         return None
     try:
-        raw = redis.get(_landing_key(url, language))
+        raw = redis.get(_landing_key(url, language, page_kind=page_kind))
         return json.loads(raw) if raw else None
     except Exception as error:
         log.warning("Landing page cache read failed: %s", type(error).__name__)
         return None
 
 
-def landing_put(url, language, extract, redis=None, hours=None):
+def landing_put(url, language, extract, redis=None, hours=None, page_kind="landing"):
     """Remember a read; returns the entry (the time it was fetched is part of it)."""
     entry = {"extract": extract, "fetched_at": datetime.datetime.now(datetime.timezone.utc).replace(
         microsecond=0).isoformat()}
@@ -61,7 +64,7 @@ def landing_put(url, language, extract, redis=None, hours=None):
     if hours <= 0:
         return entry
     try:
-        redis.set(_landing_key(url, language), json.dumps(entry), ex=int(hours * 3600))
+        redis.set(_landing_key(url, language, page_kind=page_kind), json.dumps(entry), ex=int(hours * 3600))
     except Exception as error:
         log.warning("Landing page cache write failed: %s", type(error).__name__)
     return entry
