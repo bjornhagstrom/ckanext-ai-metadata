@@ -229,6 +229,85 @@ def test_through_the_queue_a_worker_answers_and_only_the_owner_may_ask(provider)
 
 
 @pytest.mark.ckan_config("ckanext.ai_metadata.jobs", "on")
+def test_the_status_says_when_the_ai_service_asked_a_job_to_wait(provider, monkeypatch):
+    import time
+    from ckan.lib.jobs import job_from_id
+
+    user, dataset = _editor_and_dataset()
+    other, theirs = _editor_and_dataset()
+    ahead = _start(other, theirs, fresh=True)   # someone else's job, which a worker runs and which waits
+    mine = _start(user, dataset, fresh=True)
+    status = lambda who, started: jobs.ai_metadata_job_status(_context(who), {"job_id": started["job_id"]})
+    assert "retry_in" not in status(user, mine)
+
+    running = job_from_id(ahead["job_id"])
+    assert jobs._running_job_ids(running, running.origin) == []   # rq's own registry: no worker runs anything here
+    running.set_status("started")
+    monkeypatch.setattr(jobs, "_running_job_ids",   # a worker has it
+                        lambda job, queue_name: [running.id] if queue_name == running.origin else [])
+    assert "retry_in" not in status(user, mine)   # running, but not waiting
+    running.meta["retry_at"] = time.time() + 30
+    running.save_meta()
+    waiting = status(other, ahead)
+    assert waiting["state"] == "running" and 28 <= waiting["retry_in"] <= 30
+    behind = status(user, mine)
+    assert behind["state"] == "queued" and 28 <= behind["retry_in"] <= 30
+
+
+@pytest.mark.ckan_config("ckanext.ai_metadata.jobs", "on")
+def test_a_bulk_job_that_waits_shows_on_an_editors_queued_request(provider, monkeypatch):
+    import time
+    from ckan.lib.jobs import get_queue, job_from_id
+
+    user, dataset = _editor_and_dataset()
+    bulk = job_from_id(jobs.enqueue({"kind": "landing", "url": "https://example.org/", "language": "en"}, "",
+                                    queue_name=jobs.BULK_QUEUE).id)
+    bulk.meta["retry_at"] = time.time() + 40
+    bulk.save_meta()
+    bulk_queue = get_queue(jobs.BULK_QUEUE).name
+    monkeypatch.setattr(jobs, "_running_job_ids", lambda job, queue_name: [bulk.id] if queue_name == bulk_queue else [])
+    mine = _start(user, dataset, fresh=True)
+    status = jobs.ai_metadata_job_status(_context(user), {"job_id": mine["job_id"]})
+    assert status["state"] == "queued" and 38 <= status["retry_in"] <= 40
+
+
+@pytest.mark.ckan_config("ckanext.ai_metadata.jobs", "on")
+@pytest.mark.ckan_config("ckanext.ai_metadata.ai_retry_pauses", "1")
+def test_a_real_worker_notes_the_wait_on_its_own_running_job(provider):
+    """With rq's own worker and registry (rq 1 on CKAN 2.11, rq 2 on 2.12): nothing replaced but the AI."""
+    from ckan.lib.jobs import get_queue
+    from rq import SimpleWorker, get_current_job
+
+    class Limited(Exception):
+        status_code = 429
+
+    seen = {}
+    real = provider.review
+
+    def review(request):
+        job = get_current_job()
+        if "first" not in seen:
+            seen["first"] = True
+            error = ProviderError("limited")
+            error.__cause__ = Limited()
+            raise error
+        seen["retry_in_meta"] = job.meta.get("retry_at")
+        seen["running"] = jobs._running_job_ids(job, job.origin)
+        seen["id"] = job.id
+        return real(request)
+
+    provider.review = review
+    user, dataset = _editor_and_dataset()
+    started = _start(user, dataset, fresh=True)
+    queue = get_queue(jobs.QUEUE)
+    SimpleWorker([queue], connection=queue.connection).work(burst=True)
+    assert seen["retry_in_meta"], "the wait was not noted on the job"
+    assert seen["id"] in seen["running"], seen["running"]
+    done = jobs.ai_metadata_job_status(_context(user), {"job_id": started["job_id"]})
+    assert done["state"] == "done"
+
+
+@pytest.mark.ckan_config("ckanext.ai_metadata.jobs", "on")
 def test_a_failed_job_says_why_without_a_stack_trace(provider):
     from ckan.lib.jobs import get_queue
     from rq import SimpleWorker
@@ -307,6 +386,7 @@ def test_a_worker_that_stopped_beating_is_not_counted(monkeypatch):
     monkeypatch.setattr(rq.Worker, "all", classmethod(
         lambda cls, queue=None: [SimpleNamespace(last_heartbeat=b) for b in beats]))
     assert jobs.workers_listening() == 1
+    assert jobs.worker_silences() == [20]
 
 
 def test_the_mode_follows_the_workers_without_a_restart(provider, monkeypatch):
@@ -396,3 +476,16 @@ def test_the_worker_command_starts_a_real_worker_with_a_one_minute_time_to_live(
     assert result.exit_code == 0, result.output
     assert seen["ttl"] == 60 and seen["burst"] is True
     assert sorted(seen["queues"]) == sorted(["ai_metadata", "ai_metadata_bulk"])
+
+
+def test_queue_shows_how_long_the_worker_silent_longest_has_been(monkeypatch):
+    from click.testing import CliRunner
+
+    from ckanext.ai_metadata.cli import queue_status
+
+    monkeypatch.setattr(jobs, "worker_silences", lambda queue_name=jobs.QUEUE: [12, 70] if queue_name == jobs.QUEUE else [])
+    result = CliRunner().invoke(queue_status, [])
+    assert result.exit_code == 0, result.output
+    lines = result.output.splitlines()
+    assert "2 worker(s) (silent longest: 70 s)" in lines[0]
+    assert lines[1].rstrip().endswith("0 worker(s)")

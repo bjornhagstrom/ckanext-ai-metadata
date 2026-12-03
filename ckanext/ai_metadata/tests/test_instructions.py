@@ -60,6 +60,12 @@ def test_the_default_refers_to_the_facts_the_request_carries():
         assert fact in payload
 
 
+def test_a_reason_is_asked_to_explain_the_change_not_to_repeat_the_guidelines():
+    """Also with the catalogue's own instruction: the request itself says it."""
+    payload = prompts.user_prompt(MetadataReviewRequest(title="x", catalogue_instructions=OWN))
+    assert "never repeat the field's guidelines as the reason" in payload
+
+
 def test_the_instructions_are_not_sent_as_part_of_the_material():
     request = MetadataReviewRequest(title="x", catalogue_instructions=OWN)
     assert OWN not in prompts.user_prompt(request)

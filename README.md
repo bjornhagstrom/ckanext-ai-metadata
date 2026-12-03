@@ -9,8 +9,8 @@ itself. A rule check without AI runs alongside the suggestions, and works on its
 
 **Give the AI a landing page.** A dataset's landing page (the `url` field) is what the AI has most to go on. With it,
 the suggestions can say what the data contains, what it covers and how often it is updated; without it, the AI has
-only the texts in the form and mostly asks the editor questions. Make the field recommended in your schema (see
-[Landing pages](#landing-pages-1)).
+only the texts in the form and mostly asks the editor questions. CKAN's own form has the field (as "Source"); with
+ckanext-scheming, keep it in your schema and recommended (see [Landing pages](#landing-pages-1)).
 
 The AI connection (service, model, key) is a separate extension,
 [ckanext-ai-connector](https://github.com/bjornhagstrom/ckanext-ai-connector), installed with this one (see
@@ -22,7 +22,7 @@ Until 0.3.0 the extension was called ckanext-metadata-assistant. Nothing is carr
 [Upgrading from ckanext-metadata-assistant](#upgrading-from-ckanext-metadata-assistant) and the
 [changelog](CHANGELOG.md) for the names that changed.
 
-> **Status: alpha (`0.3.3`).** It is developed against CKAN 2.12, and its test suite runs on
+> **Status: alpha (`0.3.4`).** It is developed against CKAN 2.12, and its test suite runs on
 > CKAN 2.11.1, the newest 2.11 and 2.12. It has not had a formal security audit, and the database schema may still change
 > between 0.x releases. The AI connection has been run against Gemini and Claude models; other services reached
 > through LiteLLM, and an AI server of your own, have not been tested against real services (see
@@ -152,7 +152,8 @@ Then:
    the action `ai_metadata_status`. `doctor` exits with status 1 if any check is an error.
 
 5. Set a model and an API key on ckanext-ai-connector's page `/ckan-admin/ai` (see [AI suggestions](#ai-suggestions)),
-   and make the landing page a recommended field (see [Landing pages](#landing-pages-1)). Something not working?
+   and, with ckanext-scheming, make the landing page a recommended field (see [Landing pages](#landing-pages-1)).
+   Something not working?
    See [TROUBLESHOOTING.md](TROUBLESHOOTING.md): every message, its cause and what to do.
 
 Without an AI model configured, the panel's rule check works, and the AI step reports that the model is missing from
@@ -166,7 +167,7 @@ In [ckan-docker](https://github.com/ckan/ckan-docker), install the package in `c
 
 ```dockerfile
 USER ckan-sys
-RUN pip3 install --no-cache-dir "ckanext-ai-metadata==0.3.3" "litellm==1.102.1"
+RUN pip3 install --no-cache-dir "ckanext-ai-metadata==0.3.4" "litellm==1.102.1"
 USER ckan
 ```
 
@@ -279,7 +280,7 @@ JSON (`response_format` of type `json_schema`).
 | `ai_max_per_minute` | `0` | Most AI calls per minute, across all workers. Set it to your provider's tier. `0` is no limit. |
 | `ai_max_jobs_per_user` | `3` | Most queued or running requests per user. `0` is no limit. |
 | `ai_max_per_user_per_day` | `0` | Most requests per user per day (UTC). `0` is no limit. |
-| `ai_retry_pauses` | `5 15 45` | Seconds to wait before each new try after a rate limit or an overloaded service (space or comma separated). Inside a web request there are no pauses. |
+| `ai_retry_pauses` | `5 15 45` | Seconds to wait before each new try after a rate limit or an overloaded service (space or comma separated); meanwhile the panel says that the AI service asked us to wait. Inside a web request there are no pauses. |
 | `ai_breaker_failures` | `5` | Failures within a minute that open the circuit breaker. `0` turns the breaker off. |
 | `ai_breaker_seconds` | `30` | How long all calls stop while the breaker is open. |
 | `ai_slot_wait_seconds` | `120` | How long a worker waits for a free place before giving up. Zero inside a web request. |
@@ -531,10 +532,14 @@ them.
 
 **Make the landing page a recommended field.** The page is what the AI has most to go on: with it, the suggestions can
 say what the data contains, covers and how often it is updated; without it, the AI has only the texts in the form and
-mostly asks the editor. Many schemas have the landing page as optional (it is in DCAT-AP), and a form that folds optional
-fields away hides it. With ckanext-field-levels, set
-`url: recommended` under `dataset:` in the file named by `ckanext.field_levels.file`; in a schema of your own, give the
-field `field_level: recommended`. The setup check on the *Settings* page says when the field is missing, hidden or
+mostly asks the editor. Without ckanext-scheming there is nothing to do: CKAN's own form has the field, as "Source".
+With ckanext-scheming, keep a `url` field in the dataset schema. It is recommended by default, unless the schema says
+which fields are: then put `url` among them, with `field_level: recommended` on the field (where the schema marks other
+fields so), or in `recommended_fields` of the schema's `ai_metadata:` block (see [Profiles](#profiles-which-schema-is-used)). Many
+schemas have the landing page as optional (it is in DCAT-AP), and a form that folds optional fields away hides it. (A
+portal that sets field levels with ckanext-field-levels, a companion extension that is not published yet, sets
+`url: recommended` under `dataset:` in the file named by `ckanext.field_levels.file`.) The setup check on the
+*Settings* page says when the field is missing or not recommended, and with ckanext-field-levels when it is hidden or
 optional.
 
 If a dataset has an address in its `url` field and it is a public https address, it can be used as a source of facts.
@@ -645,7 +650,10 @@ in ckan-docker, gives up after 60 seconds unless `proxy_read_timeout` is raised 
   `CKAN__PLUGINS`, say) shows there as the same error every five seconds. To stop them, remove the file and rebuild. To
   try one without rebuilding: `docker compose exec -d ckan ckan -c /srv/app/ckan.ini ai-metadata worker` (it stops with
   the container). A Compose service of its own with the same image would skip the image's start script and so have an
-  incomplete `ckan.ini`. The *Settings* page and `doctor` say whether a worker listens.
+  incomplete `ckan.ini`. The *Settings* page and `doctor` say whether a worker listens, and how long ago the
+  one silent longest showed a sign of life: a worker counts as gone after more than 90 s of silence, so one that died
+  with its container is still counted until then, and one silent for more than 60 s (it beats about every 45 s) is
+  noted as probably stopped. `ckan -c $CKAN_INI ai-metadata queue` shows the longest silence too.
 
 - **Limits across all workers** (Redis): concurrency, calls per minute, jobs per user, requests per user per day, retry
   pauses after a rate limit or an overloaded service, and a circuit breaker (by default 5 failures within a minute stop
@@ -724,7 +732,7 @@ Actions are called as `POST /api/3/action/<name>`; those marked GET-able are als
 | `ai_metadata_ai_review_dataset` (GET-able) | Someone who may edit the dataset (`package_update`), or create one for a draft | AI suggestions for title, description, keywords and theme. Optional `landing_page_extract`. Saves nothing. |
 | `ai_metadata_read_landing_page` (GET-able) | As above | Reads the page behind `url` and returns the structured reading, to pass back as `landing_page_extract`. `url` is required, also with `id`: the page is not looked up from the dataset. |
 | `ai_metadata_job_start` | As above, according to `kind` (`landing`, `review`) | Starts the request as a job (or answers at once from a cache, or runs it in the request when no worker listens). Options `fresh`, `cache_only`. Returns `state`: `done`, `queued` (with `job_id` and `position`) or `none`. |
-| `ai_metadata_job_status` (GET-able) | The person who started the job, and sysadmins | `queued`, `running`, `done` (with `result`) or `failed`. |
+| `ai_metadata_job_status` (GET-able) | The person who started the job, and sysadmins | `queued`, `running`, `done` (with `result`) or `failed`; `queued` and `running` carry `retry_in` (seconds) while the AI service has asked the job, or the one ahead of it, to wait. |
 | `ai_metadata_render_markdown` (GET-able) | Any signed-in user | The text as the site renders Markdown, for the preview. Stores nothing. |
 | `ai_metadata_status` | Sysadmins | The setup check. Calls no AI. |
 | `ai_metadata_ai_settings_reset` | Sysadmins | Forgets the metadata check's settings saved in the interface (the AI connection's are ckanext-ai-connector's, `ai_connector_reset`). |

@@ -27,6 +27,7 @@ Messages appear in the portal's language; the English text is given here. The se
 | No worker: AI requests run in the page… | Normal without a worker. | Nothing, unless several editors work at once; then start a worker (README, "Many editors at once: background jobs"). |
 | The AI service has failed repeatedly; requests wait N seconds. | The breaker is open after repeated failures. | Wait. Check the AI service's status and the key's quota. |
 | Limits reached today (…) | See "Limits" below. | Use a stronger model or plan, or raise the limits. |
+| … one silent this long has probably stopped. | The worker silent longest has not shown a sign of life for more than 60 s; it beats about every 45 s. A worker that died with its container is still counted for up to 90 s. | If it has stopped, start it again (`ckan -c $CKAN_INI ai-metadata worker`); a worker started from `ckan/docker-entrypoint.d/` starts again by itself. |
 
 ## While reviewing
 
@@ -57,6 +58,7 @@ Messages appear in the portal's language; the English text is given here. The se
 | You already have N AI requests waiting or running. | The per-user limit (`ai_max_jobs_per_user`). Applies when a worker is running. | Wait for one to finish. |
 | The daily limit of AI requests is reached. | `ai_max_per_user_per_day`. | Try tomorrow, or raise the limit. |
 | Waiting in line: N before you… | Normal with a worker: the queue is longer than the free places. | Wait, or start more workers (they never exceed `ai_max_concurrent`). |
+| The AI service asked us to wait. Trying again in N s… | The AI service limited the calls (429) or was overloaded (503), for this request or for the one a worker runs ahead of it, and the worker waits before the next try (`ai_retry_pauses`). | Wait. If it is common, use a stronger AI model or plan, or set `ai_max_per_minute` to the plan's limit. |
 | The AI request is no longer there. Start it again. | The answer waited more than 15 minutes, or Redis was emptied. | Press the button again. |
 | The AI request did not finish. Try again. | The worker process was stopped or killed while it had the job. | Try again. Check that a worker is running (`queue`). |
 | The AI did not answer in time. / The connection was lost. | The browser waited 6 minutes, or the network dropped. | Try again. |

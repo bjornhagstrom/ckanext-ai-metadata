@@ -49,3 +49,34 @@ def test_the_panel_passes_every_script_text():
         re.findall(r"'(\w+)': _\(((?:'[^']*')|(?:\"[^\"]*\"))\)", template)}
 
     assert in_template == in_script
+
+
+def _key(value):
+    return tuple(value) if isinstance(value, (list, tuple)) else value
+
+
+def test_every_catalogue_is_compiled_and_up_to_date():
+    """A .po edited without compiling its .mo would ship the old texts."""
+    from babel.messages.mofile import read_mo
+
+    for po_path in (PACKAGE / "i18n").glob("*/LC_MESSAGES/*.po"):
+        with po_path.open("rb") as f:
+            po = {_key(m.id): _key(m.string) for m in read_po(f) if m.id and m.string and not m.fuzzy}
+        with po_path.with_suffix(".mo").open("rb") as f:
+            mo = {_key(m.id): _key(m.string) for m in read_mo(f) if m.id}
+        assert po == mo, po_path.parent.parent.name
+
+
+def test_sv_SE_is_a_copy_of_sv():
+    def messages(language):
+        with (PACKAGE / "i18n" / language / "LC_MESSAGES" / "ckanext-ai-metadata.po").open("rb") as f:
+            return {_key(m.id): _key(m.string) for m in read_po(f) if m.id}
+    assert messages("sv_SE") == messages("sv")
+
+
+def test_no_translation_is_marked_fuzzy():
+    """pybabel update marks a guessed translation fuzzy, and a fuzzy one is left out of the .mo: the page shows English."""
+    for po_path in (PACKAGE / "i18n").glob("*/LC_MESSAGES/*.po"):
+        with po_path.open("rb") as f:
+            fuzzy = [m.id for m in read_po(f) if m.id and m.fuzzy]
+        assert fuzzy == [], (po_path.parent.parent.name, fuzzy)

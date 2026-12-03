@@ -93,6 +93,54 @@ def note_hit(redis, kind, now=None):
         pass
 
 
+def _current_job():
+    try:
+        from rq import get_current_job
+
+        return get_current_job()
+    except Exception:
+        return None
+
+
+def note_retry(seconds, now=None, job=None):
+    """In a worker's job: remember when the next try is after the AI service asked us to wait, so the panel can say so."""
+    job = _current_job() if job is None else job
+    if job is None:
+        return
+    now = time.time() if now is None else now
+    try:
+        job.meta["retry_at"] = now + seconds
+        job.save_meta()
+    except Exception:
+        pass
+
+
+def retrying_in(job, now=None):
+    """Seconds until ``job`` tries again after the AI service asked it to wait, or 0."""
+    now = time.time() if now is None else now
+    try:
+        return max(0, int(round(float((job.meta or {}).get("retry_at") or 0) - now)))
+    except Exception:
+        return 0
+
+
+_SERVICE_ASKED_STATUS = frozenset({429, 503})
+
+
+def service_asked_to_wait(error):
+    """True when the AI service itself limited us (429) or was overloaded (503), not for a slow page or a timeout."""
+    seen = 0
+    while error is not None and seen < 5:
+        code = getattr(error, "status_code", None)
+        if code is None:
+            code = getattr(getattr(error, "response", None), "status_code", None)
+        name = (getattr(error, "error_type", None) or type(error).__name__).lower()
+        if code in _SERVICE_ASKED_STATUS or "ratelimit" in name or "serviceunavailable" in name:
+            return True
+        error, seen = error.__cause__ or error.__context__, seen + 1
+    return False
+
+
 def hits_today(redis, now=None):
     """``{kind: count}`` for today (UTC), only the kinds that happened."""
     now = time.time() if now is None else now
@@ -284,10 +332,13 @@ def guarded(call, redis=None, config=None, sleep=time.sleep, clock=time.time, br
                 if attempt >= len(pauses):
                     raise
                 pause = pauses[attempt]
+                asked = service_asked_to_wait(error)
             else:
                 if breaker:
                     record_success(redis)
                 return result
         attempt += 1
         log.info("Metadata assistant: transient AI failure, trying again in %ss", pause)
+        if asked:  # the panel says so; a slow page or a timeout is not the service asking
+            note_retry(pause, now=clock())
         sleep(pause)

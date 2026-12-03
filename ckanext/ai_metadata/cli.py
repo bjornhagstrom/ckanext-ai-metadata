@@ -87,7 +87,9 @@ def queue_status():
     from ckanext.ai_metadata import cache, jobs, limits
 
     for name in (jobs.QUEUE, jobs.BULK_QUEUE):
-        click.echo("%-26s %d waiting, %d worker(s)" % (name, len(get_queue(name)), jobs.workers_listening(name)))
+        silences = jobs.worker_silences(name)
+        quiet = " (silent longest: %d s)" % max(silences) if silences else ""
+        click.echo("%-26s %d waiting, %d worker(s)%s" % (name, len(get_queue(name)), len(silences), quiet))
     redis = limits.connection()
     if redis is not None:
         click.echo("calls in progress: %d of %s" % (limits.in_use(redis), limits.setting("ai_max_concurrent") or "unlimited"))

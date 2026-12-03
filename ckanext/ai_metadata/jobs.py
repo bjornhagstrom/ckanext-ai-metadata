@@ -141,11 +141,14 @@ def mode():
 
 
 ALIVE_SECONDS = 90  # our worker beats every ~45 s (worker_ttl=60); one silent for longer has died
+STALE_SECONDS = 60  # one silent for longer has missed a beat: probably stopped, though still counted
 
 
-def workers_listening(queue_name=QUEUE):
-    """How many job workers listen on the queue and have shown a sign of life lately (0 without Redis).
+def worker_silences(queue_name=QUEUE):
+    """Seconds since each listening job worker last showed a sign of life ([] without Redis).
 
+    A worker silent for more than ``ALIVE_SECONDS`` has died and is left out. One that died less than that ago (its
+    container was replaced, say) still counts until then: nothing else tells it from a live one on another host.
     Workers must be started with ``ckan ai-metadata worker``: a worker started otherwise beats too rarely
     to be counted.
     """
@@ -154,19 +157,25 @@ def workers_listening(queue_name=QUEUE):
         from rq import Worker
 
         now = datetime.datetime.now(datetime.timezone.utc)
-        alive = 0
+        silences = []
         for worker in Worker.all(queue=get_queue(queue_name)):
             beat = worker.last_heartbeat
             if beat is None:
                 continue
             if beat.tzinfo is None:
                 beat = beat.replace(tzinfo=datetime.timezone.utc)
-            if (now - beat).total_seconds() <= ALIVE_SECONDS:
-                alive += 1
-        return alive
+            silent = (now - beat).total_seconds()
+            if silent <= ALIVE_SECONDS:
+                silences.append(max(0, int(silent)))
+        return silences
     except Exception as error:
         log.warning("Cannot count job workers: %s", type(error).__name__)
-        return 0
+        return []
+
+
+def workers_listening(queue_name=QUEUE):
+    """How many job workers listen on the queue and have shown a sign of life lately (0 without Redis)."""
+    return len(worker_silences(queue_name))
 
 
 def queueing():
@@ -277,7 +286,8 @@ def ai_metadata_job_start(context, data_dict):
 @toolkit.side_effect_free
 def ai_metadata_job_status(context, data_dict):
     """How a job is going: ``queued`` (with ``position``), ``running``, ``done`` (with ``result``) or ``failed``
-    (with ``error``). Only for the person who started it, and sysadmins."""
+    (with ``error``). ``queued`` and ``running`` carry ``retry_in`` (seconds) while the AI service has asked us to wait.
+    Only for the person who started it, and sysadmins."""
     from ckan.authz import is_sysadmin
     from ckan.lib import jobs as ckan_jobs
 
@@ -302,8 +312,37 @@ def ai_metadata_job_status(context, data_dict):
     if status in ("failed", "stopped", "canceled"):
         return {"state": "failed", "error": _("The AI request did not finish. Try again.")}
     if status == "started":
-        return {"state": "running"}
-    return {"state": "queued", "position": _position(job)}
+        state = {"state": "running"}
+        retry_in = limits.retrying_in(job)
+    else:
+        state = {"state": "queued", "position": _position(job)}
+        retry_in = _ahead_retrying_in(job)
+    if retry_in:  # the AI service asked us to wait: say so, rather than standing still
+        state["retry_in"] = retry_in
+    return state
+
+
+def _running_job_ids(job, queue_name):
+    """The ids of the jobs that workers run now from the queue ``queue_name`` (rq 1 and 2 alike)."""
+    from rq.registry import StartedJobRegistry
+
+    return StartedJobRegistry(queue_name, connection=job.connection).get_job_ids()
+
+
+def _ahead_retrying_in(job):
+    """For a queued job: the soonest next try among the running jobs that the AI service asked to wait, or 0. A worker
+    takes from both queues (``ckan ai-metadata worker``), so a bulk job that waits holds up an editor's request too."""
+    try:
+        from ckan.lib.jobs import get_queue
+        from rq.job import Job
+
+        names = {job.origin, get_queue(QUEUE).name, get_queue(BULK_QUEUE).name}
+        ids = [found for name in sorted(names) for found in _running_job_ids(job, name)]
+        running = Job.fetch_many(ids, connection=job.connection)
+        waits = [w for w in (limits.retrying_in(other) for other in running if other) if w]
+        return min(waits) if waits else 0
+    except Exception:
+        return 0
 
 
 # -- bulk -----------------------------------------------------------------------------------------------------

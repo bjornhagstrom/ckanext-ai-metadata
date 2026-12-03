@@ -55,7 +55,7 @@
         {% set r = trial.result %}
         {% if r.summary %}<p class="mb-2">{{ r.summary }}</p>{% endif %}
         {% for s in r.suggestions %}
-          <div class="mb-2"><strong>{{ s.field }}:</strong> {{ s.suggested_value if s.suggested_value is string else s.suggested_value | join(', ') }}<br><small>{{ s.reason }}</small></div>
+          <div class="mb-2"><strong>{{ s.field }}:</strong> {{ s.suggested_value if s.suggested_value is string else s.suggested_value | join(', ') }}<br><small>{{ _('Why: {reason}').format(reason=s.reason) }}</small></div>
         {% endfor %}
         {% if r.questions_for_editor %}
           <strong>{{ _('Questions for the editor') }}</strong>

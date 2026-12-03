@@ -3,6 +3,28 @@
 All notable changes to this project will be documented in this file. The format
 is based on Keep a Changelog, and the project follows Semantic Versioning.
 
+## [0.3.4] - 2026-12-03
+
+### Changed
+
+- `doctor`, the *Settings* page and `ai-metadata queue` say how long ago the worker silent longest showed a sign of life,
+  and that a worker counts as gone after more than 90 s of silence; one silent for more than 60 s is a note that it has
+  probably stopped. A worker in a container that was just replaced was counted as listening without a word.
+- The text under a suggestion starts with "Why:", since it is the AI's reason, and the request asks for a reason that
+  says what the suggestion changes in this dataset's text instead of repeating the field's guidelines.
+- The README says that CKAN's own form already has the landing page field (as "Source"), that in a ckanext-scheming
+  schema it is recommended by default unless the schema names its recommended fields (then `url` goes among them), and
+  names ckanext-field-levels only as an unpublished companion.
+
+### Fixed
+
+- When the AI service limits the calls (429) or is overloaded (503) and a worker waits to try again, the panel says so
+  ("The AI service asked us to wait. Trying again in 15 s…"), also when the AI reads the landing page and for a request
+  queued behind the waiting one, instead of standing on "Waiting for its turn with the AI…". The job status carries
+  `retry_in` for that. A read of the landing page made when the form opens no longer writes a status text.
+- With ckanext-field-levels on, the setup check now says when the landing page field is hidden or optional: it asked
+  field-levels with the field's name instead of the schema's field, which always failed quietly.
+
 ## [0.3.3] - 2026-12-02
 
 ### Changed

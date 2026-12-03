@@ -103,8 +103,10 @@
     flow_review: 'Read the suggestions and use the ones you want. Nothing is saved until you save the dataset.',
     flow_review_none: 'No suggestions to use this time.',
     reread_no_url: 'There is no landing page address in the form.',
+    suggestion_reason: 'Why: {reason}',
     job_queued: 'Waiting for its turn with the AI…',
     job_queued_position: 'Waiting in line: {count} before you…',
+    job_retrying: 'The AI service asked us to wait. Trying again in {seconds} s…',
     job_timeout: 'The AI did not answer in time. Try again.',
     job_lost: 'The connection was lost. Try again.',
     prepared_at: 'Suggestions prepared {time}. Press the button for new ones.'
@@ -1644,7 +1646,7 @@
       var value = compare.element;
       var reason = document.createElement('small');
       reason.className = 'help-block';
-      reason.textContent = suggestion.reason;
+      reason.textContent = t('suggestion_reason', { reason: suggestion.reason });   // the AI's reason, not the field's guideline
       var apply = document.createElement('button');
       apply.type = 'button';
       apply.className = 'btn btn-primary ai-metadata-review__apply';
@@ -1803,6 +1805,9 @@
 
   function progressText(running) {
     return function (job) {
+      if (job.retry_in) {
+        return t('job_retrying', { seconds: job.retry_in });
+      }
       if (job.state === 'queued') {
         return t(job.position ? 'job_queued_position' : 'job_queued', { count: job.position || 0 });
       }
@@ -2156,7 +2161,10 @@
       }
       var handled = false;   // the read is dealt with in the first step below: nothing more to do afterwards
       postJob('landing', { url: url, fresh: !!fresh, ahead: !!quiet }, form, function (job) {
-        aiStatus.textContent = progressText(t('reading_landing_page'))(job);
+        // A quiet read says nothing, unless the editor has asked for suggestions meanwhile.
+        if (landingPage.url === url && (!landingPage.quiet || landingPage.reviewWanted)) {
+          aiStatus.textContent = progressText(t('reading_landing_page'))(job);
+        }
       })
         .then(function (payload) {
           if (landingPage.url !== url) return;   // editor moved on

@@ -105,3 +105,31 @@ def test_the_landing_page_check_says_what_is_missing_and_what_to_do():
     assert not_asked["status"] == checks.WARN and "field_level: recommended" in not_asked["fix"]
     with patch.object(checks, "_form_level", return_value={"level": "recommended", "hidden": False}):
         assert checks._landing_page(_profile(field_labels=with_url, recommended_fields=("url",)))[0]["status"] == checks.OK
+
+
+def test_the_form_level_is_asked_with_the_schema_field_not_its_name(monkeypatch):
+    """ckanext-field-levels' helper reads field.get(...): a bare name failed every time and was taken for no level."""
+    seen = []
+    monkeypatch.setattr("ckan.plugins.plugin_loaded", lambda name: name == "field_levels")
+    monkeypatch.setattr(checks, "_field_levels_helper", lambda: lambda field: seen.append(field) or {"level": "optional", "hidden": False})
+    monkeypatch.setattr(checks, "_schema_field", lambda name: {"field_name": name, "field_level": "optional"})
+    assert checks._form_level("url") == {"level": "optional", "hidden": False}
+    assert seen == [{"field_name": "url", "field_level": "optional"}]
+
+
+@pytest.mark.usefixtures("ai_metadata_db")
+def test_background_says_how_long_the_quietest_worker_has_been_silent(monkeypatch):
+    from ckanext.ai_metadata import jobs, limits
+
+    if limits.connection() is None:
+        pytest.skip("no Redis")
+    monkeypatch.setattr(jobs, "worker_silences", lambda queue_name=jobs.QUEUE: [5, 30])
+    found = by_key(checks.run_checks())["background"]
+    assert "2 worker(s) listening" in found["detail"] and found["status"] == checks.OK
+    assert "30 s ago" in found["detail"] and "more than 90 s" in found["detail"]
+    monkeypatch.setattr(jobs, "worker_silences", lambda queue_name=jobs.QUEUE: [5, 70])
+    found = by_key(checks.run_checks())["background"]
+    assert found["status"] == checks.WARN and "probably stopped" in found["detail"]   # it missed a beat
+    monkeypatch.setattr(limits, "hits_today", lambda redis: {"busy": 1})
+    found = by_key(checks.run_checks())["background"]   # the limits are not hidden by it
+    assert "probably stopped" in found["detail"] and "Limits reached today" in found["detail"]

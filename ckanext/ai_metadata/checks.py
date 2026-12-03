@@ -69,6 +69,22 @@ def _profile():
 LANDING_PAGE_FIELD = "url"
 
 
+def _schema_field(field_name):
+    """The field as the dataset schema has it (ckanext-scheming), else just its name."""
+    try:
+        schema = toolkit.h.scheming_get_dataset_schema("dataset") or {}
+        for field in schema.get("dataset_fields") or []:
+            if field.get("field_name") == field_name:
+                return field
+    except Exception:
+        pass
+    return {"field_name": field_name}
+
+
+def _field_levels_helper():
+    return toolkit.h.field_levels_field
+
+
 def _form_level(field_name):
     """The field's level and whether it is hidden, from ckanext-field-levels when its plugin is on; else None."""
     from ckan.plugins import plugin_loaded
@@ -76,7 +92,8 @@ def _form_level(field_name):
     if not plugin_loaded("field_levels"):
         return None
     try:
-        return toolkit.h.field_levels_field(field_name)
+        # The helper takes the schema's field (a dict), not its name: with a name it always failed, quietly.
+        return _field_levels_helper()(_schema_field(field_name))
     except Exception:   # a level file that cannot be read is field-levels' own check
         return None
 
@@ -160,7 +177,8 @@ def _background():
     title = _("Background work")
     try:
         setting = jobs.mode()
-        workers = jobs.workers_listening()
+        silences = jobs.worker_silences()
+        workers = len(silences)
         redis = limits.connection()
         if redis is None:
             return [_check("background", WARN, title, _("Redis is not reachable, so AI requests run in the page."),
@@ -175,12 +193,23 @@ def _background():
         return [_check("background", OK, title, _("Off: AI requests run in the page."))]
     if workers:
         detail = _("%d worker(s) listening, %d request(s) waiting, %d prepared review(s).") % (workers, waiting, prepared)
+        quietest = max(silences)
+        detail += " " + (_("The worker that has been silent longest showed a sign of life %(seconds)d s ago; one silent "
+                           "for more than %(limit)d s counts as gone, so a worker that died without saying so (with its "
+                           "container, say) is still counted until then.")
+                         % {"seconds": quietest, "limit": jobs.ALIVE_SECONDS})
         hits = limits.hits_today(redis)
         if hits:
             names = {"rate_limited": _("the AI service limited us"), "breaker_opened": _("the AI service stopped answering"),
                      "busy": _("requests waited too long for a free place"), "user_quota": _("a person reached their limit")}
             what = ", ".join("%s: %d" % (names.get(k, k), n) for k, n in sorted(hits.items()))
-            return [_check("background", WARN, title, detail + " " + _("Limits reached today (%s).") % what,
+            detail += " " + _("Limits reached today (%s).") % what
+        if quietest > jobs.STALE_SECONDS:   # with the limits in the line: one note does not hide the other
+            return [_check("background", WARN, title, detail + " " + _("A worker beats about every 45 s, so one silent "
+                                                                         "this long has probably stopped."),
+                           _("If it has, start it again: ckan -c $CKAN_INI ai-metadata worker"))]
+        if hits:
+            return [_check("background", WARN, title, detail,
                            _("If this is common, use a stronger AI model or plan, or raise the limits."))]
         open_for = limits.breaker_open_for(redis)
         if open_for:

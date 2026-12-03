@@ -209,6 +209,9 @@ def user_prompt(
         + " In summary, reason and questions_for_editor, name a field as the editor sees it: title, description, "
         "keywords, theme, or an extra field's label; never a technical name such as notes or tag_string. "
         "Leave out a suggestion that changes nothing: a field that needs no change gets no suggestion."
+        # A reason that only repeats the field's guideline reads like a rule, not like a reason.
+        " A reason says what the suggestion changes or adds in this dataset's text and why; never repeat the "
+        "field's guidelines as the reason."
         + ("" if request.allowed_themes else
            " The catalogue has no list of allowed themes: do not suggest a theme and do not ask about one.")
         + (EXTRA_FIELDS_INSTRUCTION if request.extra_fields else "")

@@ -679,6 +679,12 @@ test('an automatic review is only needed when something differs from what the pa
     assert.equal(text({ state: 'queued' }), 'Waiting for its turn with the AI…');
     assert.equal(text({ state: 'running' }), 'Reviewing…');
   });
+
+  jobsTest('progress text says that the AI service asked us to wait', () => {
+    const text = progressText('Reviewing…');
+    assert.equal(text({ state: 'running', retry_in: 15 }), 'The AI service asked us to wait. Trying again in 15 s…');
+    assert.equal(text({ state: 'queued', position: 2, retry_in: 40 }), 'The AI service asked us to wait. Trying again in 40 s…');
+  });
 }
 
 {
@@ -1006,3 +1012,10 @@ test('matchLanguage follows the server rule (language_codes.py)', () => {
   assert.strictEqual(matchLanguage('pt', ['pt_BR', 'pt_PT']), null);
   assert.strictEqual(matchLanguage('', ['en']), null);
 });
+
+{
+  const { t: translate } = require('../../assets/js/review.js');
+  require('node:test')('the text under a suggestion is marked as the AI\'s reason', () => {
+    assert.equal(translate('suggestion_reason', { reason: 'Expands the abbreviation.' }), 'Why: Expands the abbreviation.');
+  });
+}

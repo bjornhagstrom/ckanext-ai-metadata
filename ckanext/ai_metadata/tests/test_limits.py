@@ -108,6 +108,60 @@ def test_guarded_retries_a_transient_failure_then_succeeds(redis):
     assert len(calls) == 3 and clock.slept[:2] == [5.0, 15.0]
 
 
+class FakeJob:
+    def __init__(self):
+        self.meta, self.saved = {}, 0
+
+    def save_meta(self):
+        self.saved += 1
+
+
+class SlowPageTimeout(Exception):
+    """A timeout of the portal's own fetch: transient, but not the AI service asking us to wait."""
+
+
+def test_a_retry_the_service_asked_for_is_noted_on_the_job(redis, monkeypatch):
+    clock, job, seen = Clock(), FakeJob(), []
+    monkeypatch.setattr(limits, "_current_job", lambda: job)
+    failures = [transient_error()]
+
+    def call():
+        if failures:
+            raise failures.pop()
+        return "ok"
+
+    def sleep(seconds):
+        seen.append(limits.retrying_in(job, now=clock.time()))
+        clock.sleep(seconds)
+
+    config = {limits.PREFIX + "ai_retry_pauses": "15"}
+    assert limits.guarded(call, redis, config, sleep=sleep, clock=clock.time, breaker=False) == "ok"
+    assert seen == [15] and job.saved == 1   # also for a landing page the AI reads: the service asked
+    assert limits.retrying_in(job, now=clock.time()) == 0   # the pause is over
+
+    job.meta.clear()
+    slow = ProviderError("the page did not answer")
+    slow.__cause__ = SlowPageTimeout("read timeout")
+    failures.append(slow)
+    assert limits.guarded(call, redis, config, sleep=sleep, clock=clock.time, breaker=False) == "ok"
+    assert "retry_at" not in job.meta   # retried, but the service did not ask: nothing to say
+
+
+def test_service_asked_to_wait_reads_the_status_or_the_error_type():
+    assert limits.service_asked_to_wait(transient_error())
+    error = ProviderError("x")
+    error.__cause__ = type("AIError", (Exception,), {"status_code": None, "error_type": "RateLimitError"})()
+    assert limits.service_asked_to_wait(error)
+    timeout = ProviderError("x")
+    timeout.__cause__ = type("Timeout", (Exception,), {"status_code": 504})()
+    assert not limits.service_asked_to_wait(timeout)
+
+
+def test_no_note_outside_a_worker(monkeypatch):
+    monkeypatch.setattr(limits, "_current_job", lambda: None)
+    limits.note_retry(10)   # in the web request: nothing to write to, and no error
+
+
 def test_guarded_gives_up_after_the_last_pause_and_does_not_retry_other_errors(redis):
     clock = Clock()
     config = {limits.PREFIX + "ai_retry_pauses": "1 2", limits.PREFIX + "ai_breaker_failures": "0"}
