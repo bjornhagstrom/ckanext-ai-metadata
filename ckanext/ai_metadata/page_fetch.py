@@ -93,34 +93,34 @@ def fetch_html(url, language=None, html_only=False):
     for _hop in range(MAX_REDIRECTS + 1):
         parts = urlsplit(url)
         if parts.scheme not in ALLOWED_SCHEMES or not parts.hostname or parts.username or parts.password:
-            raise PageFetchError(_("The landing page must be a public https address."), service_may_help=False)
+            raise PageFetchError(_("The page must be a public https address."), service_may_help=False)
         if not is_public(parts.hostname):
-            raise PageFetchError(_("The landing page is not on a public address (an internal or private network, or a name that does not exist). "
+            raise PageFetchError(_("The page is not on a public address (an internal or private network, or a name that does not exist). "
                                    "Such pages are not read."), service_may_help=False)
         left = TOTAL_SECONDS - (time.monotonic() - started)
         if left <= 1:
-            raise PageFetchError(_("The landing page took too long to answer."))
+            raise PageFetchError(_("The page took too long to answer."))
         try:
             response = session.get(url, headers=headers, timeout=(5, min(10, left)), allow_redirects=False, stream=True)
         except requests.RequestException as error:
             log.info("Landing page fetch failed: %s", type(error).__name__)
-            raise PageFetchError(_("The landing page could not be reached.")) from error
+            raise PageFetchError(_("The page could not be reached.")) from error
         try:
             if response.is_redirect or response.status_code in (301, 302, 303, 307, 308):
                 target = response.headers.get("Location")
                 if not target:
-                    raise PageFetchError(_("The landing page could not be reached."))
+                    raise PageFetchError(_("The page could not be reached."))
                 url = urljoin(url, target)
                 continue
             if response.status_code != 200:
-                raise PageFetchError(_("The landing page answered with an error ({code}).").format(code=response.status_code),
+                raise PageFetchError(_("The page answered with an error ({code}).").format(code=response.status_code),
                                      service_may_help=response.status_code not in (404, 410))
             kind = (response.headers.get("Content-Type") or "").split(";")[0].strip().lower()
             if html_only and kind not in _HTML_TYPES:
                 raise PageFetchError(_("The address is not a web page (it answers with something else, such as data or a service)."),
                                      service_may_help=False)
             if kind and kind not in _TEXT_TYPES:
-                raise PageFetchError(_("The landing page is not a web page or a text."))
+                raise PageFetchError(_("The page is not a web page or a text."))
             body = bytearray()
             while len(body) <= MAX_BYTES:
                 # One read of whatever has arrived (not "wait for 64 kB"), so the time limit is checked often.
@@ -129,13 +129,13 @@ def fetch_html(url, language=None, html_only=False):
                     break
                 body.extend(chunk)
                 if time.monotonic() - started > TOTAL_SECONDS:
-                    raise PageFetchError(_("The landing page took too long to answer."))
+                    raise PageFetchError(_("The page took too long to answer."))
             return _decode(bytes(body[:MAX_BYTES]), response.headers.get("Content-Type") or "")
         except requests.RequestException as error:
-            raise PageFetchError(_("The landing page could not be reached.")) from error
+            raise PageFetchError(_("The page could not be reached.")) from error
         finally:
             response.close()
-    raise PageFetchError(_("The landing page forwards too many times."))
+    raise PageFetchError(_("The page forwards too many times."))
 
 
 def _decode(body, content_type):
@@ -240,5 +240,5 @@ def fetch_text(url, language=None, html_only=False):
     """The text of the page at ``url``. Raises :class:`PageFetchError`, also for a page with no text to read."""
     text = page_text(fetch_html(url, language, html_only=html_only))
     if len(text) < MIN_TEXT:
-        raise PageFetchError(_("The landing page has no text to read."))
+        raise PageFetchError(_("The page has no text to read."))
     return text

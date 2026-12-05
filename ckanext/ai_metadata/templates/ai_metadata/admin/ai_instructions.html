@@ -11,7 +11,7 @@
     <div class="alert alert-warning">{{ _('The AI is not set up yet, so these instructions are not used. Set it up under') }} <a href="{{ h.ai_metadata_ai_settings_url() }}">{{ _('AI settings') }}</a>.</div>
   {% endif %}
 
-  <p>{{ _('This is the whole instruction to the AI for a review. The text here is only our default: change any of it to fit this catalogue. The answer format is asked for separately in every request, and each request also carries the material to judge: the dataset, the help text of each field, the name of the catalogue and its organisation, and whether Markdown may be used. Mention them here to say how to use them.') }}</p>
+  <p>{{ _('This is the whole instruction to the AI for a review. The text here is only our default: change any of it to fit this catalogue. The answer format is asked for separately in every request, and each request also carries the material to judge: the dataset, the help text of each field, the name of the catalogue and its organisation, and whether Markdown may be used. Mention them here to say how to use them. With a page about the dataset goes one more rule, which stays whatever this text says: the form keeps the place, period and subject it gives, and where the page disagrees, the AI asks the editor.') }}</p>
   <p class="text-muted"><small>{{ _('The built-in part is in English, which the AI follows best. Your own text can be in any language. The AI writes its suggestions in the metadata language, and its reasons and questions in the language of the page.') }}</small></p>
 
   {# #trial: after a trial, or a trial that failed, the page opens at the trial, its result and its errors #}

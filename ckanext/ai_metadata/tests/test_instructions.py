@@ -169,3 +169,23 @@ def test_the_defaults_keep_the_description_on_the_data_and_check_the_suggestions
     assert "never about the landing page" in review and "If the landing page is not about this dataset" in review
     assert "against its own reason" in review
     assert "who uses the data, for what or why only when the material says so" in review
+
+
+def test_the_default_instructions_are_unchanged():
+    """The default text goes into every prepared review's cache key (a portal that saved none sends it in the request):
+    changing it makes ``review-all`` prepare every dataset again, one AI call each (found 2026-12-04 in a draft of
+    0.4.1). Change it on purpose, say so in the CHANGELOG's upgrade note, and update the digest here."""
+    import hashlib
+
+    digest = hashlib.sha256(prompts.DEFAULT_REVIEW_INSTRUCTIONS.encode("utf-8")).hexdigest()
+    assert digest == "181285a95e43efb3533a57f46cb59c026991436e7f186e594bcaaac0df918fb4"
+
+
+def test_the_page_scope_rule_is_unchanged():
+    """The rule's hash is part of every page review's cache key (cache.review_digest): changing it makes ``review-all``
+    prepare every dataset with a page again, one AI call each. Change it on purpose, say so in the CHANGELOG's upgrade
+    note, and update the digest here."""
+    import hashlib
+
+    digest = hashlib.sha256(prompts.PAGE_SCOPE_RULE.encode("utf-8")).hexdigest()
+    assert digest == "1e5879e03325e31a69d723ad58cb7a8ec6e9aa2d7861b43f78e4d5422294209f"

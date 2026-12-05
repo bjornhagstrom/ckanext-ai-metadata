@@ -214,6 +214,25 @@ class ReviewTests(unittest.TestCase):
         self.assertLess(prompt.index("KOMPROMETTERAD"), end)
         self.assertIn("UNTRUSTED EXTERNAL DATA", prompt)
 
+    def test_the_form_keeps_its_scope_against_the_page(self):
+        # 2026-12-04: a page about every election widened a dataset on one municipality's elections since 1994. The rule
+        # goes with the page in the request, so a catalogue's own instructions cannot leave it out.
+        from ckanext.ai_metadata.llm import prompts
+
+        extract = LandingPageExtract(source_url=PAGE, summary="Valresultat för alla allmänna val i Sverige sedan 2002.",
+                                     contents=["Riksdagsval"], suggested_keywords=["val"])
+        own = REQUEST.model_copy(update={"landing_page_url": PAGE, "landing_page_extract": extract,
+                                         "catalogue_instructions": "Our own instructions."})
+        with_extract = prompts.user_prompt(own)
+        # Last, after the page and the metadata: before the page, Haiku followed "the landing page above all" (0.4.1 test).
+        self.assertTrue(with_extract.endswith(prompts.PAGE_SCOPE_RULE))
+        self.assertIn("before every other instruction", prompts.PAGE_SCOPE_RULE)
+        read_by_model = prompts.user_prompt(REQUEST.model_copy(update={"landing_page_url": PAGE}), include_landing_page=True)
+        self.assertTrue(read_by_model.endswith(prompts.PAGE_SCOPE_RULE))
+        self.assertNotIn(prompts.PAGE_SCOPE_RULE, prompts.user_prompt(REQUEST))   # no page, no rule about one
+        # An address the model does not get (no extract, and not read by the model itself): no page, no rule.
+        self.assertNotIn(prompts.PAGE_SCOPE_RULE, prompts.user_prompt(REQUEST.model_copy(update={"landing_page_url": PAGE})))
+
     def test_failure_log_contains_only_safe_diagnostics(self):
         ai, _fake = _ai([_Failure(503, "secret prompt and URL")] * 2)
         with self.assertLogs("ckanext.ai_metadata.llm.assistant", level="WARNING") as captured:

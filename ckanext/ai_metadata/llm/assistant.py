@@ -194,7 +194,7 @@ class MetadataAI:
             if getattr(error, "retryable", False):
                 raise ProviderError(_("The AI service could not read the page just now (it may be busy). Try again in a "
                                       "while.")) from error
-            raise ProviderError(_("The landing page could not be read.")) from error
+            raise ProviderError(_("The page could not be read.")) from error
         return self._extract_from(result.data, url)
 
     def read_landing_page_text(self, url: str, text: str, language: str = "en",
@@ -233,5 +233,5 @@ class MetadataAI:
             # returns an empty extract rather than inventing facts. Structurally valid, but worthless -- treat it as a
             # failed read so the caller falls back and the editor is told, instead of caching an empty page.
             log.warning("Landing page read returned an empty extract.")
-            raise ProviderError(_("The landing page could not be read."))
+            raise ProviderError(_("The page could not be read."))
         return extract

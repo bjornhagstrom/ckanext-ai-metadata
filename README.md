@@ -26,7 +26,7 @@ Until 0.3.0 the extension was called ckanext-metadata-assistant. Nothing is carr
 [Upgrading from ckanext-metadata-assistant](#upgrading-from-ckanext-metadata-assistant) and the
 [changelog](CHANGELOG.md) for the names that changed.
 
-> **Status: alpha (`0.4.0`).** It is developed against CKAN 2.12, and its test suite runs on
+> **Status: alpha (`0.4.1`).** It is developed against CKAN 2.12, and its test suite runs on
 > CKAN 2.11.1, the newest 2.11 and 2.12. It has not had a formal security audit, and the database schema may still change
 > between 0.x releases. The AI connection has been run against Gemini and Claude models; other services reached
 > through LiteLLM, and an AI server of your own, have not been tested against real services (see
@@ -174,7 +174,7 @@ In [ckan-docker](https://github.com/ckan/ckan-docker), install the package in `c
 
 ```dockerfile
 USER ckan-sys
-RUN pip3 install --no-cache-dir "ckanext-ai-metadata==0.4.0" "litellm==1.102.1"
+RUN pip3 install --no-cache-dir "ckanext-ai-metadata==0.4.1" "litellm==1.102.1"
 USER ckan
 ```
 
@@ -528,7 +528,8 @@ defaults: until something is saved, the default applies (or the server's configu
 `ai_review_instructions`). A saved empty text sends no instruction at all. What the
 text cannot remove is technical: every request asks for JSON that follows a schema, and carries the material the
 instruction refers to (the dataset's texts, each field's help text, the catalogue's and the owner organisation's name,
-whether Markdown is allowed, the landing page). The AI answers in the metadata language: ckanext-ai-translation's source
+whether Markdown is allowed, the landing page). With a page goes one rule the text cannot remove either: the form keeps
+the place, period and subject it gives, and where the page disagrees, the AI asks the editor. The AI answers in the metadata language: ckanext-ai-translation's source
 language when its plugin is on, else `ckan.locale_default`, else English. Its summary, reasons and questions are in
 the language of the page the editor reads them on, when that is another one (a review prepared with `ckan ai-metadata
 review-all` uses `ckan.locale_default`); the suggested values stay in the metadata language. *Try on a dataset* runs the AI with the texts in the form, without saving

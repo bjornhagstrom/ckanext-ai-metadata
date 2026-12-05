@@ -278,7 +278,8 @@ def prepare(context, data_dict):
 def _digest_request(spec):
     """What a review's digest is made of. A review prepared without the page reads the first of its pages that can be
     read, so the other addresses are part of it too: another documentation page is another review. With one page (or an
-    extract already read) the request alone, as in 0.3, so the reviews prepared then still count."""
+    extract already read) the request alone, as in 0.3; since 0.4.1 the digest of a review with a page also holds the
+    page scope rule (cache.review_digest), so the reviews with a page prepared before it are made again."""
     request, pages = spec["request"], spec.get("pages") or []
     if len(pages) > 1 and not request.get("landing_page_extract"):
         return dict(request, page_candidates=[page["url"] for page in pages])

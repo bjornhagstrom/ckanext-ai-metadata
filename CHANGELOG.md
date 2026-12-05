@@ -3,6 +3,29 @@
 All notable changes to this project will be documented in this file. The format
 is based on Keep a Changelog, and the project follows Semantic Versioning.
 
+## [0.4.1] - 2026-12-04
+
+### Fixed
+
+- **A page about more than the dataset no longer widens it.** A documentation page often covers a whole series or a
+  source's statistics. The AI now keeps the place, period and subject the form gives, uses from the page only what
+  concerns this dataset, and asks the editor where the page disagrees with the form. The rule goes with every page,
+  last, after the material, and before any other instruction, also where the portal has its own AI instructions.
+- The panel names the page it reads, and the one that could not be read: the documentation, the page of a
+  distribution or, when several are tried, a page about the dataset. Before, it always said the landing page.
+- The help text of *Download the page again*, the notice when the AI could not read the page itself, and *How it works*
+  in the panel no longer say only the landing page.
+- The setup check says that the AI reads the first address *that can be read*, and counts its workers, requests and
+  prepared reviews in the singular when there is one.
+- The reasons the server gives when a page cannot be read say "the page", not "the landing page": the panel's text
+  before them names the page.
+
+### Upgrading from 0.4.0
+
+Nothing to run. A review made with a page before 0.4.1 is not reused, since it may have widened the dataset: it is made
+again when the editor asks, and the next `review-all` prepares it again, one AI call for each dataset with a page.
+Reviews of datasets without a page are kept. The default AI instructions are unchanged.
+
 ## [0.4.0] - 2026-12-03
 
 ### Added

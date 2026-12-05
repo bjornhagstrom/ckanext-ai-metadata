@@ -85,6 +85,12 @@ def review_digest(request, model_name, package_id=""):
     id is in, so a review is never shown for another dataset."""
     body = {k: v for k, v in dict(request).items() if k != "landing_page_extract"}
     body["with_landing_page_extract"] = bool(dict(request).get("landing_page_extract"))
+    if body.get("landing_page_url") or body["with_landing_page_extract"]:
+        # 0.4.1: the rule that the form keeps its scope against the page. A review made with a page before it, or with
+        # another wording of it, may have widened the dataset, so it is made again rather than reused.
+        from ckanext.ai_metadata.llm.prompts import PAGE_SCOPE_RULE
+
+        body["page_scope_rule"] = hashlib.sha256(PAGE_SCOPE_RULE.encode("utf-8")).hexdigest()[:16]
     text = json.dumps({"request": body, "model": model_name, "package": package_id or ""},
                       sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()

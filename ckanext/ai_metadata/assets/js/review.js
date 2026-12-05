@@ -14,7 +14,7 @@
     field_notes: 'Description',
     field_tag_string: 'Keywords',
     field_theme: 'Theme',
-    landing_page_notice: 'The landing page could not be read this time, so the review is based only on what is in the form. Run the review again if you want the page to be taken into account.',
+    landing_page_notice: 'The page about the dataset could not be read this time, so the review is based only on what is in the form. Run the review again if you want the page to be taken into account.',
     use_suggestion: 'Use suggestion',
     unused_message: 'You have AI suggestions that are not used. What should happen to them?',
     unused_save: 'Use them as they are in the panel, and save',
@@ -80,7 +80,13 @@
     address_hint_use: 'Use this address',
     address_hint_used: 'The address in the form has been changed. Check it before you save.',
     reading_landing_page: 'Reading the landing page… the review starts when it is done.',
+    reading_documentation_page: 'Reading the documentation… the review starts when it is done.',
+    reading_distribution_page: 'Reading the page of a distribution… the review starts when it is done.',
+    reading_pages_page: 'Reading a page about the dataset… the review starts when it is done.',
     busy_landing_page: 'AI is reading the landing page…',
+    busy_documentation_page: 'AI is reading the documentation…',
+    busy_distribution_page: 'AI is reading the page of a distribution…',
+    busy_pages_page: 'AI is reading a page about the dataset…',
     busy_reviewing: 'AI is reviewing the metadata…',
     ai_updating: 'AI is generating suggestions…',
     ai_running: 'AI is reviewing the metadata…',
@@ -92,11 +98,24 @@
     documentation_age: 'Documentation downloaded {age}.',
     distribution_age: 'The page of a distribution downloaded {age}.',
     flow_landing_reading: 'Downloading the landing page…',
+    flow_documentation_reading: 'Downloading the documentation…',
+    flow_distribution_reading: 'Downloading the page of a distribution…',
+    flow_pages_reading: 'Downloading a page about the dataset…',
     flow_landing_needs_https: 'The landing page is only read over https, and this address starts with http://. Change it to the https address to let the AI read the page.',
+    flow_documentation_needs_https: 'The documentation is only read over https, and this address starts with http://. Change it to the https address to let the AI read the page.',
     flow_landing_use_https: 'Use the https address and read the page',
     flow_landing_failed: 'The landing page could not be downloaded. The AI uses only the texts in the form.',
+    flow_documentation_failed: 'The documentation could not be downloaded. The AI uses only the texts in the form.',
+    flow_distribution_failed: 'The page of the distribution could not be downloaded. The AI uses only the texts in the form.',
+    flow_pages_failed: 'None of the pages about the dataset could be downloaded. The AI uses only the texts in the form.',
     landing_notice_failed: 'The landing page was not used: {reason} The AI uses only the texts in the form.',
+    documentation_notice_failed: 'The documentation was not used: {reason} The AI uses only the texts in the form.',
+    distribution_notice_failed: 'The page of the distribution was not used: {reason} The AI uses only the texts in the form.',
+    pages_notice_failed: 'No page about the dataset was used: {reason} The AI uses only the texts in the form.',
     landing_notice_failed_plain: 'The landing page could not be read. The AI uses only the texts in the form.',
+    documentation_notice_failed_plain: 'The documentation could not be read. The AI uses only the texts in the form.',
+    distribution_notice_failed_plain: 'The page of the distribution could not be read. The AI uses only the texts in the form.',
+    pages_notice_failed_plain: 'None of the pages about the dataset could be read. The AI uses only the texts in the form.',
     landing_retry: 'Try again',
     flow_landing_none: 'No address of a page about the dataset (landing page or documentation): the AI uses only the texts in the form.',
     flow_ai_running: 'AI is analysing…',
@@ -120,6 +139,17 @@
       text = text.split('{' + name + '}').join(String(params[name]));
     });
     return text;
+  }
+
+  // The key of a text about the page being read, for its kind (2026-12-04): the landing page, the documentation, the page of a
+  // distribution or, when pages of more than one kind are tried, a page about the dataset. base names the landing page's text;
+  // kinds are the kinds of the pages asked for. A kind without a text of its own keeps the landing page's.
+  function pageKey(base, kinds) {
+    var distinct = (kinds || []).filter(function (kind, i, all) { return kind && all.indexOf(kind) === i; });
+    var kind = distinct.length > 1 ? 'pages' : distinct[0];
+    if (!kind || kind === 'landing') return base;
+    var key = base.replace('landing', kind);
+    return STRINGS[key] ? key : base;
   }
 
   // The first message of a CKAN validation error, whatever field it is filed under
@@ -2178,14 +2208,15 @@
       field.parentNode.insertBefore(box, field.nextSibling);
     }
 
-    function showHttpsStep(url, fieldName) {
-      flow('landing', 'failed', t('flow_landing_needs_https'));
+    function showHttpsStep(url, fieldName, kind) {
+      var needsHttps = t(pageKey('flow_landing_needs_https', [kind]));
+      flow('landing', 'failed', needsHttps);
       function useHttps() {
         // Looked up when clicked: the link check may have answered since the step was shown.
         var offered = (addressFindings[url] || []).filter(function (f) { return f.suggestion; })[0];
         useAddress({ address: url, suggestion: offered ? offered.suggestion : url.replace(/^http:/i, 'https:') });
       }
-      landingNotice(t('flow_landing_needs_https'), t('flow_landing_use_https'), useHttps, fieldName);
+      landingNotice(needsHttps, t('flow_landing_use_https'), useHttps, fieldName);
       var step = flowHost && flowHost.querySelector('[data-step="landing"]');
       if (!step) return;
       var switchButton = document.createElement('button');
@@ -2212,39 +2243,42 @@
       }
       if (!pages.length && plain) {
         landingPage = { url: url, status: 'failed', extract: null };
-        showHttpsStep(first.url, first.field);
+        showHttpsStep(first.url, first.field, first.kind);
         if (rereadButton) rereadButton.hidden = true;
         runAiCheck(!fresh);   // the review goes on with the texts in the form
         return;
       }
       clearLandingNotice();
       if (plain && all.indexOf(plain) < all.indexOf(first)) {
-        landingNotice(t('flow_landing_needs_https'), t('flow_landing_use_https'), function () {
+        landingNotice(t(pageKey('flow_landing_needs_https', [plain.kind])), t('flow_landing_use_https'), function () {
           var offered = (addressFindings[plain.url] || []).filter(function (f) { return f.suggestion; })[0];
           useAddress({ address: plain.url, suggestion: offered ? offered.suggestion : plain.url.replace(/^http:/i, 'https:') });
         }, plain.field);
       }
+      // A read ahead of time tries only the first page (the server reads pages[:1] then): name that one.
+      var kinds = (quiet ? pages.slice(0, 1) : pages).map(function (page) { return page.kind; });
       landingPage = { url: url, status: 'reading', extract: null, quiet: !!quiet, reviewWanted: false,
-                      asked: pages.map(function (page) { return page.url; }) };
-      flow('landing', 'active', t('flow_landing_reading'));
+                      asked: pages.map(function (page) { return page.url; }), kinds: kinds };
+      flow('landing', 'active', t(pageKey('flow_landing_reading', kinds)));
       // A read made when the form opens is quiet: no status text, and no review afterwards unless the editor has asked for one meanwhile.
       if (!quiet) {
-        aiStatus.textContent = t('reading_landing_page');
-        suggestionNotice.setBusy(t('busy_landing_page'));
+        aiStatus.textContent = t(pageKey('reading_landing_page', kinds));
+        suggestionNotice.setBusy(t(pageKey('busy_landing_page', kinds)));
       }
       var handled = false;   // the read is dealt with in the first step below: nothing more to do afterwards
       var asked = pages.map(function (page) { return { url: page.url, kind: page.kind }; });
       postJob('landing', { url: first.url, pages: asked, fresh: !!fresh, ahead: !!quiet }, form, function (job) {
         // A quiet read says nothing, unless the editor has asked for suggestions meanwhile.
         if (landingPage.url === url && (!landingPage.quiet || landingPage.reviewWanted)) {
-          aiStatus.textContent = progressText(t('reading_landing_page'))(job);
+          aiStatus.textContent = progressText(t(pageKey('reading_landing_page', kinds)))(job);
         }
       })
         .then(function (payload) {
           if (landingPage.url !== url) return;   // editor moved on
           // Read ahead of time, and the server did not (it is busy with another, or this page failed a moment ago) or it failed: nothing was
-          // asked for, so there is no failure to show. If the editor asked for suggestions meanwhile, the page is read now, the ordinary way.
-          if (quiet && ((payload.success && payload.none) || (!payload.success && !landingPage.reviewWanted))) {
+          // asked for, so there is no failure to show. If the editor asked for suggestions meanwhile, the pages are read now, the ordinary
+          // way: all of them in order, not only the first that the read ahead of time tried (2026-12-04).
+          if (quiet && ((payload.success && payload.none) || !payload.success)) {
             var wanted = landingPage.reviewWanted;
             landingPage = { url: '', status: 'idle', extract: null };
             flow('landing', 'none', '');
@@ -2266,22 +2300,31 @@
             }
           } else {
             landingPage.status = 'failed';
-            flow('landing', 'failed', t('flow_landing_failed'));
+            flow('landing', 'failed', t(pageKey('flow_landing_failed', kinds)));
             var why = firstErrorMessage(payload.error);
-            landingNotice(why ? t('landing_notice_failed', { reason: /[.!?]$/.test(why) ? why : why + '.' }) : t('landing_notice_failed_plain'),
+            landingNotice(why ? t(pageKey('landing_notice_failed', kinds), { reason: /[.!?]$/.test(why) ? why : why + '.' })
+              : t(pageKey('landing_notice_failed_plain', kinds)),
               t('landing_retry'), function () { readLandingPage(url, true); }, first.field);
             if (rereadButton) rereadButton.hidden = false;   // so that it can be tried again
           }
         })
         .catch(function () {
           if (landingPage.url !== url) return;
+          if (quiet) {   // as above: silent, unless the editor has asked meanwhile; then the ordinary read
+            var wanted = landingPage.reviewWanted;
+            landingPage = { url: '', status: 'idle', extract: null };
+            flow('landing', 'none', '');
+            handled = true;
+            if (wanted) readLandingPage(url, false, false);
+            return;
+          }
           landingPage.status = 'failed';
-          if (!quiet) landingNotice(t('landing_notice_failed_plain'), t('landing_retry'), function () { readLandingPage(url, true); }, first.field);
+          landingNotice(t(pageKey('landing_notice_failed_plain', kinds)), t('landing_retry'), function () { readLandingPage(url, true); }, first.field);
         })
         .then(function () {
           if (handled || landingPage.url !== url) return;
-          if (quiet) {
-            if (!landingPage.reviewWanted) return;   // read ahead of time and nobody has asked: done
+          if (quiet) {   // read ahead of time and it worked
+            if (!landingPage.reviewWanted) return;   // nobody has asked: done
             suggestionNotice.setBusy('');
             runAiCheck(false);                       // the editor asked while it was read
             return;
@@ -2320,7 +2363,7 @@
       // A click waits too (2026-10-01): a review without the page gave
       // only a title suggestion. The read starts the review itself.
       if (landingPage.status === 'reading') {
-        aiStatus.textContent = t('reading_landing_page');
+        aiStatus.textContent = t(pageKey('reading_landing_page', landingPage.kinds));
         landingPage.reviewWanted = true;   // a read made ahead of time then runs the review when it is done
         return;
       }
@@ -2512,6 +2555,7 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
       firstErrorMessage: firstErrorMessage,
+      pageKey: pageKey,
       pageCandidates: pageCandidates,
       readPageStillFirst: readPageStillFirst,
       addressChanges: addressChanges,

@@ -27,7 +27,10 @@ from ckanext.ai_metadata.llm.contracts import (
 # AI instructions page (what the catalogue wants to say goes here, even where it differs from this text). What
 # cannot be edited away is technical and sits elsewhere: the answer is requested as JSON that follows a schema
 # (response_format), and the request itself, the material, carries the facts this text refers to
-# (field_guidance, owner_organisation, catalogue_name, markdown, the landing page).
+# (field_guidance, owner_organisation, catalogue_name, markdown, the landing page). One rule goes with the material
+# too (0.4.1): with a page, PAGE_SCOPE_RULE, last, that the form keeps its place, period and subject against the page.
+# The text below is part of every prepared review's cache key (the request carries the instructions in use): a change
+# to it makes `review-all` prepare the whole catalogue again. test_the_default_instructions_are_unchanged guards it.
 DEFAULT_REVIEW_INSTRUCTIONS = """You review metadata for a data catalogue and suggest improvements. Answer only with
 JSON that follows the given schema.
 
@@ -155,6 +158,23 @@ _PAGE_NAMES = {
 }
 
 
+# Sent with every page, whatever the catalogue's own instructions say (2026-12-04): a documentation page about every Swedish
+# election made the AI turn a dataset on one municipality's elections since 1994 into one on all elections since 2002.
+# Placed last, after the material, and named as going before the instructions: in the browser test of 0.4.1 the rule
+# came before the page and Haiku followed the default instructions' "the landing page above all" instead. Its hash is
+# part of every page review's cache key (cache.review_digest), so a change to it makes such reviews again.
+PAGE_SCOPE_RULE = (
+    "\nThe page and the form. The form, the metadata above, says what this dataset is: its place, its period and its "
+    "subject. The page may cover more than this dataset, for example a whole country where the dataset covers one town, "
+    "or more years than the dataset has. This rule goes before every other instruction, also before using the page above "
+    "all: use from the page only what concerns this dataset as the form describes it. No suggestion may widen or change "
+    "the form's place, period or subject, in the title, the description, the keywords or a theme. Where the page says "
+    "something else, keep the form's in every suggestion and ask the editor in questions_for_editor instead. Before you "
+    "answer, check every suggestion against the form's place, period and subject, and correct or leave out one that does "
+    "not keep them.\n"
+)
+
+
 def _landing_page_extract_block(extract: LandingPageExtract, kind: str = "landing") -> str:
     """Embed an already-read page as clearly fenced, untrusted DATA.
 
@@ -226,6 +246,7 @@ def user_prompt(
         + landing_page_instruction
         + "\n"
         + json.dumps(payload, ensure_ascii=False, indent=2)
+        + (PAGE_SCOPE_RULE if landing_page_instruction else "")
     )
 
 

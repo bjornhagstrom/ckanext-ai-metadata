@@ -354,6 +354,36 @@ def test_a_review_is_not_shared_between_datasets_or_with_and_without_the_page():
         cache.review_digest(dict(request, landing_page_extract={"summary": "x"}), "m", "d1")
 
 
+def test_a_review_made_with_a_page_before_the_scope_rule_is_not_reused():
+    # 0.4.1: such a review may have widened the dataset on the page's word. Without a page, the digest is as before.
+    import hashlib
+    import json
+
+    def before(request):   # the digest of 0.4.0
+        body = {k: v for k, v in request.items() if k != "landing_page_extract"}
+        body["with_landing_page_extract"] = bool(request.get("landing_page_extract"))
+        text = json.dumps({"request": body, "model": "m", "package": "d1"}, sort_keys=True, ensure_ascii=False)
+        return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+    with_page = {"title": "A", "landing_page_url": "https://example.org/"}
+    extract_only = {"title": "A", "landing_page_url": "", "landing_page_extract": {"summary": "x"}}
+    without = {"title": "A", "landing_page_url": ""}
+    assert cache.review_digest(with_page, "m", "d1") != before(with_page)
+    assert cache.review_digest(extract_only, "m", "d1") != before(extract_only)
+    assert cache.review_digest(without, "m", "d1") == before(without)
+
+
+def test_a_new_wording_of_the_scope_rule_makes_page_reviews_again(monkeypatch):
+    from ckanext.ai_metadata.llm import prompts
+
+    with_page = {"title": "A", "landing_page_url": "https://example.org/"}
+    without = {"title": "A", "landing_page_url": ""}
+    first = cache.review_digest(with_page, "m", "d1"), cache.review_digest(without, "m", "d1")
+    monkeypatch.setattr(prompts, "PAGE_SCOPE_RULE", prompts.PAGE_SCOPE_RULE + " ")
+    assert cache.review_digest(with_page, "m", "d1") != first[0]
+    assert cache.review_digest(without, "m", "d1") == first[1]
+
+
 def test_a_review_is_tried_again_after_a_rate_limit(monkeypatch):
     class Limited(Exception):
         status_code = 429

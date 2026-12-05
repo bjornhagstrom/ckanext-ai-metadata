@@ -269,7 +269,7 @@ def prepare_landing_page(context, data_dict):
             checked.append({"url": str(validated), "kind": page["kind"]})
     if not checked:
         raise toolkit.ValidationError(
-            {"url": [_("The landing page must be a public https address.")]}
+            {"url": [_("The page must be a public https address.")]}
         )
     return {"kind": "landing", "url": checked[0]["url"], "pages": checked, "language": _metadata_language()}
 

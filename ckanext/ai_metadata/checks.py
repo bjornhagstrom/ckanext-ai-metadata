@@ -9,7 +9,7 @@ and has a Test button). Nothing here calls the AI and no key is ever shown.
 from ckan import model as ckan_model
 from ckan.plugins import toolkit
 
-from ckanext.ai_metadata.localization import _
+from ckanext.ai_metadata.localization import _, ungettext
 
 OK, WARN, ERROR = "ok", "warning", "error"
 
@@ -145,7 +145,7 @@ def _pages(profile):
     shown = ", ".join("%s (%s)" % (profile.label(n) if n != pages.DISTRIBUTION else _("access address of a distribution"), n)
                       for n in found)
     return [_check("pages", OK, title,
-                   _("The AI reads the first address it finds in: %s. One page per review.") % shown)]
+                   _("The AI reads the first address in these fields that can be read: %s. One page per review.") % shown)]
 
 
 def _landing_page(profile, dataset_fields=None):
@@ -252,7 +252,12 @@ def _background():
     if setting == "off":
         return [_check("background", OK, title, _("Off: AI requests run in the page."))]
     if workers:
-        detail = _("%d worker(s) listening, %d request(s) waiting, %d prepared review(s).") % (workers, waiting, prepared)
+        # Three sentences, each with its own count (2026-12-04: "1 workers" read badly). {count}, not %d: Flask-Babel's
+        # ngettext formats the text itself with % {"num": n}, which fails on %d and left the page in English.
+        detail = " ".join([
+            ungettext("{count} worker listening.", "{count} workers listening.", workers).format(count=workers),
+            ungettext("{count} request waiting.", "{count} requests waiting.", waiting).format(count=waiting),
+            ungettext("{count} prepared review.", "{count} prepared reviews.", prepared).format(count=prepared)])
         quietest = max(silences)
         detail += " " + (_("The worker that has been silent longest showed a sign of life %(seconds)d s ago; one silent "
                            "for more than %(limit)d s counts as gone, so a worker that died without saying so (with its "

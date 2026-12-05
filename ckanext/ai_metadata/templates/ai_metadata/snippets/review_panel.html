@@ -13,7 +13,7 @@
     'field_notes': _('Description'),
     'field_tag_string': _('Keywords'),
     'field_theme': _('Theme'),
-    'landing_page_notice': _('The landing page could not be read this time, so the review is based only on what is in the form. Run the review again if you want the page to be taken into account.'),
+    'landing_page_notice': _('The page about the dataset could not be read this time, so the review is based only on what is in the form. Run the review again if you want the page to be taken into account.'),
     'use_suggestion': _('Use suggestion'),
     'unused_message': _('You have AI suggestions that are not used. What should happen to them?'),
     'unused_save': _('Use them as they are in the panel, and save'),
@@ -79,7 +79,13 @@
     'address_hint_use': _('Use this address'),
     'address_hint_used': _('The address in the form has been changed. Check it before you save.'),
     'reading_landing_page': _('Reading the landing page… the review starts when it is done.'),
+    'reading_documentation_page': _('Reading the documentation… the review starts when it is done.'),
+    'reading_distribution_page': _('Reading the page of a distribution… the review starts when it is done.'),
+    'reading_pages_page': _('Reading a page about the dataset… the review starts when it is done.'),
     'busy_landing_page': _('AI is reading the landing page…'),
+    'busy_documentation_page': _('AI is reading the documentation…'),
+    'busy_distribution_page': _('AI is reading the page of a distribution…'),
+    'busy_pages_page': _('AI is reading a page about the dataset…'),
     'busy_reviewing': _('AI is reviewing the metadata…'),
     'ai_updating': _('AI is generating suggestions…'),
     'ai_running': _('AI is reviewing the metadata…'),
@@ -91,11 +97,24 @@
     'documentation_age': _('Documentation downloaded {age}.'),
     'distribution_age': _('The page of a distribution downloaded {age}.'),
     'flow_landing_reading': _('Downloading the landing page…'),
+    'flow_documentation_reading': _('Downloading the documentation…'),
+    'flow_distribution_reading': _('Downloading the page of a distribution…'),
+    'flow_pages_reading': _('Downloading a page about the dataset…'),
     'flow_landing_needs_https': _('The landing page is only read over https, and this address starts with http://. Change it to the https address to let the AI read the page.'),
+    'flow_documentation_needs_https': _('The documentation is only read over https, and this address starts with http://. Change it to the https address to let the AI read the page.'),
     'flow_landing_use_https': _('Use the https address and read the page'),
     'flow_landing_failed': _('The landing page could not be downloaded. The AI uses only the texts in the form.'),
+    'flow_documentation_failed': _('The documentation could not be downloaded. The AI uses only the texts in the form.'),
+    'flow_distribution_failed': _('The page of the distribution could not be downloaded. The AI uses only the texts in the form.'),
+    'flow_pages_failed': _('None of the pages about the dataset could be downloaded. The AI uses only the texts in the form.'),
     'landing_notice_failed': _('The landing page was not used: {reason} The AI uses only the texts in the form.'),
+    'documentation_notice_failed': _('The documentation was not used: {reason} The AI uses only the texts in the form.'),
+    'distribution_notice_failed': _('The page of the distribution was not used: {reason} The AI uses only the texts in the form.'),
+    'pages_notice_failed': _('No page about the dataset was used: {reason} The AI uses only the texts in the form.'),
     'landing_notice_failed_plain': _('The landing page could not be read. The AI uses only the texts in the form.'),
+    'documentation_notice_failed_plain': _('The documentation could not be read. The AI uses only the texts in the form.'),
+    'distribution_notice_failed_plain': _('The page of the distribution could not be read. The AI uses only the texts in the form.'),
+    'pages_notice_failed_plain': _('None of the pages about the dataset could be read. The AI uses only the texts in the form.'),
     'landing_retry': _('Try again'),
     'flow_landing_none': _('No address of a page about the dataset (landing page or documentation): the AI uses only the texts in the form.'),
     'flow_ai_running': _('AI is analysing…'),
@@ -127,8 +146,8 @@
     <summary>{{ _('How it works') }}</summary>
     <ul>
       <li>{{ _('The completeness check runs by itself and uses no AI.') }}</li>
-      <li>{{ _('AI suggestions: when you press the button, and by themselves when you change a field the AI looks at, such as the landing page, and leave it. If the dataset has a landing page address, the page is downloaded first and read as a source of facts.') }}</li>
-      <li>{{ _('The AI suggests a value for a field only when the texts or the landing page say something about it. A field with nothing to go on gets no suggestion.') }}</li>
+      <li>{{ _('AI suggestions: when you press the button, and by themselves when you change a field the AI looks at, such as the landing page, and leave it. If the dataset has the address of a page about it (its landing page or documentation), the page is downloaded first and read as a source of facts.') }}</li>
+      <li>{{ _('The AI suggests a value for a field only when the texts or the page say something about it. A field with nothing to go on gets no suggestion.') }}</li>
       <li>{{ _('Each suggestion is shown next to the current value. You edit it, then use it; it goes into the form and is saved only when you save the dataset.') }}</li>
     </ul>
     <a href="{{ h.url_for('ai_metadata.help') }}" target="_blank" rel="noopener">{{ _('Read more about how the assistant works') }}</a>
@@ -138,7 +157,7 @@
       <i class="fa fa-lightbulb-o" aria-hidden="true"></i> {{ _('Get AI suggestions') }}
     </button>
     <button type="button" class="btn btn-outline-secondary" data-ai-metadata-reread
-            title="{{ _('Downloads the landing page anew, for when it has changed, and uses the new version for new AI suggestions.') }}">
+            title="{{ _('Downloads the page about the dataset anew (the landing page or the documentation), for when it has changed, and uses the new version for new AI suggestions.') }}">
       <i class="fa fa-refresh" aria-hidden="true"></i> {{ _('Download the page again') }}
     </button>
   </div>

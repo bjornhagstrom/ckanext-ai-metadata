@@ -161,15 +161,20 @@ def test_the_form_level_is_asked_with_the_schema_field_not_its_name(monkeypatch)
 
 
 @pytest.mark.usefixtures("ai_metadata_db")
-def test_background_says_how_long_the_quietest_worker_has_been_silent(monkeypatch):
+def test_background_says_how_long_the_quietest_worker_has_been_silent(monkeypatch, app):
     from ckanext.ai_metadata import jobs, limits
 
     if limits.connection() is None:
         pytest.skip("no Redis")
     monkeypatch.setattr(jobs, "worker_silences", lambda queue_name=jobs.QUEUE: [5, 30])
     found = by_key(checks.run_checks())["background"]
-    assert "2 worker(s) listening" in found["detail"] and found["status"] == checks.OK
+    assert "2 workers listening." in found["detail"] and found["status"] == checks.OK
     assert "30 s ago" in found["detail"] and "more than 90 s" in found["detail"]
+    monkeypatch.setattr(jobs, "worker_silences", lambda queue_name=jobs.QUEUE: [5])
+    assert "1 worker listening." in by_key(checks.run_checks())["background"]["detail"]   # one worker, not "1 workers"
+    with app.flask_app.test_request_context("/", environ_overrides={"CKAN_LANG": "sv"}):
+        swedish = by_key(checks.run_checks())["background"]["detail"]
+    assert "1 bakgrundsprocess lyssnar." in swedish   # translated, not left in English (2026-12-04)
     monkeypatch.setattr(jobs, "worker_silences", lambda queue_name=jobs.QUEUE: [5, 70])
     found = by_key(checks.run_checks())["background"]
     assert found["status"] == checks.WARN and "probably stopped" in found["detail"]   # it missed a beat

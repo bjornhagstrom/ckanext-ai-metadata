@@ -1,14 +1,15 @@
-# Translations template for PROJECT.
+# Translations template for ckanext-ai-metadata.
 # Copyright (C) 2026 ORGANIZATION
-# This file is distributed under the same license as the PROJECT project.
+# This file is distributed under the same license as the ckanext-ai-metadata
+# project.
 # FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: PROJECT VERSION\n"
+"Project-Id-Version: ckanext-ai-metadata VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-03 19:41+0000\n"
+"POT-Creation-Date: 2026-12-05 10:41+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -26,7 +27,7 @@ msgid "Sign in to use the AI."
 msgstr ""
 
 #: ckanext/ai_metadata/actions.py:272 ckanext/ai_metadata/page_fetch.py:96
-msgid "The landing page must be a public https address."
+msgid "The page must be a public https address."
 msgstr ""
 
 #: ckanext/ai_metadata/actions.py:308 ckanext/ai_metadata/actions.py:310
@@ -148,7 +149,9 @@ msgstr ""
 
 #: ckanext/ai_metadata/checks.py:148
 #, python-format
-msgid "The AI reads the first address it finds in: %s. One page per review."
+msgid ""
+"The AI reads the first address in these fields that can be read: %s. One "
+"page per review."
 msgstr ""
 
 #: ckanext/ai_metadata/checks.py:157
@@ -274,12 +277,28 @@ msgstr ""
 msgid "Off: AI requests run in the page."
 msgstr ""
 
-#: ckanext/ai_metadata/checks.py:255
-#, python-format
-msgid "%d worker(s) listening, %d request(s) waiting, %d prepared review(s)."
-msgstr ""
+#: ckanext/ai_metadata/checks.py:258
+#, python-brace-format
+msgid "{count} worker listening."
+msgid_plural "{count} workers listening."
+msgstr[0] ""
+msgstr[1] ""
 
-#: ckanext/ai_metadata/checks.py:257
+#: ckanext/ai_metadata/checks.py:259
+#, python-brace-format
+msgid "{count} request waiting."
+msgid_plural "{count} requests waiting."
+msgstr[0] ""
+msgstr[1] ""
+
+#: ckanext/ai_metadata/checks.py:260
+#, python-brace-format
+msgid "{count} prepared review."
+msgid_plural "{count} prepared reviews."
+msgstr[0] ""
+msgstr[1] ""
+
+#: ckanext/ai_metadata/checks.py:262
 #, python-format
 msgid ""
 "The worker that has been silent longest showed a sign of life %(seconds)d"
@@ -288,51 +307,51 @@ msgid ""
 "until then."
 msgstr ""
 
-#: ckanext/ai_metadata/checks.py:263
+#: ckanext/ai_metadata/checks.py:268
 msgid "the AI service limited us"
 msgstr ""
 
-#: ckanext/ai_metadata/checks.py:263
+#: ckanext/ai_metadata/checks.py:268
 msgid "the AI service stopped answering"
 msgstr ""
 
-#: ckanext/ai_metadata/checks.py:264
+#: ckanext/ai_metadata/checks.py:269
 msgid "requests waited too long for a free place"
 msgstr ""
 
-#: ckanext/ai_metadata/checks.py:264
+#: ckanext/ai_metadata/checks.py:269
 msgid "a person reached their limit"
 msgstr ""
 
-#: ckanext/ai_metadata/checks.py:266
+#: ckanext/ai_metadata/checks.py:271
 #, python-format
 msgid "Limits reached today (%s)."
 msgstr ""
 
-#: ckanext/ai_metadata/checks.py:268
+#: ckanext/ai_metadata/checks.py:273
 msgid ""
 "A worker beats about every 45 s, so one silent this long has probably "
 "stopped."
 msgstr ""
 
-#: ckanext/ai_metadata/checks.py:270
+#: ckanext/ai_metadata/checks.py:275
 msgid "If it has, start it again: ckan -c $CKAN_INI ai-metadata worker"
 msgstr ""
 
-#: ckanext/ai_metadata/checks.py:273
+#: ckanext/ai_metadata/checks.py:278
 msgid "If this is common, use a stronger AI model or plan, or raise the limits."
 msgstr ""
 
-#: ckanext/ai_metadata/checks.py:276
+#: ckanext/ai_metadata/checks.py:281
 #, python-format
 msgid "The AI service has failed repeatedly; requests wait %d seconds."
 msgstr ""
 
-#: ckanext/ai_metadata/checks.py:279
+#: ckanext/ai_metadata/checks.py:284
 msgid "Requests are queued but no worker is listening."
 msgstr ""
 
-#: ckanext/ai_metadata/checks.py:281
+#: ckanext/ai_metadata/checks.py:286
 msgid ""
 "No worker: AI requests run in the page, which is fine for a few editors. "
 "When several work at once (a training session, a large organisation) a "
@@ -424,7 +443,7 @@ msgid "more than {count} choices in all"
 msgstr ""
 
 #: ckanext/ai_metadata/jobs.py:176 ckanext/ai_metadata/jobs.py:188
-#: ckanext/ai_metadata/jobs.py:380
+#: ckanext/ai_metadata/jobs.py:381
 msgid "The AI request failed."
 msgstr ""
 
@@ -432,11 +451,11 @@ msgstr ""
 msgid "Unknown kind of AI request."
 msgstr ""
 
-#: ckanext/ai_metadata/jobs.py:372
+#: ckanext/ai_metadata/jobs.py:373
 msgid "The AI request is no longer there. Start it again."
 msgstr ""
 
-#: ckanext/ai_metadata/jobs.py:382
+#: ckanext/ai_metadata/jobs.py:383
 msgid "The AI request did not finish. Try again."
 msgstr ""
 
@@ -504,22 +523,22 @@ msgstr ""
 
 #: ckanext/ai_metadata/page_fetch.py:98
 msgid ""
-"The landing page is not on a public address (an internal or private "
-"network, or a name that does not exist). Such pages are not read."
+"The page is not on a public address (an internal or private network, or a"
+" name that does not exist). Such pages are not read."
 msgstr ""
 
 #: ckanext/ai_metadata/page_fetch.py:102 ckanext/ai_metadata/page_fetch.py:132
-msgid "The landing page took too long to answer."
+msgid "The page took too long to answer."
 msgstr ""
 
 #: ckanext/ai_metadata/page_fetch.py:107 ckanext/ai_metadata/page_fetch.py:112
 #: ckanext/ai_metadata/page_fetch.py:135
-msgid "The landing page could not be reached."
+msgid "The page could not be reached."
 msgstr ""
 
 #: ckanext/ai_metadata/page_fetch.py:116
 #, python-brace-format
-msgid "The landing page answered with an error ({code})."
+msgid "The page answered with an error ({code})."
 msgstr ""
 
 #: ckanext/ai_metadata/page_fetch.py:120
@@ -529,15 +548,15 @@ msgid ""
 msgstr ""
 
 #: ckanext/ai_metadata/page_fetch.py:123
-msgid "The landing page is not a web page or a text."
+msgid "The page is not a web page or a text."
 msgstr ""
 
 #: ckanext/ai_metadata/page_fetch.py:138
-msgid "The landing page forwards too many times."
+msgid "The page forwards too many times."
 msgstr ""
 
 #: ckanext/ai_metadata/page_fetch.py:243
-msgid "The landing page has no text to read."
+msgid "The page has no text to read."
 msgstr ""
 
 #: ckanext/ai_metadata/pages.py:41
@@ -693,7 +712,7 @@ msgstr ""
 
 #: ckanext/ai_metadata/llm/assistant.py:197
 #: ckanext/ai_metadata/llm/assistant.py:236
-msgid "The landing page could not be read."
+msgid "The page could not be read."
 msgstr ""
 
 #: ckanext/ai_metadata/llm/assistant.py:217
@@ -902,7 +921,7 @@ msgstr ""
 
 #: ckanext/ai_metadata/templates/ai_metadata/help.html:14
 #: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:31
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:88
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:94
 msgid "AI suggestions"
 msgstr ""
 
@@ -1049,7 +1068,10 @@ msgid ""
 "format is asked for separately in every request, and each request also "
 "carries the material to judge: the dataset, the help text of each field, "
 "the name of the catalogue and its organisation, and whether Markdown may "
-"be used. Mention them here to say how to use them."
+"be used. Mention them here to say how to use them. With a page about the "
+"dataset goes one more rule, which stays whatever this text says: the form"
+" keeps the place, period and subject it gives, and where the page "
+"disagrees, the AI asks the editor."
 msgstr ""
 
 #: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:15
@@ -1122,7 +1144,7 @@ msgid "Trial with the text in the form (nothing is saved)"
 msgstr ""
 
 #: ckanext/ai_metadata/templates/ai_metadata/admin/ai_instructions.html:58
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:107
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:126
 #, python-brace-format
 msgid "Why: {reason}"
 msgstr ""
@@ -1433,9 +1455,9 @@ msgstr ""
 
 #: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:16
 msgid ""
-"The landing page could not be read this time, so the review is based only"
-" on what is in the form. Run the review again if you want the page to be "
-"taken into account."
+"The page about the dataset could not be read this time, so the review is "
+"based only on what is in the form. Run the review again if you want the "
+"page to be taken into account."
 msgstr ""
 
 #: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:17
@@ -1722,217 +1744,317 @@ msgid "Reading the landing page… the review starts when it is done."
 msgstr ""
 
 #: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:82
-msgid "AI is reading the landing page…"
+msgid "Reading the documentation… the review starts when it is done."
 msgstr ""
 
 #: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:83
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:85
-msgid "AI is reviewing the metadata…"
+msgid "Reading the page of a distribution… the review starts when it is done."
 msgstr ""
 
 #: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:84
-msgid "AI is generating suggestions…"
+msgid "Reading a page about the dataset… the review starts when it is done."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:85
+msgid "AI is reading the landing page…"
 msgstr ""
 
 #: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:86
-msgid "The AI review could not be completed."
+msgid "AI is reading the documentation…"
 msgstr ""
 
 #: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:87
+msgid "AI is reading the page of a distribution…"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:88
+msgid "AI is reading a page about the dataset…"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:89
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:91
+msgid "AI is reviewing the metadata…"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:90
+msgid "AI is generating suggestions…"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:92
+msgid "The AI review could not be completed."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:93
 #, python-brace-format
 msgid "The AI review could not be completed: {error}"
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:89
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:95
 msgid ""
 "The AI review is complete. Read and assess the suggestions before you "
 "change anything."
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:90
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:96
 #, python-brace-format
 msgid "Landing page downloaded {age}."
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:91
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:97
 #, python-brace-format
 msgid "Documentation downloaded {age}."
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:92
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:98
 #, python-brace-format
 msgid "The page of a distribution downloaded {age}."
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:93
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:99
 msgid "Downloading the landing page…"
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:94
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:100
+msgid "Downloading the documentation…"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:101
+msgid "Downloading the page of a distribution…"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:102
+msgid "Downloading a page about the dataset…"
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:103
 msgid ""
 "The landing page is only read over https, and this address starts with "
 "http://. Change it to the https address to let the AI read the page."
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:95
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:104
+msgid ""
+"The documentation is only read over https, and this address starts with "
+"http://. Change it to the https address to let the AI read the page."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:105
 msgid "Use the https address and read the page"
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:96
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:106
 msgid ""
 "The landing page could not be downloaded. The AI uses only the texts in "
 "the form."
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:97
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:107
+msgid ""
+"The documentation could not be downloaded. The AI uses only the texts in "
+"the form."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:108
+msgid ""
+"The page of the distribution could not be downloaded. The AI uses only "
+"the texts in the form."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:109
+msgid ""
+"None of the pages about the dataset could be downloaded. The AI uses only"
+" the texts in the form."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:110
 #, python-brace-format
 msgid ""
 "The landing page was not used: {reason} The AI uses only the texts in the"
 " form."
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:98
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:111
+#, python-brace-format
+msgid ""
+"The documentation was not used: {reason} The AI uses only the texts in "
+"the form."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:112
+#, python-brace-format
+msgid ""
+"The page of the distribution was not used: {reason} The AI uses only the "
+"texts in the form."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:113
+#, python-brace-format
+msgid ""
+"No page about the dataset was used: {reason} The AI uses only the texts "
+"in the form."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:114
 msgid ""
 "The landing page could not be read. The AI uses only the texts in the "
 "form."
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:99
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:115
+msgid ""
+"The documentation could not be read. The AI uses only the texts in the "
+"form."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:116
+msgid ""
+"The page of the distribution could not be read. The AI uses only the "
+"texts in the form."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:117
+msgid ""
+"None of the pages about the dataset could be read. The AI uses only the "
+"texts in the form."
+msgstr ""
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:118
 msgid "Try again"
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:100
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:119
 msgid ""
 "No address of a page about the dataset (landing page or documentation): "
 "the AI uses only the texts in the form."
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:101
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:120
 msgid "AI is analysing…"
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:102
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:121
 msgid "The AI has answered."
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:103
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:122
 msgid "The AI analysis did not succeed."
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:104
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:123
 msgid ""
 "Read the suggestions and use the ones you want. Nothing is saved until "
 "you save the dataset."
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:105
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:124
 msgid "No suggestions to use this time."
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:106
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:125
 msgid "There is no address of a page about the dataset in the form."
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:108
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:127
 msgid "Waiting for its turn with the AI…"
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:109
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:128
 #, python-brace-format
 msgid "Waiting in line: {count} before you…"
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:110
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:129
 #, python-brace-format
 msgid "The AI service asked us to wait. Trying again in {seconds} s…"
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:111
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:130
 msgid "The AI did not answer in time. Try again."
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:112
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:131
 msgid "The connection was lost. Try again."
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:113
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:132
 #, python-brace-format
 msgid "Suggestions prepared {time}. Press the button for new ones."
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:119
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:138
 msgid "Review metadata"
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:122
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:141
 #, python-brace-format
 msgid ""
 "Ask the AI for suggestions for the title, description, keywords and "
 "theme, and for: {fields}."
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:123
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:142
 msgid "Ask the AI for suggestions for the title, description, keywords and theme."
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:124
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:143
 msgid ""
 "Only these fields are sent to the AI service. No suggestion is saved or "
 "used by itself: you read and approve each one."
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:127
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:146
 msgid "How it works"
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:129
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:148
 msgid "The completeness check runs by itself and uses no AI."
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:130
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:149
 msgid ""
 "AI suggestions: when you press the button, and by themselves when you "
 "change a field the AI looks at, such as the landing page, and leave it. "
-"If the dataset has a landing page address, the page is downloaded first "
-"and read as a source of facts."
+"If the dataset has the address of a page about it (its landing page or "
+"documentation), the page is downloaded first and read as a source of "
+"facts."
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:131
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:150
 msgid ""
-"The AI suggests a value for a field only when the texts or the landing "
-"page say something about it. A field with nothing to go on gets no "
-"suggestion."
+"The AI suggests a value for a field only when the texts or the page say "
+"something about it. A field with nothing to go on gets no suggestion."
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:132
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:151
 msgid ""
 "Each suggestion is shown next to the current value. You edit it, then use"
 " it; it goes into the form and is saved only when you save the dataset."
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:134
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:153
 msgid "Read more about how the assistant works"
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:138
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:157
 msgid "Get AI suggestions"
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:141
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:160
 msgid ""
-"Downloads the landing page anew, for when it has changed, and uses the "
-"new version for new AI suggestions."
+"Downloads the page about the dataset anew (the landing page or the "
+"documentation), for when it has changed, and uses the new version for new"
+" AI suggestions."
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:142
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:161
 msgid "Download the page again"
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:155
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:174
 msgid "Rule check"
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:156
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:175
 msgid ""
 "The catalogue's rules, checked without AI against the form as it is now: "
 "what is missing or needs looking at. It updates when you change a field "

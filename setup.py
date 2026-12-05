@@ -19,7 +19,7 @@ def long_description():
 
 setup(
     name="ckanext-ai-metadata",
-    version="0.4.0",
+    version="0.4.1",
     description=(
         "AI suggestions for better dataset metadata in the CKAN dataset form, approved by an editor, with a rule check"
     ),

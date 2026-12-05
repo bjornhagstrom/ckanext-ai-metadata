@@ -1042,6 +1042,24 @@ test('matchLanguage follows the server rule (language_codes.py)', () => {
 }
 
 {
+  const { pageKey, t: translate } = require('../../assets/js/review.js');
+  require('node:test')('a failed read names the page that failed, not always the landing page', () => {
+    assert.equal(translate(pageKey('flow_landing_failed', ['documentation'])),
+      'The documentation could not be downloaded. The AI uses only the texts in the form.');
+    assert.equal(pageKey('flow_landing_failed', ['landing']), 'flow_landing_failed');
+    assert.equal(pageKey('flow_landing_failed', []), 'flow_landing_failed');
+    assert.equal(pageKey('flow_landing_failed', ['documentation', 'documentation']), 'flow_documentation_failed');
+    assert.equal(pageKey('flow_landing_failed', ['landing', 'documentation']), 'flow_pages_failed');
+    assert.equal(pageKey('landing_notice_failed', ['distribution']), 'distribution_notice_failed');
+    assert.equal(pageKey('reading_landing_page', ['documentation']), 'reading_documentation_page');
+    assert.equal(pageKey('busy_landing_page', ['landing', 'distribution']), 'busy_pages_page');
+    // No text of its own for a distribution's https step (its address is not in the form): the landing page's is kept.
+    assert.equal(pageKey('flow_landing_needs_https', ['distribution']), 'flow_landing_needs_https');
+    assert.equal(pageKey('flow_landing_needs_https', ['documentation']), 'flow_documentation_needs_https');
+  });
+}
+
+{
   const { landingPageExtractKey: extractKey } = require('../../assets/js/review.js');
   require('node:test')('a review stays current when an address is added after the page that was read', () => {
     const read = { url: 'https://example.org/a', status: 'ready', extract: { summary: 's' }, page: { url: 'https://example.org/a' } };
