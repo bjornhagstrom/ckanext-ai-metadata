@@ -492,15 +492,16 @@ def test_the_help_page_is_served_in_both_languages(app):
 
 def test_the_worker_command_starts_a_real_worker_with_a_one_minute_time_to_live(monkeypatch):
     """rq 1.16 (CKAN 2.11) refuses ``worker_ttl`` and calls it ``default_worker_ttl``; rq 2 (CKAN 2.12) has
-    ``worker_ttl``. The command must start on both (install test 2026-12-01: it crashed on 2.11). CKAN's real Worker
-    is made; only its work loop is replaced."""
+    ``worker_ttl``. The command must start on all of them (install test 2026-12-01: it crashed on 2.11). rq 1.11
+    (CKAN 2.10) keeps the value only as ``default_worker_ttl``. CKAN's real Worker is made; only its work loop is
+    replaced."""
     from click.testing import CliRunner
 
     from ckanext.ai_metadata.cli import worker
 
     seen = {}
     monkeypatch.setattr("ckan.lib.jobs.Worker.work",
-                        lambda self, burst=False: seen.update(ttl=self.worker_ttl, burst=burst,
+                        lambda self, burst=False: seen.update(ttl=getattr(self, "worker_ttl", None) or self.default_worker_ttl, burst=burst,
                                                               queues=[q.name.split(":")[-1] for q in self.queues]))
     result = CliRunner().invoke(worker, ["--burst"])
     assert result.exit_code == 0, result.output
@@ -519,3 +520,12 @@ def test_queue_shows_how_long_the_worker_silent_longest_has_been(monkeypatch):
     lines = result.output.splitlines()
     assert "2 worker(s) (silent longest: 70 s)" in lines[0]
     assert lines[1].rstrip().endswith("0 worker(s)")
+
+
+def test_the_result_of_a_job_is_read_as_a_method_or_a_property():
+    """rq 1.12 and later (CKAN 2.11, 2.12) have ``return_value()``; rq 1.11 (CKAN 2.10) a property of the same name."""
+    from types import SimpleNamespace
+
+    assert jobs._return_value(SimpleNamespace(return_value=lambda: {"ok": True})) == {"ok": True}
+    assert jobs._return_value(SimpleNamespace(return_value={"ok": True})) == {"ok": True}
+    assert jobs._return_value(SimpleNamespace(return_value=None)) is None

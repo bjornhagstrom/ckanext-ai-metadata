@@ -168,10 +168,13 @@ PAGE_SCOPE_RULE = (
     "subject. The page may cover more than this dataset, for example a whole country where the dataset covers one town, "
     "or more years than the dataset has. This rule goes before every other instruction, also before using the page above "
     "all: use from the page only what concerns this dataset as the form describes it. No suggestion may widen or change "
-    "the form's place, period or subject, in the title, the description, the keywords or a theme. Where the page says "
+    "the form's place, period or subject, in the title, the description, the keywords or a theme. The form's title names "
+    "the subject: a suggested title keeps the words of the form's title that say what the data is about (in 'Tenure – "
+    "Statistics for the districts', 'Tenure'). A title that names only the series, collection or source the page is "
+    "about leaves the subject out and widens it. Where the page says "
     "something else, keep the form's in every suggestion and ask the editor in questions_for_editor instead. Before you "
     "answer, check every suggestion against the form's place, period and subject, and correct or leave out one that does "
-    "not keep them.\n"
+    "not keep them; a suggested title without the subject of the form's title is left out.\n"
 )
 
 

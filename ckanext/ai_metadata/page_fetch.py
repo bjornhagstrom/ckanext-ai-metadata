@@ -8,6 +8,7 @@ The address comes from an editor, so the fetch is as careful as the link check's
 every hop of a redirect), a time limit, a size limit, and only text and HTML.
 """
 import codecs
+import http.client
 import ipaddress
 import logging
 import re
@@ -17,6 +18,7 @@ from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 
 import requests
+import urllib3
 from ckan.plugins import toolkit
 
 from ckanext.ai_metadata.localization import _
@@ -122,20 +124,38 @@ def fetch_html(url, language=None, html_only=False):
             if kind and kind not in _TEXT_TYPES:
                 raise PageFetchError(_("The page is not a web page or a text."))
             body = bytearray()
+            read = _reader(response.raw)
             while len(body) <= MAX_BYTES:
-                # One read of whatever has arrived (not "wait for 64 kB"), so the time limit is checked often.
-                chunk = response.raw.read1(65536, decode_content=True)
+                chunk = read()
                 if not chunk:
                     break
                 body.extend(chunk)
                 if time.monotonic() - started > TOTAL_SECONDS:
                     raise PageFetchError(_("The page took too long to answer."))
             return _decode(bytes(body[:MAX_BYTES]), response.headers.get("Content-Type") or "")
-        except requests.RequestException as error:
+        except (requests.RequestException, urllib3.exceptions.HTTPError, http.client.HTTPException, OSError) as error:
+            # The body is read from urllib3 directly, so its own errors (a server that goes silent halfway) come here too;
+            # on urllib3 1.26 (CKAN 2.10) it is read from http.client under it, whose errors are http.client's and
+            # the socket's (a timeout, a reset connection).
             raise PageFetchError(_("The page could not be reached.")) from error
         finally:
             response.close()
     raise PageFetchError(_("The page forwards too many times."))
+
+
+def _reader(raw):
+    """One read of whatever has arrived (not "wait for 64 kB"), so the time limit is checked often, also against a server that
+    sends a byte at a time. urllib3 has ``read1`` from 2.2 (CKAN 2.11 and later). urllib3 1.26 (CKAN 2.10) has not, so the
+    body is read with ``read1`` of the ``http.client`` response it wraps; that skips urllib3's decoding, which is not needed
+    when the body is not compressed (the request asks for ``identity``). Only a compressed body on an older urllib3 is read
+    8 kB at a time, which waits until 8 kB have arrived."""
+    if hasattr(raw, "read1"):
+        return lambda: raw.read1(65536, decode_content=True)
+    plain = (raw.headers.get("Content-Encoding") or "identity").strip().lower() == "identity"
+    inner = getattr(raw, "_fp", None)
+    if plain and hasattr(inner, "read1"):
+        return lambda: inner.read1(65536)
+    return lambda: raw.read(8192, decode_content=True)
 
 
 def _decode(body, content_type):

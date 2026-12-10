@@ -33,8 +33,9 @@ PREFIX = "ckanext.ai_metadata."
 MODES = ("auto", "schema_file", "scheming", "ckan_core")
 
 # Recommended when a schema says nothing: the fields most portals have. Only those the schema
-# actually has are used.
-DEFAULT_RECOMMENDED_FIELDS = ("tag_string", "license_id", "url")
+# actually has are used. The description is among them: without it an empty description went unremarked while a
+# short one was flagged (browser test on CKAN 2.10, 2026-12-10).
+DEFAULT_RECOMMENDED_FIELDS = ("notes", "tag_string", "license_id", "url")
 
 def ckan_core_schema():
     """CKAN's own dataset fields, for a portal with no schema at all. Labels per language (``in_languages``): a page shows
@@ -54,7 +55,7 @@ def ckan_core_schema():
         "resource_fields": [],
         "ai_metadata": {
             "name": "ckan_core",
-            "recommended_fields": ["tag_string", "license_id", "url"],
+            "recommended_fields": list(DEFAULT_RECOMMENDED_FIELDS),
         },
     }
 
@@ -94,10 +95,15 @@ def build_profile(
 
     recommended = settings.get("recommended_fields")
     if recommended is None:
+        # The defaults go by the core field a multilingual one holds (notes_translated is notes), and the description
+        # is the schema's description field, whatever it is called.
+        core_present = present | {name[: -len("_translated")] for name in present if name.endswith("_translated")}
+        description = setting("description_field", "notes")
+        defaults = [description if name == "notes" else name for name in DEFAULT_RECOMMENDED_FIELDS]
         recommended = [
             f["field_name"] for f in dataset_fields
             if f.get("field_level") == "recommended" and not f["field_name"].endswith("_translated")
-        ] or [f for f in DEFAULT_RECOMMENDED_FIELDS if f in present]
+        ] or [name for name in defaults if name in core_present]
 
     theme_field = setting("theme_field", "theme" if "theme" in present else None)
     keywords_field = setting("keywords_field", "tag_string" if "tag_string" in present else None)

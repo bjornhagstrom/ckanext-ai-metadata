@@ -3,6 +3,41 @@
 All notable changes to this project will be documented in this file. The format
 is based on Keep a Changelog, and the project follows Semantic Versioning.
 
+## [0.4.2] - 2026-12-10
+
+### Added
+
+- **CKAN 2.10.** The assistant runs on the newest CKAN 2.10, and the test suite runs there too. Two things worked only
+  with the libraries of CKAN 2.11 and later: reading the result of a finished AI request (rq 1.11) and reading a landing
+  page (urllib3 1.26). On CKAN 2.10 a page is read as it arrives too, so the time and size limits are the same.
+
+### Fixed
+
+- **An empty description is a finding.** On a portal without a schema (CKAN's own fields), or with a schema that marks
+  no fields as recommended, a short description was flagged but an empty one was not. The description is now among the
+  fields recommended by default (`notes`, `tag_string`, `license_id`, `url`).
+- **A title keeps its subject when a page covers a whole series.** For "Tenure – Statistics for the districts" with a
+  page about all the districts' statistics, the AI suggested the series' title alone, every time. The rule that goes
+  with a page now says that a suggested title keeps the words of the form's title that name the subject, and the AI
+  leaves out one that does not. Measured with Claude Haiku, 11 reviews of three such datasets: none widened (before
+  the change, 3 of 3 for one of them).
+- **"Try on a dataset" takes part of a title.** The field's list offers the typed text first, so a quick Enter tried
+  "bicycle" and found no dataset. One dataset whose name or title has the text is now the one tried; several are
+  listed to choose from.
+- **The trial names the fields as the form does** ("Description", not `notes`).
+- **A page that stops sending halfway is an error with a reason.** The body is read from urllib3 directly, and its own
+  errors were not caught: the request failed without saying why.
+- **The test of the time limit for a slow page measured nothing:** with a limit of one second the fetch stopped before
+  it asked. It now waits for a page that sends a byte at a time.
+
+### Upgrading from 0.4.1
+
+Nothing to run. The rule that goes with a page has changed, so a review made with a page is not reused: it is made again
+when the editor asks, and the next `review-all` prepares it again, one AI call for each dataset with a page. So is a
+review of a dataset with an empty description on a portal without a schema, or whose schema marks no recommended
+fields, since the empty description is now a finding the AI is told about. Other reviews of datasets without a page are
+kept. The default AI instructions are unchanged.
+
 ## [0.4.1] - 2026-12-04
 
 ### Fixed

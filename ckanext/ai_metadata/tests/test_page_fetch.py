@@ -44,6 +44,7 @@ class _Handler(BaseHTTPRequestHandler):
             "/redirect-to-http": (302, "text/html", b""),
             "/redirect-without-location": (302, "text/html", b""),
             "/drip": (200, "text/html", b"<p>" + b"slow " * 40 + b"</p>"),
+            "/stall": (200, "text/html", b"<p>" + b"half " * 200 + b"</p>"),
         }
         status, kind, body = routes.get(self.path, (404, "text/html", b""))
         self.send_response(status)
@@ -56,6 +57,11 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
+        if self.path == "/stall":   # half the body, then silence
+            self.wfile.write(body[:len(body) // 2])
+            self.wfile.flush()
+            time.sleep(5)
+            return
         if self.path == "/drip":
             for index in range(len(body)):
                 self.wfile.write(body[index:index + 1])
@@ -143,11 +149,25 @@ def test_a_menu_left_open_does_not_hide_the_content():
 
 
 def test_a_slow_server_is_given_up_on_at_the_time_limit(server, monkeypatch):
-    monkeypatch.setattr(page_fetch, "TOTAL_SECONDS", 1.0)
+    """/drip sends a byte every 0.05 s, about 10 s in all, so the socket's own timeout never fires. (With a limit of 1 s the fetch
+    stopped before it asked, and the test measured nothing; 2026-12-10.)"""
+    monkeypatch.setattr(page_fetch, "TOTAL_SECONDS", 3.0)
     started = time.monotonic()
-    with pytest.raises(page_fetch.PageFetchError):
+    with pytest.raises(page_fetch.PageFetchError) as error:
         page_fetch.fetch_html(server + "/drip")
-    assert time.monotonic() - started < 4
+    assert "too long" in str(error.value)
+    assert time.monotonic() - started < 5
+
+
+def test_a_page_that_goes_silent_halfway_is_an_error_with_a_reason(server, monkeypatch):
+    """The read timeout fires in the middle of the body. On urllib3 2 that is urllib3's error, on urllib3 1.26 (CKAN 2.10,
+    read from http.client under it) the socket's; both are "could not be reached", not an error without a reason."""
+    monkeypatch.setattr(page_fetch, "TOTAL_SECONDS", 2.5)
+    started = time.monotonic()
+    with pytest.raises(page_fetch.PageFetchError) as error:
+        page_fetch.fetch_html(server + "/stall")
+    assert "could not be reached" in str(error.value) or "too long" in str(error.value)
+    assert time.monotonic() - started < 4.5
 
 
 def test_a_redirect_to_http_or_without_a_location_is_an_error(server):
@@ -369,3 +389,34 @@ def test_a_read_ahead_uses_the_portals_own_fetch_only_and_a_short_limit(monkeypa
     with pytest.raises(toolkit.ValidationError):
         actions.execute_landing_page(_ahead_spec())
     assert "service" not in seen
+
+
+def _raw(*attributes, encoding=None, inner=True):
+    raw = Mock(spec=["read", "headers", "_fp", *attributes])
+    raw.headers = {"Content-Encoding": encoding} if encoding else {}
+    raw._fp = Mock(spec=["read1"]) if inner else None
+    return raw
+
+
+def test_a_body_with_read1_is_read_as_it_arrives():
+    raw = _raw("read1")
+    raw.read1.return_value = b"text"
+    assert page_fetch._reader(raw)() == b"text"
+    raw.read1.assert_called_once_with(65536, decode_content=True)
+    raw.read.assert_not_called()
+
+
+def test_without_read1_a_plain_body_is_read_as_it_arrives_from_the_inner_response():
+    """urllib3 1.26 (CKAN 2.10) has no ``read1``; http.client's response under it has."""
+    raw = _raw()
+    raw._fp.read1.return_value = b"text"
+    assert page_fetch._reader(raw)() == b"text"
+    raw._fp.read1.assert_called_once_with(65536)
+    raw.read.assert_not_called()
+
+
+@pytest.mark.parametrize("raw", [_raw(encoding="gzip"), _raw(inner=False)], ids=["compressed", "no inner response"])
+def test_without_read1_a_compressed_body_is_read_in_small_decoded_pieces(raw):
+    raw.read.return_value = b"text"
+    assert page_fetch._reader(raw)() == b"text"
+    raw.read.assert_called_once_with(8192, decode_content=True)

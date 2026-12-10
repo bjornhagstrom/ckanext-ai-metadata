@@ -177,6 +177,34 @@ def _dataset_id(text):
     return text
 
 
+def _matching_datasets(context, text):
+    """The datasets whose name or title holds the typed text, at most six (CKAN's own completion). The field's list offers
+    the typed text itself first, so a click or Enter at once tries a part of a title (browser test 2026-12-10)."""
+    text = (text or "").strip()
+    if not text:
+        return []
+    try:
+        return toolkit.get_action("package_autocomplete")(context, {"q": text, "limit": 6})
+    except (toolkit.NotAuthorized, toolkit.ValidationError):
+        return []
+
+
+def _trial_labels(suggestions):
+    """What to call the fields of a trial's suggestions: the four the AI suggests for by role, named as the panel names
+    them, else the schema's label; the field's own name when the profile cannot be read (browser test 2026-12-10: the
+    page showed ``notes`` and ``tag_string``)."""
+    from ckanext.ai_metadata.profiles import get_active_profile, suggestion_fields
+
+    try:
+        profile = get_active_profile()
+    except Exception:
+        return {}
+    roles = {field["name"]: field["key"] for field in suggestion_fields(profile)}
+    names = {"title": _("Title"), "notes": _("Description"), "tag_string": _("Keywords"), "theme": _("Theme")}
+    fields = {suggestion.get("field") for suggestion in suggestions or [] if suggestion.get("field")}
+    return {field: names.get(roles.get(field)) or profile.label(field) for field in fields}
+
+
 @blueprint.route("/ckan-admin/ai-metadata/instructions", methods=["GET", "POST"], strict_slashes=False)
 def ai_instructions():
     """The catalogue's own instructions to the AI, for sysadmins (2026-10-03).
@@ -204,10 +232,25 @@ def ai_instructions():
         if step in trials:
             action, name = trials[step]
             dataset_text = toolkit.request.form.get("dataset") or ""
+            dataset_id = _dataset_id(dataset_text)
             try:
-                result = toolkit.get_action(action)(context, {
-                    "id": _dataset_id(dataset_text), "catalogue_instructions": form[name]})
-                trial = {"kind": step, "result": result}
+                if dataset_id:   # an empty field is the trial's own error ("Missing value") below
+                    toolkit.get_action("package_show")(dict(context), {"id": dataset_id})
+            except toolkit.ObjectNotFound:
+                # Not a name or an id: part of a title, as typed. One dataset that matches is the one meant.
+                matches = _matching_datasets(context, dataset_text)
+                if len(matches) == 1:
+                    dataset_id = dataset_text = matches[0]["name"]
+                elif matches:
+                    errors = {"dataset": [_("Several datasets match. Choose one: {names}").format(
+                        names=", ".join("%s (%s)" % (m["title"], m["name"]) for m in matches))]}
+            except toolkit.NotAuthorized:
+                pass   # the trial's own action says so
+            try:
+                if not errors:
+                    result = toolkit.get_action(action)(context, {
+                        "id": dataset_id, "catalogue_instructions": form[name]})
+                    trial = {"kind": step, "result": result, "labels": _trial_labels(result.get("suggestions"))}
             except toolkit.ObjectNotFound:
                 errors = {"dataset": [_("Dataset not found.")]}
             except toolkit.ValidationError as error:

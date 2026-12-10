@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-05 10:41+0000\n"
+"POT-Creation-Date: 2026-12-10 14:28+0000\n"
 "PO-Revision-Date: 2026-10-01 14:23+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: sv\n"
@@ -26,7 +26,7 @@ msgstr "Ogiltigt sidreferat."
 msgid "Sign in to use the AI."
 msgstr "Logga in för att använda AI:n."
 
-#: ckanext/ai_metadata/actions.py:272 ckanext/ai_metadata/page_fetch.py:96
+#: ckanext/ai_metadata/actions.py:272 ckanext/ai_metadata/page_fetch.py:98
 msgid "The page must be a public https address."
 msgstr "Sidan måste vara en publik https-adress."
 
@@ -580,7 +580,7 @@ msgstr ""
 "Adressen '{address}' svarade inte nyss. Kontrollera att den är rätt "
 "stavad."
 
-#: ckanext/ai_metadata/page_fetch.py:98
+#: ckanext/ai_metadata/page_fetch.py:100
 msgid ""
 "The page is not on a public address (an internal or private network, or a"
 " name that does not exist). Such pages are not read."
@@ -588,21 +588,21 @@ msgstr ""
 "Sidan ligger inte på en publik adress (ett internt eller privat nät, "
 "eller ett namn som inte finns). Sådana sidor läses inte."
 
-#: ckanext/ai_metadata/page_fetch.py:102 ckanext/ai_metadata/page_fetch.py:132
+#: ckanext/ai_metadata/page_fetch.py:104 ckanext/ai_metadata/page_fetch.py:134
 msgid "The page took too long to answer."
 msgstr "Sidan svarade inte i tid."
 
-#: ckanext/ai_metadata/page_fetch.py:107 ckanext/ai_metadata/page_fetch.py:112
-#: ckanext/ai_metadata/page_fetch.py:135
+#: ckanext/ai_metadata/page_fetch.py:109 ckanext/ai_metadata/page_fetch.py:114
+#: ckanext/ai_metadata/page_fetch.py:140
 msgid "The page could not be reached."
 msgstr "Sidan gick inte att nå."
 
-#: ckanext/ai_metadata/page_fetch.py:116
+#: ckanext/ai_metadata/page_fetch.py:118
 #, python-brace-format
 msgid "The page answered with an error ({code})."
 msgstr "Sidan svarade med ett fel ({code})."
 
-#: ckanext/ai_metadata/page_fetch.py:120
+#: ckanext/ai_metadata/page_fetch.py:122
 msgid ""
 "The address is not a web page (it answers with something else, such as "
 "data or a service)."
@@ -610,15 +610,15 @@ msgstr ""
 "Adressen är ingen webbsida (den svarar med något annat, till exempel data"
 " eller en tjänst)."
 
-#: ckanext/ai_metadata/page_fetch.py:123
+#: ckanext/ai_metadata/page_fetch.py:125
 msgid "The page is not a web page or a text."
 msgstr "Sidan är inte en webbsida eller en text."
 
-#: ckanext/ai_metadata/page_fetch.py:138
+#: ckanext/ai_metadata/page_fetch.py:143
 msgid "The page forwards too many times."
 msgstr "Sidan skickar vidare för många gånger."
 
-#: ckanext/ai_metadata/page_fetch.py:243
+#: ckanext/ai_metadata/page_fetch.py:263
 msgid "The page has no text to read."
 msgstr "Sidan har ingen text att läsa."
 
@@ -637,42 +637,44 @@ msgstr "%s innehåller filer, inte sidor; det kan inte läsas."
 msgid "At most %d fields."
 msgstr "Högst %d fält."
 
-#: ckanext/ai_metadata/profiles.py:46
+#: ckanext/ai_metadata/profiles.py:47
 #: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:12
+#: ckanext/ai_metadata/views.py:203
 msgid "Title"
 msgstr "Titel"
 
-#: ckanext/ai_metadata/profiles.py:47
+#: ckanext/ai_metadata/profiles.py:48
 #: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:13
+#: ckanext/ai_metadata/views.py:203
 msgid "Description"
 msgstr "Beskrivning"
 
-#: ckanext/ai_metadata/profiles.py:48
+#: ckanext/ai_metadata/profiles.py:49
 msgid "Tags"
 msgstr "Nyckelord"
 
-#: ckanext/ai_metadata/profiles.py:49
+#: ckanext/ai_metadata/profiles.py:50
 msgid "License"
 msgstr "Licens"
 
-#: ckanext/ai_metadata/profiles.py:50
+#: ckanext/ai_metadata/profiles.py:51
 msgid "Source"
 msgstr "Källa"
 
-#: ckanext/ai_metadata/profiles.py:51
+#: ckanext/ai_metadata/profiles.py:52
 msgid "Maintainer"
 msgstr "Förvaltare"
 
-#: ckanext/ai_metadata/profiles.py:52
+#: ckanext/ai_metadata/profiles.py:53
 msgid "Maintainer email"
 msgstr "Förvaltarens e-post"
 
-#: ckanext/ai_metadata/profiles.py:209
+#: ckanext/ai_metadata/profiles.py:215
 #, python-format
 msgid "Unknown profile '%s'. Use one of: %s."
 msgstr "Okänd profil '%s'. Använd någon av: %s."
 
-#: ckanext/ai_metadata/profiles.py:217
+#: ckanext/ai_metadata/profiles.py:223
 msgid ""
 "Config option not set. Point it at the ckanext-scheming schema YAML file "
 "this portal uses, or leave the profile on 'auto'."
@@ -680,7 +682,7 @@ msgstr ""
 "Inställningen är inte satt. Peka den på den ckanext-scheming-schemafil "
 "portalen använder, eller låt profilen vara 'auto'."
 
-#: ckanext/ai_metadata/profiles.py:223
+#: ckanext/ai_metadata/profiles.py:229
 msgid ""
 "ckanext-scheming has no dataset schema loaded. Use the profile "
 "'ckan_core' or point schema_file at a schema."
@@ -688,13 +690,13 @@ msgstr ""
 "ckanext-scheming har inget datamängdsschema laddat. Använd profilen "
 "'ckan_core' eller peka schema_file på ett schema."
 
-#: ckanext/ai_metadata/views.py:30 ckanext/ai_metadata/views.py:212
+#: ckanext/ai_metadata/views.py:30 ckanext/ai_metadata/views.py:255
 msgid "Dataset not found."
 msgstr "Datamängden hittades inte."
 
 #: ckanext/ai_metadata/views.py:32 ckanext/ai_metadata/views.py:57
 #: ckanext/ai_metadata/views.py:100 ckanext/ai_metadata/views.py:168
-#: ckanext/ai_metadata/views.py:192
+#: ckanext/ai_metadata/views.py:220
 msgid "Not authorized."
 msgstr "Saknar behörighet."
 
@@ -730,11 +732,26 @@ msgstr "En lista med texter"
 msgid "A time period"
 msgstr "En tidsperiod"
 
-#: ckanext/ai_metadata/views.py:200
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:14
+#: ckanext/ai_metadata/views.py:203
+msgid "Keywords"
+msgstr "Nyckelord"
+
+#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:15
+#: ckanext/ai_metadata/views.py:203
+msgid "Theme"
+msgstr "Tema"
+
+#: ckanext/ai_metadata/views.py:228
 msgid "The default instructions apply again."
 msgstr "Standardinstruktionerna gäller igen."
 
-#: ckanext/ai_metadata/views.py:223
+#: ckanext/ai_metadata/views.py:245
+#, python-brace-format
+msgid "Several datasets match. Choose one: {names}"
+msgstr "Flera datamängder passar. Välj en: {names}"
+
+#: ckanext/ai_metadata/views.py:266
 msgid "The instructions are saved and apply now."
 msgstr "Instruktionerna är sparade och gäller nu."
 
@@ -1683,14 +1700,6 @@ msgstr "Information"
 #: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:11
 msgid "The rule-based review found no problems."
 msgstr "Inga problem hittades av den regelbaserade granskningen."
-
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:14
-msgid "Keywords"
-msgstr "Nyckelord"
-
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:15
-msgid "Theme"
-msgstr "Tema"
 
 #: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:16
 msgid ""

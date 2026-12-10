@@ -188,4 +188,70 @@ def test_the_page_scope_rule_is_unchanged():
     import hashlib
 
     digest = hashlib.sha256(prompts.PAGE_SCOPE_RULE.encode("utf-8")).hexdigest()
-    assert digest == "1e5879e03325e31a69d723ad58cb7a8ec6e9aa2d7861b43f78e4d5422294209f"
+    assert digest == "c54d9171cf45a9dfdeefc28767735037e11b1c727019701548e09483542a64a1"
+
+
+def _trial(app, headers, typed, answer):
+    """A trial of the review instructions on what was typed in the dataset field, with a fake AI."""
+    seen = {}
+
+    class Provider:
+        def review(self, request):
+            seen["dataset"] = request.title
+            return answer
+
+    profile = SimpleNamespace(title_field="title", description_field="notes",
+                              keywords_field="tag_string", theme_field=None,
+                              theme_allowed_values=frozenset(), field_guidance={})
+    with patch.object(actions, "get_active_profile", return_value=profile), \
+            patch.object(actions, "_metadata_language", return_value="sv"), \
+            patch("ckanext.ai_metadata.ai.assistant", return_value=Provider()):
+        page = app.post("/ckan-admin/ai-metadata/instructions", headers=headers, data={
+            "step": "try", "dataset": typed, "ai_review_instructions": OWN}).body
+    return " ".join(page.split()), seen
+
+
+@pytest.mark.usefixtures("clean_index")   # the match is found in the search index
+def test_part_of_a_title_that_one_dataset_has_is_that_dataset(app):
+    """The field's list offers the typed text first, so a quick Enter tries "bicycle", not the dataset (browser test
+    2026-12-10). One dataset whose title has the text is the one meant; the fields are named as on the form."""
+    from ckanext.ai_metadata.llm.contracts import FieldSuggestion
+
+    sysadmin = factories.Sysadmin()
+    headers = {"Authorization": factories.APIToken(user=sysadmin["name"])["token"]}
+    factories.Dataset(name="bike-counters", title="Bicycle counters")
+    answer = MetadataReviewResponse(summary="A trial answer.", suggestions=[
+        FieldSuggestion(field="notes", suggested_value="Hourly counts.", reason="Short.", confidence=0.8)])
+    page, seen = _trial(app, headers, "bicycle", answer)
+    assert seen["dataset"] == "Bicycle counters"
+    assert "A trial answer." in page
+    assert "<strong>Description:</strong> Hourly counts." in page
+    assert "<strong>notes:</strong>" not in page
+
+
+@pytest.mark.usefixtures("clean_index")   # the match is found in the search index
+def test_part_of_a_title_that_several_datasets_have_names_them(app):
+    sysadmin = factories.Sysadmin()
+    headers = {"Authorization": factories.APIToken(user=sysadmin["name"])["token"]}
+    factories.Dataset(name="bike-counters", title="Bicycle counters")
+    factories.Dataset(name="bike-parking", title="Bicycle parking")
+    page, seen = _trial(app, headers, "bicycle", MetadataReviewResponse(summary="Not asked."))
+    assert not seen
+    assert "Several datasets match. Choose one:" in page
+    assert "Bicycle counters (bike-counters)" in page and "Bicycle parking (bike-parking)" in page
+
+
+def test_text_no_dataset_has_is_not_found(app):
+    sysadmin = factories.Sysadmin()
+    headers = {"Authorization": factories.APIToken(user=sysadmin["name"])["token"]}
+    page, seen = _trial(app, headers, "no such thing", MetadataReviewResponse(summary="Not asked."))
+    assert not seen
+    assert "Dataset not found." in page
+
+
+def test_an_empty_dataset_field_says_so_under_the_field(app):
+    sysadmin = factories.Sysadmin()
+    headers = {"Authorization": factories.APIToken(user=sysadmin["name"])["token"]}
+    page, seen = _trial(app, headers, " ", MetadataReviewResponse(summary="Not asked."))
+    assert not seen
+    assert "Missing value" in page

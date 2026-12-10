@@ -128,15 +128,29 @@ class FluentFieldTests(unittest.TestCase):
         codes = {f.code for f in review_dataset({"title": "Badplatser", "notes": "Text."}, profile)}
         self.assertFalse(codes & {"translation_missing", "translation_outdated"})
 
+    def test_a_multilingual_description_is_recommended_by_default(self):
+        """notes_translated stands for notes, also among the fields recommended when the schema marks none."""
+        profile = build_profile(self.SCHEMA)
+        self.assertEqual(profile.recommended_fields, ("notes", "tag_string"))
+        findings = review_dataset({"title": "Badplatser", "notes": "", "tag_string": "bad"}, profile)
+        self.assertIn("notes", {f.field for f in findings if f.code == "recommended_field_missing"})
+
+    def test_a_description_field_of_its_own_is_the_one_recommended(self):
+        profile = build_profile({"dataset_fields": [{"field_name": "title"}, {"field_name": "summary"}],
+                                 "ai_metadata": {"description_field": "summary"}})
+        self.assertEqual(profile.recommended_fields, ("summary",))
+
 
 class CkanCoreProfileTests(unittest.TestCase):
     def test_a_portal_without_a_schema_is_reviewed_on_ckans_own_fields(self):
         profile = build_profile(ckan_core_schema())
         self.assertEqual(profile.name, "ckan_core")
         self.assertEqual(profile.required_fields, ("title",))
-        self.assertEqual(profile.recommended_fields, ("tag_string", "license_id", "url"))
+        self.assertEqual(profile.recommended_fields, ("notes", "tag_string", "license_id", "url"))
         findings = review_dataset({"title": "Bike pumps", "notes": ""}, profile)
         self.assertIn("recommended_field_missing", {f.code for f in findings})
+        # An empty description is a finding of its own, as a short one is.
+        self.assertIn("notes", {f.field for f in findings if f.code == "recommended_field_missing"})
 
 
 if __name__ == "__main__":

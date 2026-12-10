@@ -26,8 +26,8 @@ Until 0.3.0 the extension was called ckanext-metadata-assistant. Nothing is carr
 [Upgrading from ckanext-metadata-assistant](#upgrading-from-ckanext-metadata-assistant) and the
 [changelog](CHANGELOG.md) for the names that changed.
 
-> **Status: alpha (`0.4.1`).** It is developed against CKAN 2.12, and its test suite runs on
-> CKAN 2.11.1, the newest 2.11 and 2.12. It has not had a formal security audit, and the database schema may still change
+> **Status: alpha (`0.4.2`).** It is developed against CKAN 2.12, and its test suite runs on
+> the newest CKAN 2.10, 2.11.1, the newest 2.11 and 2.12. It has not had a formal security audit, and the database schema may still change
 > between 0.x releases. The AI connection has been run against Gemini and Claude models; other services reached
 > through LiteLLM, and an AI server of your own, have not been tested against real services (see
 > [Known limitations](#known-limitations)). Try it on a test installation first.
@@ -70,8 +70,10 @@ Every text the AI suggests must be read and applied by a person. This is how the
 
 ## Requirements and compatibility
 
-- **CKAN 2.11 and 2.12.** It is developed against 2.12 and used there; the test suite runs on 2.11.1, the newest 2.11
-  and 2.12 (continuous integration). Earlier CKAN versions are not supported.
+- **CKAN 2.10, 2.11 and 2.12.** It is developed against 2.12 and used there; the test suite runs on the newest 2.10,
+  2.11.1, the newest 2.11 and 2.12 (continuous integration). The CKAN project itself no longer supports 2.10 (no
+  security fixes since 2.12 was released); run its newest patch release. The optional extensions the assistant works
+  with (link-check, ai-translation and others) may not support 2.10. Earlier CKAN versions are not supported.
 - **Python 3.10 or newer** (`python_requires` in `setup.py`). It has been run on Python 3.14; other versions have not
   been tested.
 - **PostgreSQL**, as required by CKAN: the extension adds one table.
@@ -174,7 +176,7 @@ In [ckan-docker](https://github.com/ckan/ckan-docker), install the package in `c
 
 ```dockerfile
 USER ckan-sys
-RUN pip3 install --no-cache-dir "ckanext-ai-metadata==0.4.1" "litellm==1.102.1"
+RUN pip3 install --no-cache-dir "ckanext-ai-metadata==0.4.2" "litellm==1.102.1"
 USER ckan
 ```
 
@@ -359,7 +361,7 @@ this extension. All keys are optional:
 | Key | Meaning |
 |---|---|
 | `name` | The profile's name, shown with each finding. |
-| `recommended_fields` | Fields that should have a value. Without it: fields with `field_level: recommended`, else `tag_string`, `license_id` and `url` where the schema has them. |
+| `recommended_fields` | Fields that should have a value. Without it: fields with `field_level: recommended`, else `notes`, `tag_string`, `license_id` and `url` where the schema has them. |
 | `theme_field`, `keywords_field`, `license_field`, `title_field`, `description_field` | Which fields play those roles. Defaults: `theme`, `tag_string`, `license_id`, `title`, `notes` where present. |
 | `min_description_words`, `description_tip_words` | The thresholds for the two description rules (8 and 25). |
 | `guidance_markers` | Strings that end a help text's instruction: what follows is a note for the editor, not for the AI. |

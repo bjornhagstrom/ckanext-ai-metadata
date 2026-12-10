@@ -18,7 +18,7 @@ Use a private security report instead of a public issue for vulnerabilities; see
 
 1. Keep each pull request focused.
 2. Add or update tests when changing behavior. Run the suite as the README's "Testing" section shows; continuous
-   integration runs it on CKAN 2.11.1, the newest 2.11 patch and 2.12, and runs the JavaScript tests.
+   integration runs it on the newest CKAN 2.10, 2.11.1, the newest 2.11 patch and 2.12, and runs the JavaScript tests.
 3. Update the README, TROUBLESHOOTING and changelog when user-visible behavior changes.
 4. Internationalize all new user-visible strings: wrap them in `_(...)` with English source text (in JavaScript, through
    the panel's `data-i18n` strings), then add the Swedish `msgstr` to
