@@ -131,8 +131,8 @@ def check_recommended_fields(dataset: Mapping[str, object], profile: RuleProfile
 
 def check_theme_vocabulary(dataset: Mapping[str, object], profile: RuleProfile) -> List[Finding]:
     """Flag theme values that are not URIs from the configured vocabulary."""
-    if not profile.theme_field:
-        return []
+    if not profile.theme_field or not profile.theme_allowed_values:
+        return []  # a theme field without choices (ckanext-dcat's dcat_ap_full) has no vocabulary to check against
     raw = _value(dataset, profile.theme_field)
     if _is_blank(raw):
         return []  # absence is handled by the required/recommended checks

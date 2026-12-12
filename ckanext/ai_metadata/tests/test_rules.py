@@ -118,6 +118,13 @@ class ThemeVocabularyTests(unittest.TestCase):
         findings = review_dataset(dataset, profile)
         self.assertNotIn("theme_not_in_vocabulary", findings_by_code(findings))
 
+    def test_theme_field_without_choices_skips_the_check(self):
+        # ckanext-dcat's dcat_ap_full: theme is free text (multiple_text), so every value was flagged as invalid.
+        profile = make_profile(theme_allowed_values=frozenset())
+        dataset = dict(GOOD_DATASET, theme=[THEME_A, "anything"])
+        findings = review_dataset(dataset, profile)
+        self.assertNotIn("theme_not_in_vocabulary", findings_by_code(findings))
+
 
 class KeywordTests(unittest.TestCase):
     def test_duplicate_keywords_are_flagged(self):

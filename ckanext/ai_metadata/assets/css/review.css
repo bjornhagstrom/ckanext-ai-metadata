@@ -1,4 +1,9 @@
 .ai-metadata-review { border: 1px solid #d8d8d8; border-radius: 3px; margin: 1.5rem 0; padding: 1rem 1.25rem; }
+/* A long address (a theme URI, a link) in a finding or a suggestion breaks on a narrow screen instead of being cut off;
+   labels and buttons keep their words whole. */
+.ai-metadata-review__finding, .ai-metadata-review__suggestion-value, .ai-metadata-review__change,
+.ai-metadata-review__source, .ai-metadata-review__preview, .ai-metadata-review__ai-results p,
+.ai-metadata-review__ai-results .help-block, .ai-metadata-review__questions { overflow-wrap: anywhere; }
 .ai-metadata-review h2 { font-size: 1.25rem; margin-top: 0; }
 .ai-metadata-review__actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .ai-metadata-review__status, .ai-metadata-review__ai-status { margin-top: .75rem; }

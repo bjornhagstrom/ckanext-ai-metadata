@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ckanext-ai-metadata VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-10 14:28+0000\n"
+"POT-Creation-Date: 2026-12-11 14:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -33,6 +33,85 @@ msgstr ""
 #: ckanext/ai_metadata/actions.py:308 ckanext/ai_metadata/actions.py:310
 #: ckanext/ai_metadata/actions.py:314 ckanext/ai_metadata/llm/assistant.py:183
 msgid "The chosen AI provider cannot read landing pages."
+msgstr ""
+
+#: ckanext/ai_metadata/actions.py:765
+#, python-brace-format
+msgid "'{field}' has a value that is not one of the predefined themes."
+msgstr ""
+
+#: ckanext/ai_metadata/actions.py:766
+#, python-brace-format
+msgid "'{field}' has the same keyword more than once."
+msgstr ""
+
+#: ckanext/ai_metadata/actions.py:768
+#, python-brace-format
+msgid ""
+"'{field}' is very short. Describe what the dataset contains, why it "
+"exists and how it can be used."
+msgstr ""
+
+#: ckanext/ai_metadata/actions.py:771
+#, python-brace-format
+msgid ""
+"'{field}' is short. A longer description helps readers who do not know "
+"the data."
+msgstr ""
+
+#: ckanext/ai_metadata/actions.py:773
+#, python-brace-format
+msgid "'{field}' has many keywords. Keep the ones that describe the data best."
+msgstr ""
+
+#: ckanext/ai_metadata/actions.py:775
+msgid ""
+"A high-value dataset must be published under CC0 or CC BY 4.0, and the "
+"licence does not meet the HVD rules."
+msgstr ""
+
+#: ckanext/ai_metadata/actions.py:777
+msgid "A distribution looks like an API but is not described as a data service."
+msgstr ""
+
+#: ckanext/ai_metadata/actions.py:779
+msgid ""
+"A distribution has a data service, but its address looks like a file "
+"download."
+msgstr ""
+
+#: ckanext/ai_metadata/actions.py:780
+msgid "An address has a space in it. Addresses cannot contain spaces."
+msgstr ""
+
+#: ckanext/ai_metadata/actions.py:782
+msgid ""
+"An address does not start with http:// or https://. Without it the link "
+"does not work."
+msgstr ""
+
+#: ckanext/ai_metadata/actions.py:783
+msgid ""
+"An address starts with http://. If the site supports https, use that "
+"instead."
+msgstr ""
+
+#: ckanext/ai_metadata/actions.py:787
+msgid ""
+"An address of a distribution has a space in it. Addresses cannot contain "
+"spaces."
+msgstr ""
+
+#: ckanext/ai_metadata/actions.py:789
+msgid ""
+"An address of a distribution does not start with http:// or https://. "
+"Without it the link does not work."
+msgstr ""
+
+#: ckanext/ai_metadata/actions.py:791
+msgid ""
+"An address of a distribution starts with http://. If the site supports "
+"https, use that instead."
 msgstr ""
 
 #: ckanext/ai_metadata/admin_settings.py:60
@@ -1356,7 +1435,7 @@ msgid ""
 msgstr ""
 
 #: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:107
-#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:18
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:19
 msgid "Field"
 msgstr ""
 
@@ -1429,19 +1508,19 @@ msgstr ""
 msgid "{count} datasets were checked."
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:18
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:19
 msgid "Finding"
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:18
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:19
 msgid "Datasets"
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:18
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:19
 msgid "Share"
 msgstr ""
 
-#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:29
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:31
 #, python-brace-format
 msgid "Showing {shown} of {all}."
 msgstr ""

@@ -11,7 +11,8 @@
     <p>{{ _('The rule check has nothing to say about any of the {count} datasets.').format(count=h.ai_metadata_number(total)) }}</p>
   {% else %}
     <p class="text-muted">{{ _('{count} datasets were checked.').format(count=h.ai_metadata_number(total)) }}</p>
-    {#- On a narrow screen the table scrolls sideways instead of cutting off its last columns. -#}
+    {#- On a narrow screen a long address in a finding breaks, and what is still too wide scrolls sideways instead of cutting
+        off the last columns. -#}
     <div class="table-responsive">
     <table class="table table-sm">
       <thead><tr>
@@ -20,8 +21,10 @@
       <tbody>
         {% for item in overview.findings %}
           <tr>
-            <td>
-              <details>
+            {#- Only the finding breaks inside a long address: the short columns keep their words whole. The minimum width
+                keeps the finding readable on a narrow screen; without it the table squeezed it to a few letters a line. -#}
+            <td style="overflow-wrap: anywhere">
+              <details style="min-width: 12rem">
                 <summary>{{ item.message }}</summary>
                 <ul class="mt-2">
                   {% for d in item.datasets %}<li><a href="{{ h.url_for('dataset.edit', id=d.name) }}">{{ d.title }}</a></li>{% endfor %}

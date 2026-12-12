@@ -31,6 +31,38 @@ def test_findings_are_counted_per_rule_over_all_datasets_including_private_ones(
     assert len(_call(factories.Sysadmin(), limit=1)["findings"][0]["datasets"]) == 1
 
 
+def test_a_row_whose_datasets_have_different_texts_has_a_general_text():
+    """A browser test 2026-12-11: the row about 42 datasets was headed by the text about one of them ("The distribution
+    'Polisens händelser Malmö' looks like an API ...")."""
+    factories.Dataset(title="Två ord", notes="Kort text")
+    sysadmin = factories.Sysadmin()
+    [row] = [f for f in _call(sysadmin)["findings"] if f["code"] == "description_too_short"]
+    assert "(2 words)" in row["message"]   # one dataset: its own text, with the count
+    factories.Dataset(title="Tre ord", notes="Lite längre text")
+    [row] = [f for f in _call(sysadmin)["findings"] if f["code"] == "description_too_short"]
+    assert row["count"] == 2 and "words)" not in row["message"] and "is very short." in row["message"]
+    assert "general" not in row
+
+
+def test_address_rows_say_whether_they_are_about_a_distribution():
+    factories.Dataset(url="http://one.example/page", resources=[{"url": "http://one.example/data.csv", "name": "Ett"}])
+    factories.Dataset(url="http://one.example/page", resources=[{"url": "http://two.example/data.csv", "name": "Två"}])
+    rows = [f for f in _call(factories.Sysadmin())["findings"] if f["code"] == "link_not_secure"]
+    by_field = {f["field"]: f["message"] for f in rows}
+    assert "'http://one.example/page'" in by_field["url"]   # the same text in both datasets: kept as it is
+    assert by_field[""].startswith("An address of a distribution starts with http://.")
+
+
+def test_a_general_text_for_every_rule_that_names_a_value():
+    from ckanext.ai_metadata.actions import _overview_message
+
+    for code in ("theme_not_in_vocabulary", "duplicate_keywords", "description_too_short", "description_could_be_longer",
+                 "many_keywords", "hvd_licence", "api_without_service", "service_on_file", "link_has_spaces",
+                 "link_without_scheme", "link_not_secure"):
+        assert _overview_message(code, "Fält") and _overview_message(code, "")
+    assert _overview_message("no_resources", "") is None   # the same text for every dataset: the rule's own
+
+
 def test_only_a_sysadmin_may_see_it_and_the_page_shows_the_shares(app):
     with pytest.raises(toolkit.NotAuthorized):
         _call(factories.User())

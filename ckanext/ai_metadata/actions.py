@@ -611,6 +611,8 @@ def _guidance_for_request(profile, owner_organisation, catalogue_name):
         name = field["name"]
         if not guidance.get(name):
             continue
+        if name == profile.theme_field and not getattr(profile, "theme_allowed_values", None):
+            continue   # no themes to choose from: the prompt says not to suggest one, and "choose one or two" would not
         text = guidance[name]
         # Only the built-in baseline is made concrete; a schema's own help text is the catalogue's own rule.
         if names and name in (profile.title_field, profile.keywords_field) and text == BASELINE_GUIDANCE.get(name):
@@ -633,6 +635,9 @@ _AI_RULE_CODES = ("description_too_short", "description_could_be_longer", "descr
 def _rule_findings_for_ai(dataset, profile, selection=None):
     # Named as the model knows the field (see suggestion_fields); an extra field by its own name.
     fields = {f["name"]: f["key"] for f in suggestion_fields(profile)}
+    if not getattr(profile, "theme_allowed_values", None):
+        # No themes to choose from: the AI is told not to suggest or ask about one, so a finding about it is no hint.
+        fields.pop(getattr(profile, "theme_field", None), None)
     fields.update({f.name: f.name for f in (selection.fields if selection is not None else ())})
     codes = []
     try:
@@ -674,7 +679,8 @@ def _as_ckan_tag(word):
 def _theme_as_the_field_takes_it(result, profile, current):
     """A theme suggestion the theme field can take (a browser test 2026-11-24: "Environment, Health" set a plain select
     to Health only, and came back when Environment was already chosen). For a field of one theme: one theme, and none
-    when the current one is among those suggested. For several: none when it names only themes the dataset has."""
+    when the current one is among those suggested. For several: none when it names only themes the dataset has.
+    None for a theme field without choices: the AI is told not to suggest one, and a free text is no theme."""
     if not getattr(profile, "theme_field", None):
         return result
     multiple = getattr(profile, "theme_multiple", True)
@@ -685,7 +691,7 @@ def _theme_as_the_field_takes_it(result, profile, current):
         if suggestion.get("field") == profile.theme_field:
             value = suggestion.get("suggested_value")
             values = [str(v) for v in (value if isinstance(value, list) else [value])
-                      if v and (not allowed or str(v) in allowed)]   # a label or an unknown theme is no choice
+                      if v and str(v) in allowed]   # a label or an unknown theme is no choice
             if not values or set(values) <= have or (not multiple and have & set(values)):
                 continue
             if not multiple:
@@ -755,11 +761,51 @@ def ai_metadata_status(context, data_dict):
     return {"ok": all(c["status"] != checks.ERROR for c in result), "checks": result}
 
 
+def _overview_message(code, label):
+    """The text of an overview row whose datasets have different texts for the same rule: the rules that name a value
+    of the dataset (a theme, a keyword, an address, a distribution) say it in general here, so that a row about many
+    datasets is not headed by one of them. ``None`` for a rule without one: the overview keeps the first dataset's
+    text."""
+    texts = {
+        "theme_not_in_vocabulary": lambda: _(
+            "'{field}' has a value that is not one of the predefined themes.").format(field=label),
+        "duplicate_keywords": lambda: _("'{field}' has the same keyword more than once.").format(field=label),
+        "description_too_short": lambda: _(
+            "'{field}' is very short. Describe what the dataset contains, why it exists and how it can be used."
+        ).format(field=label),
+        "description_could_be_longer": lambda: _(
+            "'{field}' is short. A longer description helps readers who do not know the data.").format(field=label),
+        "many_keywords": lambda: _(
+            "'{field}' has many keywords. Keep the ones that describe the data best.").format(field=label),
+        "hvd_licence": lambda: _(
+            "A high-value dataset must be published under CC0 or CC BY 4.0, and the licence does not meet the HVD rules."),
+        "api_without_service": lambda: _(
+            "A distribution looks like an API but is not described as a data service."),
+        "service_on_file": lambda: _(
+            "A distribution has a data service, but its address looks like a file download."),
+        "link_has_spaces": lambda: _("An address has a space in it. Addresses cannot contain spaces."),
+        "link_without_scheme": lambda: _(
+            "An address does not start with http:// or https://. Without it the link does not work."),
+        "link_not_secure": lambda: _("An address starts with http://. If the site supports https, use that instead."),
+    }
+    if code.startswith("link_") and not label:   # an address of a distribution (rules/links.py gives it no field)
+        texts.update({
+            "link_has_spaces": lambda: _("An address of a distribution has a space in it. Addresses cannot contain spaces."),
+            "link_without_scheme": lambda: _(
+                "An address of a distribution does not start with http:// or https://. Without it the link does not work."),
+            "link_not_secure": lambda: _(
+                "An address of a distribution starts with http://. If the site supports https, use that instead."),
+        })
+    text = texts.get(code)
+    return text() if text else None
+
+
 @toolkit.side_effect_free
 def ai_metadata_catalogue_overview(context, data_dict):
     """How many datasets each rule of the check has something to say about, over the whole catalogue (sysadmins).
 
     Runs the deterministic rules only (no AI, no address checks), on every active dataset, and groups the findings by rule and field.
+    When the datasets of a row have different texts (the rule names a value of each), the row has a general text.
     With ckanext-ai-translation on, its findings about missing or out-of-date translations are counted too.
 
     :param limit: how many datasets to list per finding (default 50)
@@ -789,11 +835,17 @@ def ai_metadata_catalogue_overview(context, data_dict):
                     "label": label,
                     "severity": finding.severity, "message": finding.message, "count": 0, "datasets": []})
                 group["count"] += 1
+                if finding.message != group["message"] and not group.get("general"):
+                    general = _overview_message(finding.code, label)
+                    if general:
+                        group["message"], group["general"] = general, True
                 if len(group["datasets"]) < limit:
                     group["datasets"].append({"name": dataset["name"], "title": dataset.get("title") or dataset["name"]})
         start += 500
         if start >= page["count"]:
             break
+    for group in groups.values():
+        group.pop("general", None)
     return {"datasets": total, "findings": sorted(groups.values(), key=lambda g: (-g["count"], g["code"], g["field"]))}
 
 

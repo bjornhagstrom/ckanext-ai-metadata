@@ -104,6 +104,22 @@ def test_without_a_worker_the_request_runs_at_once_and_is_remembered(provider):
     assert not fresh["cached"] and provider.reviews == 2
 
 
+def test_a_prepared_review_is_filtered_as_a_new_one(provider, monkeypatch):
+    # A review 2026-12-11: 0.4.2 let a free-text theme through for a theme field without choices; such a review in the
+    # cache, with the same request, must not bring it back after the upgrade.
+    from ckanext.ai_metadata.profiles import build_profile
+
+    profile = build_profile({"dataset_fields": [{"field_name": "title"}, {"field_name": "notes"},
+                                                {"field_name": "theme", "preset": "multiple_text"}]})
+    monkeypatch.setattr(actions, "get_active_profile", lambda: profile)
+    user, dataset = _editor_and_dataset()
+    first = _start(user, dataset)
+    old = dict(first["result"], suggestions=[{"field": "theme", "suggested_value": ["Miljö"], "reason": "r"}])
+    monkeypatch.setattr(cache, "review_get", lambda digest: (old, __import__("datetime").datetime(2026, 12, 10)))
+    again = _start(user, dataset)
+    assert again["cached"] and again["result"]["suggestions"] == []
+
+
 def test_an_edit_of_the_text_is_a_miss(provider):
     user, dataset = _editor_and_dataset()
     _start(user, dataset)

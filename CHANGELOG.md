@@ -3,6 +3,35 @@
 All notable changes to this project will be documented in this file. The format
 is based on Keep a Changelog, and the project follows Semantic Versioning.
 
+## [0.4.3] - 2026-12-11
+
+### Fixed
+
+- **A theme field without choices is not checked against a vocabulary.** In ckanext-dcat's `dcat_ap_full` the theme is
+  free text, so the rule check called every theme invalid, also the EU's own (on a test portal, 168 of 172 datasets),
+  and the AI was told about that false finding. The check now needs the field's choices in the schema.
+- **No theme suggestion for a theme field without choices.** The AI was told not to suggest a theme there but also got
+  the guideline to choose one or two (and, for an empty recommended theme, the finding about it), and a theme it gave
+  anyway went into the field as text. It no longer gets the guideline or the finding, and a theme suggestion there is
+  left out, also from a review prepared before the upgrade.
+- **A row of the catalogue overview is not headed by one dataset's text.** A rule that names a value of the dataset (a
+  theme, a keyword, an address, a distribution, a word count) headed the row with the first dataset's text, so a row
+  about 42 datasets named one distribution. When the texts differ, the row now has a general text; a row about the
+  addresses of distributions says so.
+- **Long addresses break on a narrow screen.** A theme URI or a link in the form's panel was cut off, and in the
+  overview it made the table wider than the screen. The finding keeps a readable width; what does not fit scrolls
+  sideways.
+
+### Upgrading from 0.4.2
+
+Raise the LiteLLM pin to 1.113.2 if you have one (`pip install "ckanext-ai-metadata==0.4.3" "litellm==1.113.2"`):
+ckanext-ai-connector 0.3.8 needs it, and with an older pin pip quietly keeps connector 0.3.7.
+
+Nothing else to run. On a portal whose theme field has no choices, the AI no longer gets the theme guideline, nor a finding
+about the theme. A prepared review that was made with either is not reused: it is made again when the editor asks, and
+the next `review-all` prepares it again, one AI call for each such dataset (with the built-in guidelines on, which is
+the default, that is every dataset). Reviews on a portal whose theme field has choices are kept.
+
 ## [0.4.2] - 2026-12-10
 
 ### Added

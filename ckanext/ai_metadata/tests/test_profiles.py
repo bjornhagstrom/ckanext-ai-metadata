@@ -63,6 +63,18 @@ class BuildProfileTests(unittest.TestCase):
         self.assertIn("theme_not_in_vocabulary", codes)
         self.assertIn("recommended_field_missing", codes)  # tag_string, license_id
 
+    def test_a_theme_field_without_choices_is_not_checked_against_a_vocabulary(self):
+        # ckanext-dcat's dcat_ap_full has theme as free text: no finding for a valid EU theme (browser test 2026-12-11).
+        schema = {"dataset_fields": [
+            {"field_name": "title", "required": True},
+            {"field_name": "theme", "preset": "multiple_text"},
+        ]}
+        profile = build_profile(schema)
+        self.assertEqual((profile.theme_field, profile.theme_allowed_values), ("theme", frozenset()))
+        dataset = {"title": "Bullerkartläggning 2022", "theme": [ENVI]}
+        codes = {f.code for f in review_dataset(dataset, profile)}
+        self.assertNotIn("theme_not_in_vocabulary", codes)
+
     def test_without_a_block_recommended_fields_follow_field_level(self):
         schema = {"dataset_fields": [
             {"field_name": "title", "required": True},

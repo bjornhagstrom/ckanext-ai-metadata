@@ -2380,3 +2380,96 @@ msgstr ""
 "nu: vad som saknas eller behöver ses över. Den uppdateras när du ändrar "
 "ett fält eller använder ett förslag."
 
+
+#: ckanext/ai_metadata/actions.py
+msgid "'{field}' has a value that is not one of the predefined themes."
+msgstr "'{field}' har ett värde som inte är ett av de fördefinierade temana."
+
+#: ckanext/ai_metadata/actions.py
+msgid "'{field}' has the same keyword more than once."
+msgstr "'{field}' har samma nyckelord flera gånger."
+
+#: ckanext/ai_metadata/actions.py
+msgid ""
+"'{field}' is very short. Describe what the dataset contains, why it "
+"exists and how it can be used."
+msgstr ""
+"'{field}' är mycket kort. Beskriv vad datamängden innehåller, varför den "
+"finns och hur den kan användas."
+
+#: ckanext/ai_metadata/actions.py
+msgid ""
+"'{field}' is short. A longer description helps readers who do not know "
+"the data."
+msgstr ""
+"'{field}' är kort. En längre beskrivning hjälper läsare som inte känner "
+"datan."
+
+#: ckanext/ai_metadata/actions.py
+msgid "'{field}' has many keywords. Keep the ones that describe the data best."
+msgstr "'{field}' har många nyckelord. Behåll dem som beskriver datan bäst."
+
+#: ckanext/ai_metadata/actions.py
+msgid ""
+"A high-value dataset must be published under CC0 or CC BY 4.0, and the "
+"licence does not meet the HVD rules."
+msgstr ""
+"En värdefull datamängd måste publiceras under CC0 eller CC BY 4.0, och "
+"licensen uppfyller inte HVD-reglerna."
+
+#: ckanext/ai_metadata/actions.py
+msgid "A distribution looks like an API but is not described as a data service."
+msgstr ""
+"En distribution ser ut som ett API men beskrivs inte som en datatjänst."
+
+#: ckanext/ai_metadata/actions.py
+msgid ""
+"A distribution has a data service, but its address looks like a file "
+"download."
+msgstr ""
+"En distribution har en datatjänst, men adressen ser ut som en "
+"filnedladdning."
+
+#: ckanext/ai_metadata/actions.py
+msgid "An address has a space in it. Addresses cannot contain spaces."
+msgstr ""
+"En adress innehåller ett mellanslag. Adresser får inte innehålla "
+"mellanslag."
+
+#: ckanext/ai_metadata/actions.py
+msgid ""
+"An address does not start with http:// or https://. Without it the link "
+"does not work."
+msgstr ""
+"En adress börjar inte med http:// eller https://. Utan det fungerar inte "
+"länken."
+
+#: ckanext/ai_metadata/actions.py
+msgid ""
+"An address starts with http://. If the site supports https, use that "
+"instead."
+msgstr "En adress börjar med http://. Om webbplatsen stöder https, använd det i stället."
+
+#: ckanext/ai_metadata/actions.py
+msgid ""
+"An address of a distribution has a space in it. Addresses cannot contain "
+"spaces."
+msgstr ""
+"En adress i en distribution innehåller ett mellanslag. Adresser får inte "
+"innehålla mellanslag."
+
+#: ckanext/ai_metadata/actions.py
+msgid ""
+"An address of a distribution does not start with http:// or https://. "
+"Without it the link does not work."
+msgstr ""
+"En adress i en distribution börjar inte med http:// eller https://. Utan "
+"det fungerar inte länken."
+
+#: ckanext/ai_metadata/actions.py
+msgid ""
+"An address of a distribution starts with http://. If the site supports "
+"https, use that instead."
+msgstr ""
+"En adress i en distribution börjar med http://. Om webbplatsen stöder "
+"https, använd det i stället."

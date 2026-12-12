@@ -26,7 +26,7 @@ Until 0.3.0 the extension was called ckanext-metadata-assistant. Nothing is carr
 [Upgrading from ckanext-metadata-assistant](#upgrading-from-ckanext-metadata-assistant) and the
 [changelog](CHANGELOG.md) for the names that changed.
 
-> **Status: alpha (`0.4.2`).** It is developed against CKAN 2.12, and its test suite runs on
+> **Status: alpha (`0.4.3`).** It is developed against CKAN 2.12, and its test suite runs on
 > the newest CKAN 2.10, 2.11.1, the newest 2.11 and 2.12. It has not had a formal security audit, and the database schema may still change
 > between 0.x releases. The AI connection has been run against Gemini and Claude models; other services reached
 > through LiteLLM, and an AI server of your own, have not been tested against real services (see
@@ -176,7 +176,7 @@ In [ckan-docker](https://github.com/ckan/ckan-docker), install the package in `c
 
 ```dockerfile
 USER ckan-sys
-RUN pip3 install --no-cache-dir "ckanext-ai-metadata==0.4.2" "litellm==1.102.1"
+RUN pip3 install --no-cache-dir "ckanext-ai-metadata==0.4.3" "litellm==1.113.2"
 USER ckan
 ```
 
@@ -314,7 +314,7 @@ thresholds below can be changed, through the schema.
 |---|---|---|
 | `required_field_missing` | error | A field with `required: true` (or `fluent_required_language`) has no value. |
 | `recommended_field_missing` | warning | A recommended field has no value. |
-| `theme_not_in_vocabulary` | error | A theme value is not one of the schema field's `choices`. |
+| `theme_not_in_vocabulary` | error | A theme value is not one of the schema field's `choices`. Only when the field has `choices` in the schema. |
 | `duplicate_keywords` | warning | The same keyword twice. |
 | `keywords_not_separated` | warning | A single keyword of five or more words (a phrase typed without commas). |
 | `few_keywords` / `many_keywords` | info | Exactly one keyword; more than 15 keywords. |
@@ -384,7 +384,8 @@ languages to translate into, and whether a translation is missing or out of date
 The AI part reviews title, description, keywords and theme, and the other fields the portal turns on (see
 [More fields](#more-fields)). A suggestion's `field` is the schema's name of the field: for the four built-in ones the fields that play those
 roles (`title_field`, `description_field`, `keywords_field`, `theme_field`; by default `title`, `notes`, `tag_string`,
-`theme`). Themes, and the values of any list, are only chosen from the schema's choices. The AI never decides about
+`theme`). Themes, and the values of any list, are only chosen from the schema's choices: a theme field without
+`choices` in the schema (ckanext-dcat's `dcat_ap_full`, or choices from a `choices_helper`) gets no theme suggestion. The AI never decides about
 confidentiality, personal data, classification, legal basis, licence or whether something may be published: its
 instruction says so, and a review adds nothing about the licence.
 

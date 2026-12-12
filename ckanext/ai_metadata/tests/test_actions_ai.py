@@ -539,13 +539,34 @@ def test_a_theme_suggestion_is_one_theme_for_a_plain_select_and_none_when_it_is_
     from types import SimpleNamespace
 
     env, heal = "http://x/ENVI", "http://x/HEAL"
-    single = SimpleNamespace(theme_field="theme", theme_multiple=False)
-    several = SimpleNamespace(theme_field="theme", theme_multiple=True)
+    single = SimpleNamespace(theme_field="theme", theme_multiple=False, theme_allowed_values={env, heal})
+    several = SimpleNamespace(theme_field="theme", theme_multiple=True, theme_allowed_values={env, heal})
     result = {"suggestions": [{"field": "theme", "suggested_value": [heal, env]}]}
     assert actions._theme_as_the_field_takes_it(result, single, [])["suggestions"][0]["suggested_value"] == heal
     assert actions._theme_as_the_field_takes_it(result, single, [env])["suggestions"] == []
     assert actions._theme_as_the_field_takes_it(result, several, [env])["suggestions"][0]["suggested_value"] == [heal, env]
     assert actions._theme_as_the_field_takes_it(result, several, [env, heal])["suggestions"] == []
+
+
+def test_a_theme_field_without_choices_gets_no_theme_suggestion_and_no_theme_guideline():
+    # ckanext-dcat's dcat_ap_full has theme as free text. The prompt said "do not suggest a theme" while the guideline
+    # said "choose one or two themes", and a theme the model gave anyway went into the field as text (a review 2026-12-11).
+    from ckanext.ai_metadata.profiles import build_profile
+
+    profile = build_profile({"dataset_fields": [{"field_name": "title"}, {"field_name": "notes"},
+                                                {"field_name": "theme", "preset": "multiple_text"}]})
+    assert profile.theme_field == "theme" and not profile.theme_allowed_values
+    assert "theme" in profile.field_guidance   # the baseline is there,
+    assert "theme" not in actions._guidance_for_request(profile, "", "")   # but the AI does not get it
+    result = {"suggestions": [{"field": "theme", "suggested_value": ["http://publications.europa.eu/resource/authority/data-theme/ENVI"]},
+                              {"field": "title", "suggested_value": "Buller"}]}
+    assert [s["field"] for s in actions._theme_as_the_field_takes_it(result, profile, [])["suggestions"]] == ["title"]
+    with_choices = build_profile({"dataset_fields": [{"field_name": "title"}, {"field_name": "theme", "preset": "select",
+                                                     "choices": [{"value": "http://x/ENVI"}]}]})
+    assert "theme" in actions._guidance_for_request(with_choices, "", "")
+    recommended = build_profile({"dataset_fields": [{"field_name": "title"}, {"field_name": "notes"}, {
+        "field_name": "theme", "preset": "multiple_text", "field_level": "recommended"}]})
+    assert not [c for c in actions._rule_findings_for_ai({"title": "Buller", "notes": "x"}, recommended) if "(theme)" in c]
 
 
 def test_a_suggested_keyword_holds_only_what_ckan_can_save():

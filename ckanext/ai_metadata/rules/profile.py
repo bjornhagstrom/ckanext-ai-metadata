@@ -34,7 +34,8 @@ class RuleProfile:
         theme_field: Name of the field holding the DCAT theme URI(s), or
             ``None`` if the schema has no controlled theme vocabulary.
         theme_allowed_values: The set of URIs the theme field may contain.
-            Ignored if ``theme_field`` is ``None``.
+            Ignored if ``theme_field`` is ``None``; empty (a field without
+            ``choices``) turns the vocabulary check off.
         keywords_field: Name of the free-text keywords field (CKAN's
             ``tag_string`` by convention), or ``None`` to skip keyword
             checks.

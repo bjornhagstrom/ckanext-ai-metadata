@@ -315,7 +315,11 @@ def ai_metadata_job_start(context, data_dict):
     if kind == "review" and not fresh:
         hit = cache.review_get(spec["digest"])
         if hit:
-            return _done(hit[0], cached=True, prepared_at=hit[1])
+            # A review prepared by an older version is filtered as a new one is (a theme suggestion for a theme field
+            # without choices, which 0.4.2 let through, could otherwise come back after an upgrade).
+            result = actions._theme_as_the_field_takes_it(hit[0], actions.get_active_profile(),
+                                                          (spec.get("request") or {}).get("current_theme_uris"))
+            return _done(result, cached=True, prepared_at=hit[1])
     if kind == "landing" and not fresh:
         first = (spec.get("pages") or [{"url": spec["url"], "kind": "landing"}])[0]
         hit = cache.landing_get(spec["url"], spec["language"], page_kind=first.get("kind") or "landing")
