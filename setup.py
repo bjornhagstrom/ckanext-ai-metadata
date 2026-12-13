@@ -19,7 +19,7 @@ def long_description():
 
 setup(
     name="ckanext-ai-metadata",
-    version="0.4.3",
+    version="0.4.4",
     description=(
         "AI suggestions for better dataset metadata in the CKAN dataset form, approved by an editor, with a rule check"
     ),
@@ -40,9 +40,9 @@ setup(
     namespace_packages=["ckanext"],
     include_package_data=True,
     # The AI connection (service, model, key, the call itself) is ckanext-ai-connector's, shared with other extensions. Its
-    # API may still change in 0.x, so the pin names the minor version tested (0.3, as ckanext-ai-translation) until it is
+    # API may still change in 0.x, so the pin names the minor versions tested (0.3 and 0.4, as ckanext-ai-translation) until it is
     # frozen at 1.0. pydantic checks the AI's answer.
-    install_requires=["ckanext-ai-connector>=0.3,<0.4", "pydantic>=2,<3"],
+    install_requires=["ckanext-ai-connector>=0.3,<0.5", "pydantic>=2,<3"],
     license="MIT",
     python_requires=">=3.10",
     classifiers=[

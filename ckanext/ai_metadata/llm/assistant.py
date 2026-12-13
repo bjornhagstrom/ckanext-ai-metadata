@@ -89,6 +89,8 @@ class MetadataAI:
             try:
                 return call()
             except ProviderError as error:
+                if _refused(error):
+                    raise
                 retryable = bool(getattr(error, "retryable", False))
                 # Deliberately omit exception text, request data, URL and API key.
                 log.warning("%s attempt failed: attempt=%d/%d status_code=%s retryable=%s",
@@ -190,6 +192,8 @@ class MetadataAI:
             log.warning("Landing page read gave an answer in the wrong shape.")
             raise ProviderResponseError(_("The AI provider returned an invalid page summary.")) from error
         except ProviderError as error:
+            if _refused(error):
+                raise
             log.warning("Landing page read failed: status_code=%s", getattr(error, "status_code", None))
             if getattr(error, "retryable", False):
                 raise ProviderError(_("The AI service could not read the page just now (it may be busy). Try again in a "
@@ -210,6 +214,8 @@ class MetadataAI:
         except ProviderResponseError as error:
             raise ProviderResponseError(_("The AI provider returned an invalid page summary.")) from error
         except ProviderError as error:
+            if _refused(error):
+                raise
             log.warning("Landing page text reading failed: status_code=%s", getattr(error, "status_code", None))
             # The portal has the page: it is the summary that failed, and saying the page could not be read would send the
             # editor looking for a fault in the address.
@@ -235,3 +241,9 @@ class MetadataAI:
             log.warning("Landing page read returned an empty extract.")
             raise ProviderError(_("The page could not be read."))
         return extract
+
+
+def _refused(error) -> bool:
+    """Whether the AI connection refused the call before sending it because a daily limit is reached (connector 0.4): its
+    sentence says which limit and who can change it, so it reaches the editor as it is (review 2026-12-13)."""
+    return getattr(error, "error_type", None) == "UsageLimit"

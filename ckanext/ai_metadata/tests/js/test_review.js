@@ -8,7 +8,7 @@ const {
   shouldWarnAboutLandingPage, t, setStrings, STRINGS,
   landingPageExtractKey, snapshotsEqual, firstErrorMessage, currentFieldText, withEditedValue,
   isBlankSuggestion, hasPendingEdit, newKeywordsOnly, orderSets, scrollDeltaToReveal, autosize, diffWords, diffSummary,
-  unusedSuggestionButtons, showToast, linkParts, mdWrap, mdPrefixLines, mdCycleHeading, mdLink, diffChanges, revertChange, orderLikeTheForm, codeMirrorBox, visibleRemoved, autoCheckNeeded,
+  unusedSuggestionButtons, showToast, linkParts, fluentTranslatedBox, setMetadataLanguage, mdWrap, mdPrefixLines, mdCycleHeading, mdLink, diffChanges, revertChange, orderLikeTheForm, codeMirrorBox, visibleRemoved, autoCheckNeeded,
   setFields, fieldLabel, matchLanguage
 } = require('../../assets/js/review.js');
 
@@ -777,6 +777,9 @@ test('linkParts: web addresses become links, trailing punctuation stays outside,
   assert.deepEqual(linkParts('no address <b>here</b>'), [{ text: 'no address <b>here</b>', href: '' }]);
   assert.deepEqual(linkParts(''), []);
   assert.deepEqual(linkParts('(https://a.se/b)'), [{ text: '(', href: '' }, { text: 'https://a.se/b', href: 'https://a.se/b' }, { text: ')', href: '' }]);
+  // The findings write the address in quotes ('{address}'): the quote is not part of the link (review 2026-12-13).
+  assert.deepEqual(linkParts("The address 'https://a.se/b' answers 404."), [{ text: 'The address \'', href: '' },
+    { text: 'https://a.se/b', href: 'https://a.se/b' }, { text: '\' answers 404.', href: '' }]);
 });
 
 // A schema may give a role to a field of its own (description_field, keywords_field...): the server sends the
@@ -1082,3 +1085,35 @@ test('matchLanguage follows the server rule (language_codes.py)', () => {
     assert.equal(readPageStillFirst(['https://example.org/docs'], [], 'https://example.org/docs'), false);
   });
 }
+
+test('fluent: the metadata language box is read and written, not the first one (review 2026-12-13)', () => {
+  const names = ['title_translated-en', 'title_translated-sv'];
+  setMetadataLanguage('sv');
+  assert.equal(fluentTranslatedBox('title', names), 'title_translated-sv');
+  setMetadataLanguage('sv_SE');
+  assert.equal(fluentTranslatedBox('title', names), 'title_translated-sv');
+  setMetadataLanguage('fi');
+  assert.equal(fluentTranslatedBox('title', names), 'title_translated-en');   // no box for it: the first, as before
+  setMetadataLanguage('');
+  assert.equal(fluentTranslatedBox('title', names), 'title_translated-en');
+});
+
+test('with English first in the form, the draft and an applied suggestion use the metadata language\'s box', () => {
+  // Review 2026-12-13: the helper alone was tested; formDraft and fieldControl must both use it.
+  const en = Object.assign(basicField('title_translated-en'), { value: 'Bathing sites' });
+  const sv = Object.assign(basicField('title_translated-sv'), { value: 'Badplatser' });
+  const form = fluentForm([en, sv]);
+  form.querySelectorAll = (selector) => {
+    const prefix = /^\[name\^="(.+)"\]$/.exec(selector);
+    return prefix ? [en, sv].filter((f) => f.name.startsWith(prefix[1])) : [];
+  };
+  setMetadataLanguage('sv');
+  try {
+    assert.equal(formDraft(form).title, 'Badplatser');
+    assert.equal(applySuggestion(form, { field: 'title', suggested_value: 'Kommunala badplatser' }), true);
+    assert.equal(sv.value, 'Kommunala badplatser');
+    assert.equal(en.value, 'Bathing sites');
+  } finally {
+    setMetadataLanguage('');
+  }
+});

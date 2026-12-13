@@ -41,6 +41,7 @@ class AiMetadataPlugin(plugins.SingletonPlugin):
     def get_helpers(self):
         return {"ai_metadata_markdown_enabled": markdown_enabled,
                 "ai_metadata_suggestion_fields": suggestion_fields,
+                "ai_metadata_metadata_language": metadata_language,
                 "ai_metadata_check_addresses": live_check_enabled,
                 "ai_metadata_read_page_on_open": read_page_on_open_enabled,
                 "ai_metadata_number": number, "ai_metadata_percent": percent,
@@ -127,6 +128,16 @@ def suggestion_fields():
         return fields(profile) + extra_fields.for_panel(extra_fields.active(profile))
     except Exception:
         return []
+
+
+def metadata_language():
+    """The language the metadata is written in, for the panel: with ckanext-fluent it reads and writes that language's box."""
+    from ckanext.ai_metadata.actions import _metadata_language
+
+    try:
+        return _metadata_language() or ""
+    except Exception:
+        return ""
 
 
 def markdown_enabled():

@@ -132,7 +132,7 @@
     'prepared_at': _('Suggestions prepared {time}. Press the button for new ones.')
 } -%}
 
-<section class="ai-metadata-review" data-ai-metadata-review data-markdown="{{ 'true' if h.ai_metadata_markdown_enabled() else 'false' }}" data-fields="{{ h.dump_json(h.ai_metadata_suggestion_fields()) }}" data-dataset-id="{{ data.id or '' }}" data-api-base="{{ h.url_for('/api/3/action/') }}" data-check-addresses="{{ 'true' if h.ai_metadata_check_addresses() else 'false' }}" data-read-page-on-open="{{ 'true' if h.ai_metadata_read_page_on_open() else 'false' }}"
+<section class="ai-metadata-review" data-ai-metadata-review data-markdown="{{ 'true' if h.ai_metadata_markdown_enabled() else 'false' }}" data-fields="{{ h.dump_json(h.ai_metadata_suggestion_fields()) }}" data-metadata-language="{{ h.ai_metadata_metadata_language() }}" data-dataset-id="{{ data.id or '' }}" data-api-base="{{ h.url_for('/api/3/action/') }}" data-check-addresses="{{ 'true' if h.ai_metadata_check_addresses() else 'false' }}" data-read-page-on-open="{{ 'true' if h.ai_metadata_read_page_on_open() else 'false' }}"
          data-page-fields="{{ h.dump_json(h.ai_metadata_page_fields()) }}" data-distribution-pages="{{ h.dump_json(h.ai_metadata_distribution_pages(data)) }}"
          data-i18n="{{ h.dump_json(i18n) }}">
   <h2>{{ _('Review metadata') }}</h2>

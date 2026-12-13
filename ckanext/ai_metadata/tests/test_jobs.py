@@ -545,3 +545,32 @@ def test_the_result_of_a_job_is_read_as_a_method_or_a_property():
     assert jobs._return_value(SimpleNamespace(return_value=lambda: {"ok": True})) == {"ok": True}
     assert jobs._return_value(SimpleNamespace(return_value={"ok": True})) == {"ok": True}
     assert jobs._return_value(SimpleNamespace(return_value=None)) is None
+
+
+@pytest.mark.ckan_config("ckanext.ai_metadata.ai_max_per_user_per_day", "2")
+def test_the_daily_limit_per_person_holds_also_without_a_worker_and_for_the_synchronous_action(provider):
+    """From a review 2026-12-13: run in the web request, a request was not counted against the person's limits."""
+    user, dataset = _editor_and_dataset()
+    _start(user, dataset, fresh=True)
+    toolkit.get_action("ai_metadata_ai_review_dataset")(_context(user), {"id": dataset["id"]})
+    with pytest.raises(toolkit.ValidationError):
+        _start(user, dataset, fresh=True)
+    with pytest.raises(toolkit.ValidationError):
+        toolkit.get_action("ai_metadata_ai_review_dataset")(_context(user), {"id": dataset["id"]})
+    assert provider.reviews == 2
+
+
+def test_the_actions_that_spend_are_not_side_effect_free():
+    """A GET (a link, an image) must not start a paid call: CKAN checks CSRF only on a POST."""
+    for name in ("ai_metadata_ai_review_dataset", "ai_metadata_read_landing_page"):
+        assert not getattr(toolkit.get_action(name), "side_effect_free", False), name
+
+
+def test_the_synchronous_actions_do_not_wait_between_tries(monkeypatch):
+    """Inside a web request there is no pause between tries (review 2026-12-13): 5 + 15 + 45 s would hold the request."""
+    from ckanext.ai_metadata import actions, limits
+
+    seen = {}
+    monkeypatch.setattr(limits, "guarded", lambda call, **kwargs: seen.update(kwargs) or call())
+    assert actions._within_limits({"user": ""}, lambda: "done") == "done"
+    assert seen["pauses"] == () and seen["inline"] is True

@@ -26,7 +26,7 @@ Until 0.3.0 the extension was called ckanext-metadata-assistant. Nothing is carr
 [Upgrading from ckanext-metadata-assistant](#upgrading-from-ckanext-metadata-assistant) and the
 [changelog](CHANGELOG.md) for the names that changed.
 
-> **Status: alpha (`0.4.3`).** It is developed against CKAN 2.12, and its test suite runs on
+> **Status: alpha (`0.4.4`).** It is developed against CKAN 2.12, and its test suite runs on
 > the newest CKAN 2.10, 2.11.1, the newest 2.11 and 2.12. It has not had a formal security audit, and the database schema may still change
 > between 0.x releases. The AI connection has been run against Gemini and Claude models; other services reached
 > through LiteLLM, and an AI server of your own, have not been tested against real services (see
@@ -80,8 +80,8 @@ Every text the AI suggests must be read and applied by a person. This is how the
 - **Redis**, which CKAN already requires: used for the background job queue, the limits across workers and the
   landing page cache. Without a reachable Redis the extension still works, runs AI requests inside the web request,
   and applies no limits.
-- Installed with the extension: [ckanext-ai-connector](https://github.com/bjornhagstrom/ckanext-ai-connector) 0.3
-  (`>=0.3,<0.4` while its API may still change; see [Installation](#installation)), which brings LiteLLM and
+- Installed with the extension: [ckanext-ai-connector](https://github.com/bjornhagstrom/ckanext-ai-connector) 0.4
+  (0.3 works too: `>=0.3,<0.5` while its API may still change; see [Installation](#installation)), which brings LiteLLM and
   `cryptography`, and `pydantic>=2,<3`. CKAN itself provides the other libraries the code imports (Flask, Click,
   Babel, PyYAML, requests, Redis and RQ). LiteLLM brings many dependencies of its own, so install into a test
   environment first and run `pip check`.
@@ -108,10 +108,11 @@ Install it into the same Python environment as CKAN:
 pip install ckanext-ai-metadata
 ```
 
-This also installs [ckanext-ai-connector](https://github.com/bjornhagstrom/ckanext-ai-connector) 0.3, a separate
+This also installs [ckanext-ai-connector](https://github.com/bjornhagstrom/ckanext-ai-connector) 0.4, a separate
 extension with its own plugin (`ai_connector`), settings page (`/ckan-admin/ai`) and README. It holds the AI
 connection (service, model, key, time limits, the call itself) that the AI extensions share, so the model and key
-are set once for all of them. If 0.3 is already installed, for example with ckanext-ai-translation, pip keeps it.
+are set once for all of them. If 0.3 is already installed, for example with ckanext-ai-translation, pip keeps it; `pip install -U
+ckanext-ai-connector` gives 0.4, with daily limits.
 
 or from a checkout of the source:
 
@@ -176,7 +177,7 @@ In [ckan-docker](https://github.com/ckan/ckan-docker), install the package in `c
 
 ```dockerfile
 USER ckan-sys
-RUN pip3 install --no-cache-dir "ckanext-ai-metadata==0.4.3" "litellm==1.113.2"
+RUN pip3 install --no-cache-dir "ckanext-ai-metadata==0.4.4" "litellm==1.113.2"
 USER ckan
 ```
 
@@ -295,8 +296,8 @@ JSON (`response_format` of type `json_schema`).
 | `ai_breaker_seconds` | `30` | How long all calls stop while the breaker is open. |
 | `ai_slot_wait_seconds` | `120` | How long a worker waits for a free place before giving up. Zero inside a web request. |
 
-The per-user limits apply to queued requests only. The older synchronous actions (`ai_metadata_ai_review_dataset`
-and the others without `job` in the name) bypass all limits.
+The limits apply to every request that calls an AI service: queued, run in the web request when no worker listens, and
+the synchronous actions `ai_metadata_ai_review_dataset` and `ai_metadata_read_landing_page`.
 
 The extension also reads CKAN's own `ckan.site_url`, `ckan.site_title` (sent to the AI as the catalogue's name) and
 `ckan.locale_default` (the metadata language when the schema does not say).
@@ -630,7 +631,8 @@ When it happens:
   Nothing is changed in the form by this; the suggestions appear in the panel.
 - **When the form opens**, if `read_page_on_open` is on: the page about the dataset is read (the first of `page_fields`).
 - **Without an editor present:** `review-all` sends the datasets' texts to the AI for every dataset it processes and
-  reads their pages (the first of `page_fields` that can be read). These are paid calls: start with a small `--limit`.
+  reads their pages (the first of `page_fields` that can be read). Private datasets are included unless `--public-only`
+  is given. These are paid calls: start with a small `--limit`.
 
 Every AI call is a paid call at your provider. The limits above, the caches and `--dry-run` options exist to keep that
 under control.
@@ -718,7 +720,7 @@ All commands are `ckan -c $CKAN_INI ai-metadata <command>`:
 | `doctor` | The setup check: database tables, AI model, library and key, schema, landing page, guidelines, background work. Calls no AI. Exit status 1 on an error. |
 | `worker [--burst]` | Runs queued AI requests. `--burst` stops when the queues are empty. |
 | `queue` | The queues, workers listening, calls in progress, limits reached today, breaker state, prepared reviews and the mode. |
-| `review-all [--organization X] [--limit N] [--dry-run]` | Queues reviews to have suggestions ready (see above). |
+| `review-all [--organization X] [--limit N] [--public-only] [--dry-run]` | Queues reviews to have suggestions ready (see above). |
 
 ## Multilingual schemas
 
@@ -767,8 +769,8 @@ Actions are called as `POST /api/3/action/<name>`; those marked GET-able are als
 | Action | Who | What it does |
 |---|---|---|
 | `ai_metadata_review_dataset` (GET-able) | Anyone who may read the dataset (`id`); for an unsaved draft (`dataset`), someone who may edit that dataset or create datasets | The rule findings, and with ckanext-ai-translation the missing or out-of-date translations for someone who may edit the dataset. Never calls an AI service. Optional `check_addresses` (list of at most three). |
-| `ai_metadata_ai_review_dataset` (GET-able) | Someone who may edit the dataset (`package_update`), or create one for a draft | AI suggestions for title, description, keywords and theme. Optional `landing_page_extract`, with `landing_page_url` and `landing_page_kind` (`landing`, `documentation` or `distribution`) for the page it was read from; without them the dataset's first page counts. Saves nothing. |
-| `ai_metadata_read_landing_page` (GET-able) | As above | Reads one page and returns the structured reading, to pass back as `landing_page_extract`: the first of `pages` (`[{"url", "kind"}]`), else `url`. One of them is required, also with `id`: the page is not looked up from the dataset. |
+| `ai_metadata_ai_review_dataset` | Someone who may edit the dataset (`package_update`), or create one for a draft | AI suggestions for title, description, keywords and theme. Optional `landing_page_extract`, with `landing_page_url` and `landing_page_kind` (`landing`, `documentation` or `distribution`) for the page it was read from; without them the dataset's first page counts. Saves nothing. |
+| `ai_metadata_read_landing_page` | As above | Reads one page and returns the structured reading, to pass back as `landing_page_extract`: the first of `pages` (`[{"url", "kind"}]`), else `url`. One of them is required, also with `id`: the page is not looked up from the dataset. |
 | `ai_metadata_job_start` | As above, according to `kind` (`landing`, `review`) | Starts the request as a job (or answers at once from a cache, or runs it in the request when no worker listens). Options `fresh`, `cache_only`. For `landing`, `pages` (as above): the first that can be read is read, and the result carries `page`. Returns `state`: `done`, `queued` (with `job_id` and `position`) or `none`. |
 | `ai_metadata_job_status` (GET-able) | The person who started the job, and sysadmins | `queued`, `running`, `done` (with `result`) or `failed`; `queued` and `running` carry `retry_in` (seconds) while the AI service has asked the job, or the one ahead of it, to wait. |
 | `ai_metadata_render_markdown` (GET-able) | Any signed-in user | The text as the site renders Markdown, for the preview. Stores nothing. |
@@ -790,8 +792,8 @@ sysadmins (who pass every CKAN check).
 - Encrypted API keys, the names of keys added on the page, and values saved on the admin pages are in CKAN's
   `system_info` table.
 - The server log has no request data, dataset text or key; adding and removing a key logs the key's name and the user.
-- Check that `ckan.csrf_protection.ignore_extensions` is not set to `true`, so CKAN validates CSRF tokens on the
-  extension's forms and API calls from the browser.
+- The extension's forms carry CKAN's CSRF token, which the extension checks itself on every CKAN version; the calls
+  from the browser go through CKAN's API, which checks it too.
 
 ## Interface languages
 

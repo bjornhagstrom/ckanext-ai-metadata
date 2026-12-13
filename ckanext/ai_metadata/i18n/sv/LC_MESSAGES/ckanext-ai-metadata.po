@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-10 14:28+0000\n"
+"POT-Creation-Date: 2026-12-13 02:14+0100\n"
 "PO-Revision-Date: 2026-10-01 14:23+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: sv\n"
@@ -26,14 +26,117 @@ msgstr "Ogiltigt sidreferat."
 msgid "Sign in to use the AI."
 msgstr "Logga in för att använda AI:n."
 
-#: ckanext/ai_metadata/actions.py:272 ckanext/ai_metadata/page_fetch.py:98
+#: ckanext/ai_metadata/actions.py:273 ckanext/ai_metadata/page_fetch.py:98
 msgid "The page must be a public https address."
 msgstr "Sidan måste vara en publik https-adress."
 
-#: ckanext/ai_metadata/actions.py:308 ckanext/ai_metadata/actions.py:310
-#: ckanext/ai_metadata/actions.py:314 ckanext/ai_metadata/llm/assistant.py:183
+#: ckanext/ai_metadata/actions.py:309 ckanext/ai_metadata/actions.py:311
+#: ckanext/ai_metadata/actions.py:315 ckanext/ai_metadata/llm/assistant.py:183
 msgid "The chosen AI provider cannot read landing pages."
 msgstr "Den valda AI-providern kan inte läsa landningssidor."
+
+#: ckanext/ai_metadata/actions.py:785
+#, python-brace-format
+msgid "'{field}' has a value that is not one of the predefined themes."
+msgstr "'{field}' har ett värde som inte är ett av de fördefinierade temana."
+
+#: ckanext/ai_metadata/actions.py:786
+#, python-brace-format
+msgid "'{field}' has the same keyword more than once."
+msgstr "'{field}' har samma nyckelord flera gånger."
+
+#: ckanext/ai_metadata/actions.py:788
+#, python-brace-format
+msgid ""
+"'{field}' is very short. Describe what the dataset contains, why it "
+"exists and how it can be used."
+msgstr ""
+"'{field}' är mycket kort. Beskriv vad datamängden innehåller, varför den "
+"finns och hur den kan användas."
+
+#: ckanext/ai_metadata/actions.py:791
+#, python-brace-format
+msgid ""
+"'{field}' is short. A longer description helps readers who do not know "
+"the data."
+msgstr ""
+"'{field}' är kort. En längre beskrivning hjälper läsare som inte känner "
+"datan."
+
+#: ckanext/ai_metadata/actions.py:793
+#, python-brace-format
+msgid "'{field}' has many keywords. Keep the ones that describe the data best."
+msgstr "'{field}' har många nyckelord. Behåll dem som beskriver datan bäst."
+
+#: ckanext/ai_metadata/actions.py:795
+msgid ""
+"A high-value dataset must be published under CC0 or CC BY 4.0, and the "
+"licence does not meet the HVD rules."
+msgstr ""
+"En värdefull datamängd måste publiceras under CC0 eller CC BY 4.0, och "
+"licensen uppfyller inte HVD-reglerna."
+
+#: ckanext/ai_metadata/actions.py:797
+msgid "A distribution looks like an API but is not described as a data service."
+msgstr "En distribution ser ut som ett API men beskrivs inte som en datatjänst."
+
+#: ckanext/ai_metadata/actions.py:799
+msgid ""
+"A distribution has a data service, but its address looks like a file "
+"download."
+msgstr ""
+"En distribution har en datatjänst, men adressen ser ut som en "
+"filnedladdning."
+
+#: ckanext/ai_metadata/actions.py:800
+msgid "An address has a space in it. Addresses cannot contain spaces."
+msgstr ""
+"En adress innehåller ett mellanslag. Adresser får inte innehålla "
+"mellanslag."
+
+#: ckanext/ai_metadata/actions.py:802
+msgid ""
+"An address does not start with http:// or https://. Without it the link "
+"does not work."
+msgstr ""
+"En adress börjar inte med http:// eller https://. Utan det fungerar inte "
+"länken."
+
+#: ckanext/ai_metadata/actions.py:803
+msgid ""
+"An address starts with http://. If the site supports https, use that "
+"instead."
+msgstr ""
+"En adress börjar med http://. Om webbplatsen stöder https, använd det i "
+"stället."
+
+#: ckanext/ai_metadata/actions.py:807
+msgid ""
+"An address of a distribution has a space in it. Addresses cannot contain "
+"spaces."
+msgstr ""
+"En adress i en distribution innehåller ett mellanslag. Adresser får inte "
+"innehålla mellanslag."
+
+#: ckanext/ai_metadata/actions.py:809
+msgid ""
+"An address of a distribution does not start with http:// or https://. "
+"Without it the link does not work."
+msgstr ""
+"En adress i en distribution börjar inte med http:// eller https://. Utan "
+"det fungerar inte länken."
+
+#: ckanext/ai_metadata/actions.py:811
+msgid ""
+"An address of a distribution starts with http://. If the site supports "
+"https, use that instead."
+msgstr ""
+"En adress i en distribution börjar med http://. Om webbplatsen stöder "
+"https, använd det i stället."
+
+#: ckanext/ai_metadata/actions.py:837
+msgid "Give a whole number."
+msgstr "Ange ett heltal."
 
 #: ckanext/ai_metadata/admin_settings.py:60
 msgid "Choose auto, on or off."
@@ -487,20 +590,20 @@ msgstr "fler än {count} val"
 msgid "more than {count} choices in all"
 msgstr "fler än {count} val sammanlagt"
 
-#: ckanext/ai_metadata/jobs.py:176 ckanext/ai_metadata/jobs.py:188
-#: ckanext/ai_metadata/jobs.py:381
+#: ckanext/ai_metadata/jobs.py:177 ckanext/ai_metadata/jobs.py:189
+#: ckanext/ai_metadata/jobs.py:402
 msgid "The AI request failed."
 msgstr "AI-förfrågan misslyckades."
 
-#: ckanext/ai_metadata/jobs.py:266
+#: ckanext/ai_metadata/jobs.py:267
 msgid "Unknown kind of AI request."
 msgstr "Okänd sorts AI-förfrågan."
 
-#: ckanext/ai_metadata/jobs.py:373
+#: ckanext/ai_metadata/jobs.py:394
 msgid "The AI request is no longer there. Start it again."
 msgstr "AI-förfrågan finns inte kvar. Starta den igen."
 
-#: ckanext/ai_metadata/jobs.py:383
+#: ckanext/ai_metadata/jobs.py:404
 msgid "The AI request did not finish. Try again."
 msgstr "AI-förfrågan blev inte klar. Försök igen."
 
@@ -1582,7 +1685,7 @@ msgstr ""
 "fritextfält innehåller det redaktörerna har skrivit. Högst {count} fält."
 
 #: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:107
-#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:18
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:19
 msgid "Field"
 msgstr "Fält"
 
@@ -1668,19 +1771,19 @@ msgstr ""
 msgid "{count} datasets were checked."
 msgstr "{count} datamängder kontrollerades."
 
-#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:18
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:19
 msgid "Finding"
 msgstr "Fynd"
 
-#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:18
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:19
 msgid "Datasets"
 msgstr "Datamängder"
 
-#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:18
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:19
 msgid "Share"
 msgstr "Andel"
 
-#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:29
+#: ckanext/ai_metadata/templates/ai_metadata/admin/overview.html:32
 #, python-brace-format
 msgid "Showing {shown} of {all}."
 msgstr "Visar {shown} av {all}."
@@ -2380,96 +2483,3 @@ msgstr ""
 "nu: vad som saknas eller behöver ses över. Den uppdateras när du ändrar "
 "ett fält eller använder ett förslag."
 
-
-#: ckanext/ai_metadata/actions.py
-msgid "'{field}' has a value that is not one of the predefined themes."
-msgstr "'{field}' har ett värde som inte är ett av de fördefinierade temana."
-
-#: ckanext/ai_metadata/actions.py
-msgid "'{field}' has the same keyword more than once."
-msgstr "'{field}' har samma nyckelord flera gånger."
-
-#: ckanext/ai_metadata/actions.py
-msgid ""
-"'{field}' is very short. Describe what the dataset contains, why it "
-"exists and how it can be used."
-msgstr ""
-"'{field}' är mycket kort. Beskriv vad datamängden innehåller, varför den "
-"finns och hur den kan användas."
-
-#: ckanext/ai_metadata/actions.py
-msgid ""
-"'{field}' is short. A longer description helps readers who do not know "
-"the data."
-msgstr ""
-"'{field}' är kort. En längre beskrivning hjälper läsare som inte känner "
-"datan."
-
-#: ckanext/ai_metadata/actions.py
-msgid "'{field}' has many keywords. Keep the ones that describe the data best."
-msgstr "'{field}' har många nyckelord. Behåll dem som beskriver datan bäst."
-
-#: ckanext/ai_metadata/actions.py
-msgid ""
-"A high-value dataset must be published under CC0 or CC BY 4.0, and the "
-"licence does not meet the HVD rules."
-msgstr ""
-"En värdefull datamängd måste publiceras under CC0 eller CC BY 4.0, och "
-"licensen uppfyller inte HVD-reglerna."
-
-#: ckanext/ai_metadata/actions.py
-msgid "A distribution looks like an API but is not described as a data service."
-msgstr ""
-"En distribution ser ut som ett API men beskrivs inte som en datatjänst."
-
-#: ckanext/ai_metadata/actions.py
-msgid ""
-"A distribution has a data service, but its address looks like a file "
-"download."
-msgstr ""
-"En distribution har en datatjänst, men adressen ser ut som en "
-"filnedladdning."
-
-#: ckanext/ai_metadata/actions.py
-msgid "An address has a space in it. Addresses cannot contain spaces."
-msgstr ""
-"En adress innehåller ett mellanslag. Adresser får inte innehålla "
-"mellanslag."
-
-#: ckanext/ai_metadata/actions.py
-msgid ""
-"An address does not start with http:// or https://. Without it the link "
-"does not work."
-msgstr ""
-"En adress börjar inte med http:// eller https://. Utan det fungerar inte "
-"länken."
-
-#: ckanext/ai_metadata/actions.py
-msgid ""
-"An address starts with http://. If the site supports https, use that "
-"instead."
-msgstr "En adress börjar med http://. Om webbplatsen stöder https, använd det i stället."
-
-#: ckanext/ai_metadata/actions.py
-msgid ""
-"An address of a distribution has a space in it. Addresses cannot contain "
-"spaces."
-msgstr ""
-"En adress i en distribution innehåller ett mellanslag. Adresser får inte "
-"innehålla mellanslag."
-
-#: ckanext/ai_metadata/actions.py
-msgid ""
-"An address of a distribution does not start with http:// or https://. "
-"Without it the link does not work."
-msgstr ""
-"En adress i en distribution börjar inte med http:// eller https://. Utan "
-"det fungerar inte länken."
-
-#: ckanext/ai_metadata/actions.py
-msgid ""
-"An address of a distribution starts with http://. If the site supports "
-"https, use that instead."
-msgstr ""
-"En adress i en distribution börjar med http://. Om webbplatsen stöder "
-"https, använd det i stället."

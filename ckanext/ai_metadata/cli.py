@@ -44,7 +44,8 @@ def worker(burst):
 @click.option("--limit", default=0, show_default=True, help="At most this many datasets (0 = all).")
 @click.option("--organization", default="", help="Only this organization (name or id).")
 @click.option("--dry-run", is_flag=True, help="Count the datasets, queue nothing.")
-def review_all(limit, organization, dry_run):
+@click.option("--public-only", is_flag=True, help="Leave out private datasets: their texts are not sent to the AI service.")
+def review_all(limit, organization, dry_run, public_only):
     """Queue a review for every dataset that has none ready for its current text. The reviews are
     made by the workers (``worker``), the landing page is read where the dataset has one, and the result
     is kept until the text changes. Nothing is saved to a dataset: an editor reads the suggestions and
@@ -53,16 +54,21 @@ def review_all(limit, organization, dry_run):
 
     user = toolkit.get_action("get_site_user")({"ignore_auth": True}, {})["name"]
     context = {"user": user, "ignore_auth": True}
-    fq = ""
+    from ckanext.ai_metadata.actions import _NOT_HARVEST_SOURCES
+
+    fq = _NOT_HARVEST_SOURCES
     if organization:
-        fq = "+owner_org:%s" % toolkit.get_action("organization_show")(dict(context), {"id": organization})["id"]
+        fq += " +owner_org:%s" % toolkit.get_action("organization_show")(dict(context), {"id": organization})["id"]
     queued = prepared = start = 0
     while True:
         page = toolkit.get_action("package_search")(dict(context), {
-            "fq": fq, "rows": 200, "start": start, "include_private": True, "sort": "name asc"})
+            "fq": fq, "rows": 200, "start": start, "include_private": not public_only, "sort": "name asc"})
         for dataset in page["results"]:
             if limit and queued >= limit:
                 break
+            if public_only and toolkit.get_action("package_show")(dict(context), {"id": dataset["id"]}).get("private"):
+                # Read from the database, not the search index the list came from: one made private since is left out.
+                continue
             if dry_run:
                 spec = jobs.prepare(dict(context), {"kind": "review", "id": dataset["id"]})
                 outcome = "prepared" if cache.review_get(spec["digest"]) else "queued"
@@ -72,8 +78,8 @@ def review_all(limit, organization, dry_run):
                 prepared += 1
             else:
                 queued += 1
-        start += 200
-        if (limit and queued >= limit) or start >= page["count"]:
+        start += len(page["results"])   # the site's search.rows_max may give fewer than asked for
+        if (limit and queued >= limit) or not page["results"] or start >= page["count"]:
             break
     click.echo("%s %d review(s), %d already up to date or waiting in the queue." % ("Would queue" if dry_run else "Queued", queued, prepared))
     if not dry_run and queued and not jobs.workers_listening(jobs.BULK_QUEUE):

@@ -15,6 +15,7 @@ already running is not interrupted).
 
 from __future__ import annotations
 
+import contextlib
 import datetime
 import logging
 import time
@@ -338,7 +339,8 @@ def ai_metadata_job_start(context, data_dict):
         if spec.get("ahead"):
             return _read_ahead_inline(spec)
         try:
-            return _done(run_spec(spec))
+            with user_limits(user):   # the same limits per person as a queued job
+                return _done(run_spec(spec))
         except limits.LimitError as error:
             raise toolkit.ValidationError({"ai": [str(error)]}) from error
     redis = limits.connection()
@@ -355,6 +357,21 @@ def ai_metadata_job_start(context, data_dict):
             limits.finish_job(redis, user)
         raise
     return {"state": "queued", "job_id": job.id, "position": _position(job)}
+
+
+@contextlib.contextmanager
+def user_limits(user):
+    """Count a request run here, in the web request, against the person's limits (jobs at once, requests a day) as a
+    queued job is counted; raises :class:`limits.LimitError` when one is reached. Without Redis or a user: no limits."""
+    redis = limits.connection()
+    if redis is None or not user:
+        yield
+        return
+    limits.claim_job(redis, user, limits.setting("ai_max_jobs_per_user"), limits.setting("ai_max_per_user_per_day"))
+    try:
+        yield
+    finally:
+        limits.finish_job(redis, user)
 
 
 @toolkit.side_effect_free

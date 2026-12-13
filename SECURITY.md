@@ -10,9 +10,10 @@ security audit.
 - **Nothing is saved or published by the AI.** Suggestions are only returned to the edit form; a dataset changes only
   when an editor applies a suggestion and saves, as that editor. (Translation is ckanext-ai-translation's since 0.3.0.)
 - **Who may start AI calls.** Only signed-in users who may edit the dataset (or create one, for a new draft); sysadmins for the
-  administration pages. Requests made through the queue (the form's panel) can be limited per user and site and have a
-  circuit breaker; the limits are off by default (0), and the direct API actions are not limited (see "Background jobs and
-  limits" in the README).
+  administration pages. Every request that calls an AI service, also through the direct API actions (which take POST
+  only), is limited: by default at most 4 calls at a time for the site and 3 requests at a time per user, a circuit
+  breaker after 5 failures, and no daily limit per user unless one is set (see "Background jobs and limits" in the
+  README). ckanext-ai-connector 0.4 adds daily limits for the whole portal.
 - **Landing pages.** The portal fetches a dataset's landing page itself only over https, refuses addresses that are not
   public (checked for every redirect), and limits size and time. The page's text is passed to the AI as fenced, untrusted
   data, never as instructions.

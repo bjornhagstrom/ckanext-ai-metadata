@@ -108,3 +108,104 @@ def test_without_ckanext_ai_translations_plugin_nothing_about_translations_is_ad
     monkeypatch.setattr(translation_results.plugins, "plugin_loaded", lambda name: True)
     Api.API_VERSION = 0
     assert translation_results.findings({"title": "x"}) == []
+
+
+@pytest.mark.ckan_config("ckan.search.rows_max", "2")
+def test_every_dataset_is_counted_when_the_search_gives_fewer_rows_than_asked(monkeypatch):
+    """A review 2026-12-13: with search.rows_max under 500 the overview stepped past the datasets it was not given."""
+    for number in range(5):
+        factories.Dataset(title="Datamängd %d" % number)
+    assert _call(factories.Sysadmin())["datasets"] == 5
+
+
+def test_a_limit_that_is_not_a_number_is_refused():
+    with pytest.raises(toolkit.ValidationError):
+        _call(factories.Sysadmin(), limit="many")
+
+
+@pytest.mark.ckan_config("ckan.search.rows_max", "2")
+def test_review_all_queues_every_dataset_when_the_search_gives_fewer_rows_than_asked(monkeypatch):
+    """A review 2026-12-13: review-all steps by the rows it was given, as the overview does."""
+    from click.testing import CliRunner
+
+    from ckanext.ai_metadata import jobs
+    from ckanext.ai_metadata.cli import review_all
+
+    names = sorted(factories.Dataset()["id"] for _ in range(5))
+    queued = []
+    monkeypatch.setattr(jobs, "enqueue_prepared_review", lambda context, dataset_id: queued.append(dataset_id) or "queued")
+    monkeypatch.setattr(jobs, "workers_listening", lambda queue_name=jobs.QUEUE: 1)
+    result = CliRunner().invoke(review_all, [])
+    assert result.exit_code == 0, result.output
+    assert sorted(queued) == names
+
+
+def test_the_overview_and_review_all_leave_harvest_sources_out(monkeypatch):
+    """A harvest source is a dataset of type harvest (ckanext-harvest): its metadata is not a dataset's."""
+    from click.testing import CliRunner
+
+    from ckanext.ai_metadata.cli import review_all
+
+    searched = []
+    real = toolkit.get_action("package_search")
+
+    def search(context, data_dict):
+        searched.append(data_dict.get("fq") or "")
+        return real(context, data_dict)
+    monkeypatch.setattr(toolkit, "get_action",
+                        lambda name, _get=toolkit.get_action: search if name == "package_search" else _get(name))
+    _call(factories.Sysadmin())
+    assert CliRunner().invoke(review_all, ["--dry-run"]).exit_code == 0
+    assert len(searched) >= 2 and all("-dataset_type:harvest" in fq for fq in searched)
+
+
+@pytest.mark.ckan_config("WTF_CSRF_ENABLED", "true")   # on in a real site; some CKAN test configurations turn it off
+def test_the_pages_check_the_csrf_token_themselves(app):
+    """The blueprint checks the CSRF token itself, for a form sent with the browser's cookie; not for a GET, nor for a
+    request signed in with an API token, as in CKAN."""
+    from flask import g
+    from flask_wtf.csrf import CSRFError, generate_csrf
+
+    from ckanext.ai_metadata.views import _form_token_checked
+
+    assert _form_token_checked in app.flask_app.before_request_funcs.get("ai_metadata", [])   # registered
+
+    with app.flask_app.test_request_context("/ckan-admin/ai-metadata", method="POST", data={"x": "1"}):
+        with pytest.raises(CSRFError):
+            _form_token_checked()
+        g.login_via_auth_header = True
+        assert _form_token_checked() is None
+    with app.flask_app.test_request_context("/ckan-admin/ai-metadata", method="GET"):
+        assert _form_token_checked() is None
+    with app.flask_app.test_request_context("/ckan-admin/ai-metadata", method="POST", data={"x": "1"}) as context:
+        try:
+            token = generate_csrf()   # the token of this session
+        except RuntimeError:
+            return   # CKAN 2.10: the session is Beaker's, which a bare request context does not have
+        context.request.environ["HTTP_X_CSRFTOKEN"] = token
+        assert _form_token_checked() is None
+
+
+def test_review_all_public_only_leaves_private_datasets_out_also_one_made_private_since(monkeypatch):
+    """--public-only: a private dataset's texts are not sent to the AI service (as ai-translation propose)."""
+    from click.testing import CliRunner
+
+    from ckanext.ai_metadata import jobs
+    from ckanext.ai_metadata.cli import review_all
+
+    org = factories.Organization()
+    public = factories.Dataset(owner_org=org["id"])
+    later_private = factories.Dataset(owner_org=org["id"])
+    factories.Dataset(owner_org=org["id"], private=True)
+    queued = []
+    monkeypatch.setattr(jobs, "enqueue_prepared_review", lambda context, dataset_id: queued.append(dataset_id) or "queued")
+    monkeypatch.setattr(jobs, "workers_listening", lambda queue_name=jobs.QUEUE: 1)
+    real = toolkit.get_action
+
+    def show(context, data_dict):   # made private after the search: the index still says public
+        found = real("package_show")(context, data_dict)
+        return dict(found, private=True) if found["id"] == later_private["id"] else found
+    monkeypatch.setattr(toolkit, "get_action", lambda name: show if name == "package_show" else real(name))
+    result = CliRunner().invoke(review_all, ["--public-only"])
+    assert result.exit_code == 0, result.output
+    assert queued == [public["id"]]

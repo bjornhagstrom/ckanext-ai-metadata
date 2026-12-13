@@ -14,6 +14,22 @@ from ckanext.ai_metadata.localization import _
 blueprint = Blueprint("ai_metadata", __name__)
 
 
+@blueprint.before_request
+def _form_token_checked():
+    """A form sent to this extension's pages carries CKAN's CSRF token, and it is checked here, the same on every CKAN
+    version. As in CKAN, a request signed in with an API token is not checked (no cookie is involved), nor a site that
+    has turned the check off (``WTF_CSRF_ENABLED``)."""
+    from flask import current_app, g, request
+
+    if request.method in ("GET", "HEAD", "OPTIONS") or g.get("login_via_auth_header"):
+        return None
+    csrf = current_app.extensions.get("csrf")
+    if csrf is None or not current_app.config.get("WTF_CSRF_ENABLED", True):
+        return None
+    csrf.protect()   # a missing or wrong token: CKAN's 400 page
+    return None
+
+
 @blueprint.route("/dataset/<dataset_id>/ai-metadata/review")
 def review(dataset_id):
     """Return rule-engine findings for one dataset, as JSON.

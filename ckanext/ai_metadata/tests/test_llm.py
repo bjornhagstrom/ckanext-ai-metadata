@@ -160,6 +160,17 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(fake.calls[0].messages, fake.calls[1].messages)
         self.assertEqual(fake.calls[0].timeout, fake.calls[1].timeout)
 
+    def test_a_daily_limit_reaches_the_editor_in_its_own_words(self):
+        """Connector 0.4 refuses a call before sending it when a daily limit is reached; its sentence says which limit
+        and who can change it, and is not replaced by a general failure (review 2026-12-13)."""
+        refused = "The portal's daily limit of AI calls is reached."
+        for read in (lambda ai: ai.review(REQUEST), lambda ai: ai.read_landing_page(PAGE),
+                     lambda ai: ai.read_landing_page_text(PAGE, "Text on the page.")):
+            ai, fake = _ai([ProviderError(refused, error_type="UsageLimit")])
+            with self.assertRaises(ProviderError) as raised:
+                read(ai)
+            self.assertEqual(str(raised.exception), refused)
+
     def test_permanent_failure_is_not_retried(self):
         ai, fake = _ai([_Failure(400), OK])
         with self.assertRaises(ProviderError) as raised:

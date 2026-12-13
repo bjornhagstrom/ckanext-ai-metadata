@@ -197,12 +197,16 @@
       add(key, field.value);
     });
     // ckanext-fluent: one input per language, named e.g. "title_translated-sv"
-    // and "title_translated-en". The review works on the first language in
-    // the form (the site's main language), under the plain field name the
-    // rest of this module and the server use.
+    // and "title_translated-en". The review works on the metadata language's
+    // box (the first in the form when that language is not known, or has no
+    // box), under the plain field name the rest of this module and the server use.
+    var fluentBoxes = {};
     Object.keys(draft).forEach(function (key) {
       var base = fluentBaseName(key);
-      if (base && draft[base] === undefined) draft[base] = draft[key];
+      if (base && draft[base] === undefined) (fluentBoxes[base] = fluentBoxes[base] || []).push(key);
+    });
+    Object.keys(fluentBoxes).forEach(function (base) {
+      draft[base] = draft[fluentTranslatedBox(base, fluentBoxes[base])];
     });
     // A further field in several languages (name-sv) or a period (name-N-start, name-N-end) under its own name too, so
     // that a change to it is seen; the server reads the boxes themselves.
@@ -288,11 +292,27 @@
     return match ? match[1] : null;
   }
 
+  // Of a ckanext-fluent field's boxes ("title_translated-sv", ...), the metadata language's; the first when that language
+  // is not known or has no box (the form lists the main language first).
+  function fluentTranslatedBox(base, names) {
+    var prefix = base + '_translated-';
+    var code = metadataLanguage ? matchLanguage(metadataLanguage, names.map(function (n) { return n.slice(prefix.length); })) : null;
+    return code !== null ? prefix + code : names[0];
+  }
+
   // The form control for a field: the plain one, or with ckanext-fluent the
-  // first language's input (the form lists the main language first).
+  // metadata language's input (see fluentTranslatedBox).
   function fieldControl(form, name) {
-    var found = form.querySelector('[name="' + name + '"]') ||
-      form.querySelector('[name^="' + name + '_translated-"]');
+    var found = form.querySelector('[name="' + name + '"]');
+    if (!found && typeof form.querySelectorAll === 'function') {
+      var translated = Array.prototype.slice.call(form.querySelectorAll('[name^="' + name + '_translated-"]'));
+      if (translated.length) {
+        var wanted = fluentTranslatedBox(name, translated.map(function (box) { return box.name; }));
+        found = translated.filter(function (box) { return box.name === wanted; })[0];
+      }
+    } else if (!found) {
+      found = form.querySelector('[name^="' + name + '_translated-"]');
+    }
     if (found || typeof form.querySelectorAll !== 'function') return found;
     var info = fieldInfo(name);
     if (info && info.kind === 'period') {
@@ -379,6 +399,7 @@
     { name: 'theme', key: 'theme', kind: 'choice' }
   ];
   var suggestionFields = DEFAULT_FIELDS;
+  var metadataLanguage = '';   // the panel's data-metadata-language: the language the metadata is written in
   // Where the AI looks for a page about the dataset, in order (pages.py, 2026-12-03): the form's fields, and the distributions'
   // access addresses when the portal has named them (they are not in the dataset form).
   var pageFields = [{ field: 'url', kind: 'landing' }, { field: 'documentation', kind: 'documentation' }];
@@ -1478,7 +1499,7 @@
     var match;
     text = String(text || '');
     while ((match = pattern.exec(text)) !== null) {
-      var url = match[0].replace(/[.,;:!?)]+$/, '');
+      var url = match[0].replace(/[.,;:!?)'\u2019\u201d]+$/, '');   // also the quote around '{address}' in the findings
       if (match.index > last) parts.push({ text: text.slice(last, match.index), href: '' });
       parts.push({ text: url, href: url });
       last = match.index + url.length;
@@ -1942,6 +1963,7 @@
     var form = panel.closest('form');
     try { setStrings(JSON.parse(panel.getAttribute('data-i18n') || '{}')); } catch (e) { /* English */ }
     try { setFields(JSON.parse(panel.getAttribute('data-fields') || '[]')); } catch (e) { setFields([]); }
+    metadataLanguage = panel.getAttribute('data-metadata-language') || '';
     try {
       var named = JSON.parse(panel.getAttribute('data-page-fields') || 'null');
       if (Array.isArray(named) && named.length) pageFields = named;
@@ -2580,6 +2602,8 @@
       matchLanguage: matchLanguage,
       showToast: showToast,
       linkParts: linkParts,
+      fluentTranslatedBox: fluentTranslatedBox,
+      setMetadataLanguage: function (code) { metadataLanguage = code || ''; },
       currentFieldText: currentFieldText,
       withEditedValue: withEditedValue,
       isBlankSuggestion: isBlankSuggestion,

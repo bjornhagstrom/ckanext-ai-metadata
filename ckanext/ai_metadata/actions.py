@@ -226,7 +226,6 @@ def ai_metadata_review_dataset(context, data_dict):
 
 
 
-@toolkit.side_effect_free
 def ai_metadata_read_landing_page(context, data_dict):
     """Read a public landing page once and return reusable facts. Read-only.
 
@@ -240,7 +239,9 @@ def ai_metadata_read_landing_page(context, data_dict):
     """
     spec = prepare_landing_page(context, data_dict)
     first = (spec.get("pages") or [{"url": spec["url"], "kind": "landing"}])[0]
-    return execute_landing_page(dict(spec, url=first["url"], page_kind=first["kind"]))
+    # POST only (it spends: not side-effect free), and within the same limits as the panel's requests.
+    return _within_limits(context, lambda: execute_landing_page(dict(spec, url=first["url"], page_kind=first["kind"])),
+                          breaker=False)
 
 
 def prepare_landing_page(context, data_dict):
@@ -348,14 +349,28 @@ def execute_landing_page(spec):
     return extract.model_dump(mode="json")
 
 
-@toolkit.side_effect_free
 def ai_metadata_ai_review_dataset(context, data_dict):
     """Return validated AI suggestions for selected metadata without saving.
 
     Only for those who may edit the dataset (or create one, for an unsaved
     draft): editors and sysadmins. Reading rights are not enough.
     """
-    return execute_review(prepare_review(context, data_dict))
+    spec = prepare_review(context, data_dict)
+    # POST only (it spends: not side-effect free), and within the same limits as the panel's requests.
+    return _within_limits(context, lambda: execute_review(spec))
+
+
+def _within_limits(context, call, breaker=True):
+    """Run an AI call for the synchronous actions within the limits the panel's requests have: the person's jobs at once
+    and requests a day, the portal's concurrent calls and the breaker. A limit reached is a ValidationError."""
+    from ckanext.ai_metadata import jobs, limits
+
+    try:
+        with jobs.user_limits((context or {}).get("user") or ""):
+            # No pauses between tries: this is inside the web request (as the inline path in jobs.py).
+            return limits.guarded(call, inline=True, breaker=breaker, pauses=())
+    except limits.LimitError as error:
+        raise toolkit.ValidationError({"ai": [str(error)]}) from error
 
 
 def prepare_review(context, data_dict):
@@ -800,6 +815,10 @@ def _overview_message(code, label):
     return text() if text else None
 
 
+# ckanext-harvest's sources are datasets of their own type in the search index, not metadata to review.
+_NOT_HARVEST_SOURCES = "-dataset_type:harvest"
+
+
 @toolkit.side_effect_free
 def ai_metadata_catalogue_overview(context, data_dict):
     """How many datasets each rule of the check has something to say about, over the whole catalogue (sysadmins).
@@ -813,13 +832,16 @@ def ai_metadata_catalogue_overview(context, data_dict):
         the most common first
     """
     toolkit.check_access("ai_metadata_ai_settings", context, data_dict)
-    limit = int(data_dict.get("limit") or 50)
+    try:
+        limit = int(data_dict.get("limit") or 50)
+    except (TypeError, ValueError):
+        raise toolkit.ValidationError({"limit": [_("Give a whole number.")]})
     profile = get_active_profile()
     search_context = {"user": context.get("user") or "", "ignore_auth": True}
     groups, total, start = {}, 0, 0
     while True:
         page = toolkit.get_action("package_search")(dict(search_context), {
-            "rows": 500, "start": start, "include_private": True})
+            "rows": 500, "start": start, "include_private": True, "sort": "name asc", "fq": _NOT_HARVEST_SOURCES})
         for dataset in page["results"]:
             total += 1
             counted = set()   # a dataset counts once per row, however many findings the rule has in it
@@ -841,8 +863,9 @@ def ai_metadata_catalogue_overview(context, data_dict):
                         group["message"], group["general"] = general, True
                 if len(group["datasets"]) < limit:
                     group["datasets"].append({"name": dataset["name"], "title": dataset.get("title") or dataset["name"]})
-        start += 500
-        if start >= page["count"]:
+        # As many as came back: the site's search.rows_max may give fewer than asked for (review 2026-12-13).
+        start += len(page["results"])
+        if not page["results"] or start >= page["count"]:
             break
     for group in groups.values():
         group.pop("general", None)

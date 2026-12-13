@@ -3,6 +3,35 @@
 All notable changes to this project will be documented in this file. The format
 is based on Keep a Changelog, and the project follows Semantic Versioning.
 
+## [0.4.4] - 2026-12-13
+
+### Added
+
+- `ckan ai-metadata review-all --public-only` leaves private datasets out, so their texts are not sent to the AI
+  service. Each dataset is read again from the database before it is queued.
+
+### Changed
+
+- Allows ckanext-ai-connector 0.4 (`>=0.3,<0.5`), whose daily limits for the portal and each extension then apply to
+  this extension's calls as well.
+
+### Fixed
+
+- The forms on this extension's own pages are checked the same way on CKAN 2.10, 2.11 and 2.12.
+- A daily limit of ckanext-ai-connector 0.4 reaches the editor in its own words (which limit, who can change it), not
+  as a general failure of the AI service.
+- The synchronous review and page-reading actions do not wait between tries inside the web request; the background
+  jobs still do.
+- **The actions that call an AI service take POST only, and count against the limits.** `ai_metadata_ai_review_dataset`
+  and `ai_metadata_read_landing_page` could be called with GET, and ran outside the limits per person and for the
+  portal. A request run in the web request, when no worker listens, now also counts against the limits per person.
+- A web address in a finding was linked with the quote after it, so the link did not work.
+- **With ckanext-fluent, the panel reads and writes the metadata language's box** of title and description, not the
+  first one in the form (they differ when the metadata language is not listed first).
+- The catalogue overview and `ckan ai-metadata review-all` skipped datasets when the site's `ckan.search.rows_max` was
+  below the page they asked for, and counted ckanext-harvest's sources as datasets. A `limit` that is not a number is a
+  validation error, not a server error.
+
 ## [0.4.3] - 2026-12-11
 
 ### Fixed
