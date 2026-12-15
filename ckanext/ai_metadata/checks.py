@@ -81,20 +81,20 @@ def _schema_field(field_name):
     return {"field_name": field_name}
 
 
-def _field_levels_helper():
-    return toolkit.h.field_levels_field
+def _requirement_levels_helper():
+    return toolkit.h.requirement_levels_field
 
 
 def _form_level(field_name):
-    """The field's level and whether it is hidden, from ckanext-field-levels when its plugin is on; else None."""
+    """The field's level and whether it is hidden, from ckanext-requirement-levels when its plugin is on; else None."""
     from ckan.plugins import plugin_loaded
 
-    if not plugin_loaded("field_levels"):
+    if not plugin_loaded("requirement_levels"):
         return None
     try:
         # The helper takes the schema's field (a dict), not its name: with a name it always failed, quietly.
-        return _field_levels_helper()(_schema_field(field_name))
-    except Exception:   # a level file that cannot be read is field-levels' own check
+        return _requirement_levels_helper()(_schema_field(field_name))
+    except Exception:   # a level file that cannot be read is requirement-levels' own check
         return None
 
 
@@ -168,7 +168,7 @@ def _landing_page(profile, dataset_fields=None):
         return [_check("landing_page", WARN, title, found,
                        _("Add the field url (dcat:landingPage) to the dataset schema."))]
     level = _form_level(LANDING_PAGE_FIELD)
-    fix = _("Make the landing page recommended: url: recommended in the file named by ckanext.field_levels.file.")
+    fix = _("Make the landing page recommended: url: recommended in the file named by ckanext.requirement_levels.file.")
     if level and level.get("hidden"):
         return [_check("landing_page", WARN, title,
                        _("The landing page field is hidden in the form, so editors cannot give the AI the page to read."), fix)]

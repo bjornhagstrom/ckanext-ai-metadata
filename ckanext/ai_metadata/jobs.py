@@ -243,9 +243,8 @@ def queueing():
 
 
 def enqueue(spec, user, queue_name=QUEUE, title=""):
-    from ckan.lib import jobs as ckan_jobs
 
-    return ckan_jobs.enqueue(
+    return toolkit.enqueue_job(
         run_job, kwargs={"spec": spec, "user": user}, title=title or "metadata assistant %s" % spec["kind"],
         queue=queue_name, rq_kwargs={"timeout": JOB_TIMEOUT, "result_ttl": RESULT_TTL, "failure_ttl": RESULT_TTL})
 
@@ -380,7 +379,7 @@ def ai_metadata_job_status(context, data_dict):
     (with ``error``). ``queued`` and ``running`` carry ``retry_in`` (seconds) while the AI service has asked us to wait.
     Only for the person who started it, and sysadmins."""
     from ckan.authz import is_sysadmin
-    from ckan.lib import jobs as ckan_jobs
+    from ckan.lib.jobs import job_from_id  # in the toolkit only from CKAN 2.12
 
     user = (context.get("user") or "") if context else ""
     if not user:
@@ -389,7 +388,7 @@ def ai_metadata_job_status(context, data_dict):
     if not job_id:
         raise toolkit.ValidationError({"job_id": ["Missing value"]})
     try:
-        job = ckan_jobs.job_from_id(job_id)
+        job = job_from_id(job_id)
     except KeyError:
         raise toolkit.ObjectNotFound(_("The AI request is no longer there. Start it again."))
     if job.kwargs.get("user") != user and not is_sysadmin(user):

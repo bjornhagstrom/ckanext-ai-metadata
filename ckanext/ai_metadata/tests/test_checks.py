@@ -151,13 +151,22 @@ def test_the_pages_check_names_the_fields_the_ai_reads_and_a_named_field_the_sch
 
 
 def test_the_form_level_is_asked_with_the_schema_field_not_its_name(monkeypatch):
-    """ckanext-field-levels' helper reads field.get(...): a bare name failed every time and was taken for no level."""
+    """ckanext-requirement-levels' helper reads field.get(...): a bare name failed every time and was taken for no level."""
     seen = []
-    monkeypatch.setattr("ckan.plugins.plugin_loaded", lambda name: name == "field_levels")
-    monkeypatch.setattr(checks, "_field_levels_helper", lambda: lambda field: seen.append(field) or {"level": "optional", "hidden": False})
+    monkeypatch.setattr("ckan.plugins.plugin_loaded", lambda name: name == "requirement_levels")
+    monkeypatch.setattr(checks, "_requirement_levels_helper", lambda: lambda field: seen.append(field) or {"level": "optional", "hidden": False})
     monkeypatch.setattr(checks, "_schema_field", lambda name: {"field_name": name, "field_level": "optional"})
     assert checks._form_level("url") == {"level": "optional", "hidden": False}
     assert seen == [{"field_name": "url", "field_level": "optional"}]
+
+
+def test_the_form_level_comes_from_the_helper_requirement_levels_registers(monkeypatch):
+    """ckanext-requirement-levels registers requirement_levels_field; another name would fail quietly in _form_level."""
+    from types import SimpleNamespace
+
+    helper = object()
+    monkeypatch.setattr(checks.toolkit, "h", SimpleNamespace(requirement_levels_field=helper))
+    assert checks._requirement_levels_helper() is helper
 
 
 @pytest.mark.usefixtures("ai_metadata_db")

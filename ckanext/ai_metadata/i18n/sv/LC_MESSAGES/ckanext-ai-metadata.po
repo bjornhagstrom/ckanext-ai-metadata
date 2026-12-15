@@ -290,10 +290,10 @@ msgstr "Lägg till fältet url (dcat:landingPage) i datamängdsschemat."
 #: ckanext/ai_metadata/checks.py:171
 msgid ""
 "Make the landing page recommended: url: recommended in the file named by "
-"ckanext.field_levels.file."
+"ckanext.requirement_levels.file."
 msgstr ""
 "Gör landningssidan rekommenderad: url: recommended i filen som "
-"ckanext.field_levels.file pekar på."
+"ckanext.requirement_levels.file pekar på."
 
 #: ckanext/ai_metadata/checks.py:174
 msgid ""

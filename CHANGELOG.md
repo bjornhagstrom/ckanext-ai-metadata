@@ -3,6 +3,23 @@
 All notable changes to this project will be documented in this file. The format
 is based on Keep a Changelog, and the project follows Semantic Versioning.
 
+## [0.4.5] - 2026-12-15
+
+### Fixed
+
+- The setup check finds [ckanext-requirement-levels](https://pypi.org/project/ckanext-requirement-levels/) (plugin
+  `requirement_levels`, option `ckanext.requirement_levels.file`), the published name of the companion extension that
+  was developed as ckanext-field-levels. 0.4.4 looked for the plugin `field_levels`, so with the published extension
+  it never said when the landing page field is hidden or optional. The schema keys `field_level` and `field_hidden`
+  are unchanged.
+
+### Changed
+
+- Background jobs are queued with `toolkit.enqueue_job`. Every import from CKAN's internal modules (outside
+  `ckan.plugins`) is listed with its reason in `ckan-imports-allowed.txt`, and CI checks the list.
+- The release workflow runs the tests on CKAN 2.10, 2.11 and 2.12 before it publishes to PyPI, and its actions are
+  pinned to a commit.
+
 ## [0.4.4] - 2026-12-13
 
 ### Added

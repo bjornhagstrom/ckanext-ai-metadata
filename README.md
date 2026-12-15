@@ -26,7 +26,7 @@ Until 0.3.0 the extension was called ckanext-metadata-assistant. Nothing is carr
 [Upgrading from ckanext-metadata-assistant](#upgrading-from-ckanext-metadata-assistant) and the
 [changelog](CHANGELOG.md) for the names that changed.
 
-> **Status: alpha (`0.4.4`).** It is developed against CKAN 2.12, and its test suite runs on
+> **Status: alpha (`0.4.5`).** It is developed against CKAN 2.12, and its test suite runs on
 > the newest CKAN 2.10, 2.11.1, the newest 2.11 and 2.12. It has not had a formal security audit, and the database schema may still change
 > between 0.x releases. The AI connection has been run against Gemini and Claude models; other services reached
 > through LiteLLM, and an AI server of your own, have not been tested against real services (see
@@ -177,7 +177,7 @@ In [ckan-docker](https://github.com/ckan/ckan-docker), install the package in `c
 
 ```dockerfile
 USER ckan-sys
-RUN pip3 install --no-cache-dir "ckanext-ai-metadata==0.4.4" "litellm==1.113.2"
+RUN pip3 install --no-cache-dir "ckanext-ai-metadata==0.4.5" "litellm==1.113.2"
 USER ckan
 ```
 
@@ -550,10 +550,10 @@ With ckanext-scheming, keep a `url` field in the dataset schema. It is recommend
 which fields are: then put `url` among them, with `field_level: recommended` on the field (where the schema marks other
 fields so), or in `recommended_fields` of the schema's `ai_metadata:` block (see [Profiles](#profiles-which-schema-is-used)). Many
 schemas have the landing page as optional (it is in DCAT-AP), and a form that folds optional fields away hides it. (A
-portal that sets field levels with ckanext-field-levels, a companion extension that is not published yet, sets
-`url: recommended` under `dataset:` in the file named by `ckanext.field_levels.file`.) The setup check on the
-*Settings* page says when the field is missing or not recommended, and with ckanext-field-levels when it is hidden or
-optional.
+portal that sets requirement levels with
+[ckanext-requirement-levels](https://github.com/bjornhagstrom/ckanext-requirement-levels) sets `url: recommended`
+under `dataset:` in the file named by `ckanext.requirement_levels.file`.) The setup check on the *Settings* page says
+when the field is missing or not recommended, and with ckanext-requirement-levels when it is hidden or optional.
 
 #### Which page is read
 

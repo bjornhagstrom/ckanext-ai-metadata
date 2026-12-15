@@ -260,7 +260,7 @@ msgstr ""
 #: ckanext/ai_metadata/checks.py:171
 msgid ""
 "Make the landing page recommended: url: recommended in the file named by "
-"ckanext.field_levels.file."
+"ckanext.requirement_levels.file."
 msgstr ""
 
 #: ckanext/ai_metadata/checks.py:174
