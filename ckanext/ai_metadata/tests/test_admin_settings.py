@@ -35,6 +35,23 @@ def _headers(user):
     return {"Authorization": factories.APIToken(user=user["name"])["token"]}
 
 
+@pytest.mark.parametrize("statuses, expected", [
+    (["ok", "ok"], "Everything needed is in place."),
+    (["ok", "warning"], "Nothing has to be done, but not everything works fully"),   # e.g. no AI: only the rule check
+    (["warning", "error"], "Something needs to be done before everything works"),
+])
+def test_the_setup_summary_says_when_something_works_only_in_part(people, app, monkeypatch, statuses, expected):
+    from ckanext.ai_metadata import checks
+
+    monkeypatch.setattr(checks, "run_checks", lambda: [
+        {"key": "k%d" % i, "status": status, "title": "Check %d" % i, "detail": "", "fix": ""} for i, status in enumerate(statuses)])
+    page = app.get("/ckan-admin/ai-metadata/check", headers=_headers(people["sysadmin"])).body
+    assert expected in page
+    others = {"Everything needed is in place.", "Nothing has to be done, but not everything works fully",
+              "Something needs to be done before everything works"} - {expected}
+    assert not any(text in page for text in others)
+
+
 def test_the_check_page_saves_only_its_own_fields_and_is_for_sysadmins(people, app):
     headers = _headers(people["sysadmin"])
     check = app.get("/ckan-admin/ai-metadata/check", headers=headers).body
@@ -128,6 +145,27 @@ def test_the_panel_is_given_the_fields_the_ai_suggests_for(people, app):
     page = app.get("/dataset/new", headers=_headers(people["sysadmin"])).body
     fields = json.loads(html.unescape(re.search(r'data-fields="([^"]*)"', page).group(1)))
     assert {(f["name"], f["kind"]) for f in fields} >= {("title", "text"), ("notes", "long_text")}
+
+
+def test_a_field_that_may_be_sensitive_is_marked_briefly_and_explained_once(people, app, monkeypatch):
+    from ckanext.ai_metadata import views
+
+    def row(name, sensitive):
+        return {"name": name, "label": name.title(), "kind": "text", "choices": 0, "on": False, "usable": True,
+                "sensitive": sensitive, "marked": False, "reason": ""}
+
+    monkeypatch.setattr(views, "_extra_field_rows", lambda configured: [row("rights", True), row("terms", True), row("topic", False)])
+    page = app.get("/ckan-admin/ai-metadata/check", headers=_headers(people["sysadmin"])).body
+    assert page.count("Check first: may be sensitive, going by its name.") == 2
+    assert page.count('A field marked "Check first"') == 1 or page.count("A field marked &#34;Check first&#34;") == 1
+    monkeypatch.setattr(views, "_extra_field_rows", lambda configured: [row("topic", False)])
+    page = app.get("/ckan-admin/ai-metadata/check", headers=_headers(people["sysadmin"])).body
+    assert "Check first" not in page
+    # A field without a label has its name as the label: it is not named once more in code.
+    assert '<code class="small">topic</code>' in page
+    monkeypatch.setattr(views, "_extra_field_rows", lambda configured: [dict(row("hashes", False), label="hashes")])
+    page = app.get("/ckan-admin/ai-metadata/check", headers=_headers(people["sysadmin"])).body
+    assert 'id="suggest-hashes"' in page and '<code class="small">hashes</code>' not in page
 
 
 def test_the_check_page_turns_further_fields_on_one_at_a_time(people, app):

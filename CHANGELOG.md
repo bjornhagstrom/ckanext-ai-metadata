@@ -3,6 +3,31 @@
 All notable changes to this project will be documented in this file. The format
 is based on Keep a Changelog, and the project follows Semantic Versioning.
 
+## [0.4.6] - 2026-12-21
+
+Found in browser tests and reviews. Nothing to do when upgrading.
+
+### Fixed
+
+- The setup summary on the check page no longer says "Everything needed is in place" when a part works only in part (no AI:
+  only the rule check); it says that nothing has to be done but not everything works fully.
+- An error of a trial on the instructions page (no AI, the call failed) is shown at the trial, where the page opens, not
+  under the instruction field above it. An error about the instruction text itself stays under the field.
+- A long address in a description no longer squeezes the current value to a few characters per line and makes the page
+  wider than the window.
+- A further field without a label is named once, not twice, in the list on the check page.
+
+### Changed
+
+- A further field whose name suggests sensitive data is marked "Check first" in the list; the explanation is given once
+  above it instead of in a long sentence on every such row.
+- The dialog for unused suggestions says that they are lost if the form is saved now. "Back to the suggestions"
+  (before: "Back to the form") comes first and stands out, and goes to the first suggestion not used, also in a folded box;
+  "Save without them" and "Use them all as shown, and save" follow, the last as a plain link, since
+  every suggestion is for the editor to read.
+- The release workflow also makes the GitHub release, with the version's section of this file as its text, and stops before it
+  publishes if the section is missing.
+
 ## [0.4.5] - 2026-12-15
 
 ### Fixed

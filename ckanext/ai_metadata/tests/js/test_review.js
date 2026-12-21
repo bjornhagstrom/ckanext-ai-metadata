@@ -8,7 +8,7 @@ const {
   shouldWarnAboutLandingPage, t, setStrings, STRINGS,
   landingPageExtractKey, snapshotsEqual, firstErrorMessage, currentFieldText, withEditedValue,
   isBlankSuggestion, hasPendingEdit, newKeywordsOnly, orderSets, scrollDeltaToReveal, autosize, diffWords, diffSummary,
-  unusedSuggestionButtons, showToast, linkParts, fluentTranslatedBox, setMetadataLanguage, mdWrap, mdPrefixLines, mdCycleHeading, mdLink, diffChanges, revertChange, orderLikeTheForm, codeMirrorBox, visibleRemoved, autoCheckNeeded,
+  unusedSuggestionButtons, unusedChoices, revealSuggestion, guardUnusedSuggestions, showToast, linkParts, fluentTranslatedBox, setMetadataLanguage, mdWrap, mdPrefixLines, mdCycleHeading, mdLink, diffChanges, revertChange, orderLikeTheForm, codeMirrorBox, visibleRemoved, autoCheckNeeded,
   setFields, fieldLabel, matchLanguage
 } = require('../../assets/js/review.js');
 
@@ -1116,4 +1116,74 @@ test('with English first in the form, the draft and an applied suggestion use th
   } finally {
     setMetadataLanguage('');
   }
+});
+
+test('revealSuggestion: opens every folded box around the suggestion, then focuses the suggestion, not its button', () => {
+  const outer = { open: false, parentElement: { closest: () => null } };
+  const inner = { open: false, parentElement: { closest: () => outer } };
+  const done = [];
+  const card = {
+    scrollIntoView: () => done.push(['scroll', inner.open, outer.open]),
+    focus: () => done.push(['focus', inner.open, outer.open])
+  };
+  const button = { closest: (selector) => (selector === 'details' ? inner : card), focus: () => done.push('button') };
+  revealSuggestion(button);
+  assert.deepEqual(done, [['scroll', true, true], ['focus', true, true]]);
+  assert.equal(card.tabIndex, -1);
+});
+
+test('guardUnusedSuggestions: the dialog focuses "back", and nothing is saved or used until the editor chooses', () => {
+  const saved = { document: global.document, dialog: global.HTMLDialogElement };
+  let dialog = null, focused = null, used = 0, sent = 0, stopped = 0, submit = null;
+  const element = (tag) => ({
+    tag, children: [], className: '', textContent: '', parentNode: null,
+    appendChild(child) { this.children.push(child); child.parentNode = this; },
+    setAttribute() {}, close() {}, remove() { this.parentNode = null; },
+    addEventListener(type, fn) { if (type === 'click') this.click = fn; },
+    focus() { focused = this; }, showModal() { dialog = this; },
+    querySelector(selector) {
+      for (const child of this.children) {
+        if ((' ' + child.className + ' ').includes(' ' + selector.slice(1) + ' ')) return child;
+        const found = child.querySelector(selector);
+        if (found) return found;
+      }
+      return null;
+    }
+  });
+  const card = { querySelector: () => null, scrollIntoView() {}, focus() { focused = this; } };
+  const pending = { disabled: false, closest: (selector) => (selector === 'details' ? null : card), click() { used += 1; } };
+  global.HTMLDialogElement = function () {};
+  global.document = { createElement: element, body: element('body'), querySelectorAll: () => [pending] };
+  const send = () => submit({ preventDefault() { stopped += 1; }, stopImmediatePropagation() {}, submitter: null });
+  try {
+    guardUnusedSuggestions({ addEventListener(type, fn) { submit = fn; }, requestSubmit() { sent += 1; send(); } });
+    send();
+    const buttons = dialog.children[dialog.children.length - 1].children;
+    assert.equal(buttons.length, 3);
+    assert.equal(focused, buttons[0]);
+    buttons[0].click();   // back
+    assert.equal(focused, card);
+    assert.deepEqual([used, sent, stopped], [0, 0, 1]);
+    send();
+    dialog.children[dialog.children.length - 1].children[1].click();   // save without them
+    assert.deepEqual([used, sent, stopped], [0, 1, 2]);   // the second submit goes through
+  } finally {
+    global.document = saved.document;
+    global.HTMLDialogElement = saved.dialog;
+  }
+});
+
+test('review.css: a long address cannot widen a column of the comparison', () => {
+  const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../assets/css/review.css'), 'utf8');
+  const columns = css.match(/__compare \{[^}]*grid-template-columns:[^;]*;/g);
+  assert.equal(columns.length, 2);
+  columns.forEach((rule) => assert.doesNotMatch(rule.replace(/minmax\(0, 1fr\)/g, ''), /1fr/));
+});
+
+test('unusedChoices: going back to read the suggestions comes first and stands out; using them all unread does not', () => {
+  const choices = unusedChoices();
+  assert.deepEqual(choices.map((c) => c.action), ['back', 'save', 'use_and_save']);
+  assert.match(choices[0].className, /btn-primary/);
+  assert.match(choices[0].className, /ai-metadata-review__unused-back/);   // the dialog focuses it
+  assert.doesNotMatch(choices[2].className, /btn-primary/);
 });

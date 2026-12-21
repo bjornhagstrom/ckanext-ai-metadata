@@ -16,10 +16,10 @@
     field_theme: 'Theme',
     landing_page_notice: 'The page about the dataset could not be read this time, so the review is based only on what is in the form. Run the review again if you want the page to be taken into account.',
     use_suggestion: 'Use suggestion',
-    unused_message: 'You have AI suggestions that are not used. What should happen to them?',
-    unused_save: 'Use them as they are in the panel, and save',
-    unused_discard: 'Discard the suggestions and save',
-    unused_back: 'Back to the form',
+    unused_message: 'These AI suggestions are not used yet. If you save now, they are lost:',
+    unused_save: 'Use them all as shown, and save',
+    unused_discard: 'Save without them',
+    unused_back: 'Back to the suggestions',
     compare_current: 'Current value',
     compare_empty: '(empty)',
     compare_proposal: 'Suggestion – you can edit it before you use it',
@@ -1541,6 +1541,27 @@
     return Array.prototype.filter.call(root.querySelectorAll('.ai-metadata-review__apply'), function (button) { return !button.disabled; });
   }
 
+  // Brings the suggestion a button belongs to into view and focuses the suggestion, not its "Use suggestion" button: a held Enter
+  // key, which has just pressed "Back to the suggestions", must not go on to use it unread. The box it is in may be folded (a <details>): nothing in a folded box
+  // can be scrolled to or focused, so every box around it is opened first.
+  function revealSuggestion(button) {
+    for (var box = button.closest('details'); box; box = box.parentElement && box.parentElement.closest('details')) box.open = true;
+    var card = button.closest('.ai-metadata-review__suggestion') || button;
+    if (card !== button) card.tabIndex = -1;
+    card.scrollIntoView({ block: 'start' });
+    card.focus();
+  }
+
+  // The dialog's choices, in order. Going back to read them comes first and stands out: every suggestion is to be read by the editor,
+  // so using them all unread is offered, as the editor's own choice, but not as the obvious one.
+  function unusedChoices() {
+    return [
+      { key: 'unused_back', className: 'btn-primary ai-metadata-review__unused-back', action: 'back' },
+      { key: 'unused_discard', className: 'btn-outline-secondary', action: 'save' },
+      { key: 'unused_save', className: 'btn-link', action: 'use_and_save' }
+    ];
+  }
+
   // "Update dataset" with suggestions left unused asks what to do with them: use them (and save), discard them (and save) or go back
   // (2026-10-29: a suggestion that was not used was silently lost when the page was saved).
   function guardUnusedSuggestions(form) {
@@ -1593,17 +1614,24 @@
         asked = true;
         if (form.requestSubmit) form.requestSubmit(submitter || undefined); else form.submit();
       }
-      choice(t('unused_save'), 'btn-primary', function () {
-        pending.forEach(function (button) { button.click(); });
-        save();
-      });
-      choice(t('unused_discard'), 'btn-outline-secondary', save);
-      choice(t('unused_back'), 'btn-link', null);
+      var actions = {
+        // Back to where the unused suggestions are: the first one is brought into view and focused (the dialog closing alone
+        // left the focus on the save button, with the suggestions possibly out of sight).
+        back: function () {
+          revealSuggestion(pending[0]);
+        },
+        save: save,
+        use_and_save: function () {
+          pending.forEach(function (button) { button.click(); });
+          save();
+        }
+      };
+      unusedChoices().forEach(function (item) { choice(t(item.key), item.className, actions[item.action]); });
       document.body.appendChild(dialog);
       try {
         dialog.showModal();
-        // Focus on "Back to the form": a held Enter key must not use every suggestion before the editor has read the question.
-        var back = dialog.querySelector('.btn-link');
+        // Focus on "Back to the suggestions": a held Enter key must not save or use every suggestion before the question is read.
+        var back = dialog.querySelector('.ai-metadata-review__unused-back');
         if (back) back.focus();
         dialog.addEventListener('close', function () { if (dialog.parentNode) dialog.remove(); });   // also after Esc
       } catch (error) {
@@ -2576,6 +2604,9 @@
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
+      unusedChoices: unusedChoices,
+      revealSuggestion: revealSuggestion,
+      guardUnusedSuggestions: guardUnusedSuggestions,
       firstErrorMessage: firstErrorMessage,
       pageKey: pageKey,
       pageCandidates: pageCandidates,

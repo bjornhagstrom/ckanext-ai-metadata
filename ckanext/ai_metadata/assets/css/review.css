@@ -94,11 +94,12 @@
 }
 
 /* The original and the suggestion side by side; the suggestion can be edited before it is used. */
-.ai-metadata-review__compare { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: .35rem; }
+/* minmax(0, ...): a long address in a text must not widen its column (the current value became 27 px wide, the page 1600). */
+.ai-metadata-review__compare { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .75rem; margin-top: .35rem; overflow-wrap: anywhere; }
 .ai-metadata-review__compare .ai-metadata-review__source { border-right: 1px solid #d4e4ef; padding-right: .75rem; white-space: pre-wrap; }
 .ai-metadata-review__compare small { display: block; font-weight: 600; color: #555; }
 .ai-metadata-review__edit { width: 100%; margin-top: .25rem; resize: vertical; }
-@media (max-width: 700px) { .ai-metadata-review__compare { grid-template-columns: 1fr; } .ai-metadata-review__compare .ai-metadata-review__source { border-right: 0; padding-right: 0; } }
+@media (max-width: 700px) { .ai-metadata-review__compare { grid-template-columns: minmax(0, 1fr); } .ai-metadata-review__compare .ai-metadata-review__source { border-right: 0; padding-right: 0; } }
 
 /* Each run is a box of its own, the newest on top; older ones stay below. */
 .ai-metadata-review__stack { margin-top: .75rem; }

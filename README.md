@@ -26,7 +26,7 @@ Until 0.3.0 the extension was called ckanext-metadata-assistant. Nothing is carr
 [Upgrading from ckanext-metadata-assistant](#upgrading-from-ckanext-metadata-assistant) and the
 [changelog](CHANGELOG.md) for the names that changed.
 
-> **Status: alpha (`0.4.5`).** It is developed against CKAN 2.12, and its test suite runs on
+> **Status: alpha (`0.4.6`).** It is developed against CKAN 2.12, and its test suite runs on
 > the newest CKAN 2.10, 2.11.1, the newest 2.11 and 2.12. It has not had a formal security audit, and the database schema may still change
 > between 0.x releases. The AI connection has been run against Gemini and Claude models; other services reached
 > through LiteLLM, and an AI server of your own, have not been tested against real services (see
@@ -177,7 +177,7 @@ In [ckan-docker](https://github.com/ckan/ckan-docker), install the package in `c
 
 ```dockerfile
 USER ckan-sys
-RUN pip3 install --no-cache-dir "ckanext-ai-metadata==0.4.5" "litellm==1.113.2"
+RUN pip3 install --no-cache-dir "ckanext-ai-metadata==0.4.6" "litellm==1.113.2"
 USER ckan
 ```
 

@@ -270,9 +270,16 @@ def ai_instructions():
             except toolkit.ObjectNotFound:
                 errors = {"dataset": [_("Dataset not found.")]}
             except toolkit.ValidationError as error:
-                errors = {"dataset" if "id" in error.error_dict else name:
-                          [str(v[0]) if isinstance(v, list) else str(v)
-                           for v in error.error_dict.values()]}
+                # Where the editor looks: the page opens at the trial, so an error of the trial itself (no AI, the call
+                # failed) is shown there, not under the instruction field far above it. Only an error about the
+                # instruction text goes to that field, and one about the dataset to the dataset field.
+                if "id" in error.error_dict:
+                    place = "dataset"
+                elif "catalogue_instructions" in error.error_dict:
+                    place = name
+                else:
+                    place = "trial"
+                errors = {place: [str(v[0]) if isinstance(v, list) else str(v) for v in error.error_dict.values()]}
         else:
             try:
                 admin_settings.save_instructions(context, form)

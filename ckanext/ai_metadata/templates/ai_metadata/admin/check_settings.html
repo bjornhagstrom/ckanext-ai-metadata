@@ -23,10 +23,13 @@
 
   {# The setup checks, here since the AI connection got a page of its own in ckanext-ai-connector (2026-11-18). #}
   {% set problems = checks | selectattr('status', 'equalto', 'error') | list %}
+  {% set notes = checks | selectattr('status', 'equalto', 'warning') | list %}
   <section class="mb-4" aria-labelledby="ma-setup-heading">
     <h2 id="ma-setup-heading" class="h4">{{ _('Setup') }}</h2>
     <p class="mb-2">
       {% if problems %}{{ _('Something needs to be done before everything works:') }}
+      {#- A note is something that works only in part, e.g. no AI: only the rule-based review. Not "everything in place". -#}
+      {% elif notes %}{{ _('Nothing has to be done, but not everything works fully: see the notes below.') }}
       {% else %}{{ _('Everything needed is in place.') }}{% endif %}
     </p>
     <ul class="list-unstyled">
@@ -103,6 +106,10 @@
       <legend class="form-label fs-6 fw-bold">{{ _('AI suggestions for more fields') }}</legend>
       <p class="form-text text-muted">{{ _('Besides title, description, keywords and theme, the AI can suggest values for the fields ticked here. For each such field the AI service gets its label, its help text, its current value and, for a list, all the choices. Tick only fields whose values the portal may send to the AI service; a free text field holds whatever the editors wrote. At most {count} fields.').format(count=max_fields) }}</p>
       {% if extra_fields %}
+        {% if extra_fields | selectattr('usable') | selectattr('sensitive') | list %}
+          {#- Said once here; each such row says only "Check first", which was a long sentence on every row before. -#}
+          <p class="form-text text-warning-emphasis">{{ _('A field marked "Check first" has a name that suggests personal data, confidentiality, rights, a licence or the law. Tick it only if its values may be sent to the AI service. Such things are for the editor to decide, not the AI.') }}</p>
+        {% endif %}
         <table class="table table-sm align-middle">
           <thead><tr><th scope="col">{{ _('Field') }}</th><th scope="col">{{ _('Kind') }}</th><th scope="col">{{ _('Note') }}</th></tr></thead>
           <tbody>
@@ -112,13 +119,13 @@
                   <div class="form-check">
                     <input class="form-check-input" type="checkbox" name="suggest_field" value="{{ row.name }}" id="suggest-{{ row.name }}"
                            {% if row.on and row.usable %}checked{% endif %} {% if not row.usable %}disabled{% endif %}>
-                    <label class="form-check-label" for="suggest-{{ row.name }}">{{ row.label }} <code class="small">{{ row.name }}</code></label>
+                    <label class="form-check-label" for="suggest-{{ row.name }}">{{ row.label }}{% if row.label != row.name %} <code class="small">{{ row.name }}</code>{% endif %}</label>
                   </div>
                 </td>
                 <td>{{ row.kind }}{% if row.choices %} <small class="text-muted">({{ ungettext('{count} choice', '{count} choices', row.choices).format(count=row.choices) }})</small>{% endif %}</td>
                 <td>
                   {% if not row.usable %}<small class="text-muted">{{ _('Cannot be used:') }} {{ row.reason }}</small>{% endif %}
-                  {% if row.usable and row.sensitive %}<small class="d-block text-warning-emphasis">{{ _('Going by the field\'s name only: it may be about personal data, confidentiality, rights, a licence or the law. Make sure that its values may be sent to the AI service, and remember that the editor, not the AI, decides such things.') }}</small>{% endif %}
+                  {% if row.usable and row.sensitive %}<small class="d-block text-warning-emphasis">{{ _('Check first: may be sensitive, going by its name.') }}</small>{% endif %}
                   {% if row.marked %}<small class="d-block text-muted">{{ _('Turned on in the metadata schema (ai_suggest), so ticked unless this page says otherwise.') }}</small>{% endif %}
                 </td>
               </tr>

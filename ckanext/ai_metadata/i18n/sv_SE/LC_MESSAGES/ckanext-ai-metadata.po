@@ -1704,18 +1704,6 @@ msgstr[1] "{count} val"
 msgid "Cannot be used:"
 msgstr "Kan inte användas:"
 
-#: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:121
-msgid ""
-"Going by the field's name only: it may be about personal data, "
-"confidentiality, rights, a licence or the law. Make sure that its values "
-"may be sent to the AI service, and remember that the editor, not the AI, "
-"decides such things."
-msgstr ""
-"Bedömt enbart på fältets namn: det kan gälla personuppgifter, sekretess, "
-"rättigheter, en licens eller lagen. Se till att dess värden får skickas "
-"till AI-tjänsten, och kom ihåg att det är redaktören, inte AI:n, som "
-"avgör sådant."
-
 #: ckanext/ai_metadata/templates/ai_metadata/admin/check_settings.html:122
 msgid ""
 "Turned on in the metadata schema (ai_suggest), so ticked unless this page"
@@ -1817,22 +1805,6 @@ msgstr ""
 #: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:17
 msgid "Use suggestion"
 msgstr "Använd förslag"
-
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:18
-msgid "You have AI suggestions that are not used. What should happen to them?"
-msgstr "Du har AI-förslag som inte är använda. Vad ska hända med dem?"
-
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:19
-msgid "Use them as they are in the panel, and save"
-msgstr "Använd dem som de står i panelen, och spara"
-
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:20
-msgid "Discard the suggestions and save"
-msgstr "Förkasta förslagen och spara"
-
-#: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:21
-msgid "Back to the form"
-msgstr "Tillbaka till formuläret"
 
 #: ckanext/ai_metadata/templates/ai_metadata/snippets/review_panel.html:22
 msgid "Current value"
@@ -2483,3 +2455,26 @@ msgstr ""
 "nu: vad som saknas eller behöver ses över. Den uppdateras när du ändrar "
 "ett fält eller använder ett förslag."
 
+msgid "Nothing has to be done, but not everything works fully: see the notes below."
+msgstr "Inget måste göras, men allt fungerar inte fullt ut: se raderna märkta Observera nedan."
+
+msgid "A field marked \"Check first\" has a name that suggests personal data, confidentiality, rights, a licence or the law. Tick it only if its values may be sent to the AI service. Such things are for the editor to decide, not the AI."
+msgstr "Ett fält märkt \"Kontrollera först\" har ett namn som tyder på personuppgifter, sekretess, rättigheter, en licens eller lagen. Kryssa bara i det om dess värden får skickas till AI-tjänsten. Sådant avgör redaktören, inte AI:n."
+
+msgid "Check first: may be sensitive, going by its name."
+msgstr "Kontrollera först: kan vara känsligt, av namnet att döma."
+
+msgid "These AI suggestions are not used yet. If you save now, they are lost:"
+msgstr "De här AI-förslagen är inte använda ännu. Om du sparar nu försvinner de:"
+
+msgid "Use them all as shown, and save"
+msgstr "Använd alla som de visas, och spara"
+
+msgid "Save without them"
+msgstr "Spara utan dem"
+
+msgid "Back to the suggestions"
+msgstr "Tillbaka till förslagen"
+
+msgid "The trial did not work"
+msgstr "Provet fungerade inte"

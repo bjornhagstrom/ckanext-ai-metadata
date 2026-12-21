@@ -49,6 +49,13 @@
       </div>
     </div>
 
+    {% if errors.trial %}
+      <div class="alert alert-danger mt-3" role="alert">
+        <strong>{{ _('The trial did not work') }}</strong>
+        {% for e in errors.trial %}<p class="mb-0">{{ e }}</p>{% endfor %}
+      </div>
+    {% endif %}
+
     {% if trial %}
       <div class="alert alert-info mt-3">
         <strong>{{ _('Trial with the text in the form (nothing is saved)') }}</strong>

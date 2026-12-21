@@ -140,6 +140,38 @@ def test_the_page_shows_the_whole_text_and_tries_a_draft_without_saving(app):
     assert "Try the translation" not in page and "ai_translation_instructions" not in page   # translation has its own page
 
 
+@pytest.mark.parametrize("error, place", [
+    ({"ai": ["The AI service did not answer."]}, "trial"),            # the trial's own error: shown at the trial
+    ({"catalogue_instructions": ["Too long."]}, "field"),             # about the instruction text: under the field
+])
+def test_an_error_of_the_trial_is_shown_where_the_page_opens(app, monkeypatch, error, place):
+    """The page opens at #trial after a trial; an error that is not about the instruction text is shown there, not under
+    the instruction field far above it."""
+    from ckanext.ai_metadata import views
+
+    sysadmin = factories.Sysadmin()
+    dataset = factories.Dataset()
+    headers = {"Authorization": factories.APIToken(user=sysadmin["name"])["token"]}
+    original = views.toolkit.get_action
+
+    def get_action(name):
+        if name == "ai_metadata_ai_review_dataset":
+            def refuse(context, data_dict):
+                raise toolkit.ValidationError(error)
+            return refuse
+        return original(name)
+
+    monkeypatch.setattr(views.toolkit, "get_action", get_action)
+    page = app.post("/ckan-admin/ai-metadata/instructions", headers=headers, data={
+        "step": "try", "dataset": dataset["name"], "ai_review_instructions": OWN}).body
+    message = list(error.values())[0][0]
+    trial_at, message_at = page.index('id="trial"'), page.index(message)
+    if place == "trial":
+        assert message_at > trial_at and "The trial did not work" in page
+    else:
+        assert message_at < trial_at and "The trial did not work" not in page
+
+
 def test_outsiders_cannot_open_the_page(app):
     editor = factories.User()
     headers = {"Authorization": factories.APIToken(user=editor["name"])["token"]}
